@@ -1,0 +1,50 @@
+{
+  "name": "agent-browser",
+  "version": "0.3.0",
+  "description": "Local-first, agent-native developer browser",
+  "main": "dist/main/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "dev": "npm run build && electron .",
+    "build": "tsc -p tsconfig.json",
+    "start": "electron .",
+    "mcp": "node dist/mcp/stdio.js",
+    "test": "vitest run",
+    "package": "npm run build && electron-builder",
+    "e2e": "npm run build && node scripts/e2e.mjs",
+    "vendor": "mkdir -p ui/vendor && cp node_modules/@xterm/xterm/lib/xterm.js node_modules/@xterm/xterm/css/xterm.css node_modules/@xterm/addon-fit/lib/addon-fit.js ui/vendor/ && node scripts/vendor-monaco.mjs",
+    "postinstall": "node scripts/ensure-pty.mjs && node scripts/vendor-monaco.mjs",
+    "rebuild:pty": "electron-rebuild -f -w node-pty"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^4.2.1",
+    "@types/node": "^24.10.1",
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12",
+    "monaco-editor": "^0.58.0",
+    "playwright-core": "^1.66.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.15"
+  },
+  "build": {
+    "appId": "dev.agentbrowser.app",
+    "productName": "Agent Browser",
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.developer-tools"
+    },
+    "asarUnpack": [
+      "**/node-pty/**"
+    ]
+  },
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.20.3",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "node-pty": "^1.1.0",
+    "tldts-experimental": "^7.6.6"
+  },
+  "optionalDependencies": {
+    "koffi": "^3.5.0"
+  }
+}

@@ -1,0 +1,75 @@
+/* FLOWS workspace. Cards are drawn from theme tokens only, so Manga/Claw/Dada each get their own flavour. */
+.fl { display: grid; grid-template-rows: auto auto auto auto minmax(180px, 1.2fr) minmax(140px, 1fr) auto; gap: 6px; height: 100%; min-height: 0; padding: 8px; box-sizing: border-box; background: var(--surface); color: var(--ink); font-family: var(--sans); overflow: auto; }
+.fl [hidden] { display: none !important; }
+.fl-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.fl-name { flex: 1 1 140px; min-width: 120px; font-weight: 700; }
+.fl-open { flex: 1 1 150px; min-width: 120px; max-width: 260px; }
+.fl-spacer { flex: 1 1 0; }
+.fl-dirty { font: 11px var(--mono); opacity: 0.7; }
+.fl-run { background: var(--ink); color: var(--paper); }
+.fl-rec.on { background: var(--red); color: var(--paper); }
+.fl-heal { display: flex; gap: 4px; align-items: center; font: 11px var(--mono); }
+.fl-seg { display: flex; border: 2px solid var(--ink); }
+.fl-seg button { font: 600 11px var(--mono); padding: 3px 8px; border: 0; background: var(--surface); color: var(--ink); cursor: default; }
+.fl-seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.fl-banner { font: 12px var(--mono); border: 2px solid var(--ink); padding: 4px 8px; background: var(--paper-2); }
+.fl-warn { border-color: var(--red); color: var(--red); }
+.fl-palette { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.fl-grp { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.fl-grp-t { font: 700 10px var(--mono); text-transform: uppercase; opacity: 0.6; margin-right: 2px; }
+.fl-add { font: 11px var(--mono); border: 1px solid var(--ink); background: var(--surface); color: var(--ink); padding: 1px 6px; cursor: default; }
+.fl-add:hover, .fl-add:focus-visible { background: var(--ink); color: var(--paper); }
+.fl button:focus-visible, .fl-node:focus-visible, .fl-row-btn:focus-visible, .fl input:focus-visible, .fl select:focus-visible, .fl textarea:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.fl-canvas { position: relative; overflow: auto; border: 2px solid var(--ink); background: var(--paper); min-height: 160px; background-image: radial-gradient(var(--char-2) 1px, transparent 1px); background-size: 16px 16px; }
+.fl-body { position: relative; min-width: 100%; min-height: 100%; }
+.fl-empty { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 16px; pointer-events: none; }
+.fl-empty h3 { margin: 0 0 4px; font: 700 16px var(--display); }
+.fl-empty p { margin: 0; max-width: 34ch; }
+.fl-stage { position: relative; }
+.fl-edges { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.fl-edge { fill: none; stroke: var(--ink); stroke-width: 2; opacity: 0.7; }
+.fl-edge.hot { stroke: var(--red); opacity: 1; }
+.fl-edge.live { stroke: var(--red); stroke-dasharray: 6 4; animation: fl-flow 0.8s linear infinite; }
+.fl-arrowhead { fill: var(--ink); }
+@keyframes fl-flow { to { stroke-dashoffset: -20; } }
+.fl-node { position: absolute; box-sizing: border-box; border: 2px solid var(--ink); background: var(--surface); box-shadow: var(--shadow); padding: 3px 6px 3px 8px; display: flex; flex-direction: column; justify-content: space-between; cursor: grab; user-select: none; touch-action: none; }
+.fl-node.sel { outline: 3px solid var(--red); outline-offset: 2px; }
+.fl-node.linking { border-style: dashed; }
+.fl-n-head { display: flex; justify-content: space-between; font: 600 9px var(--mono); text-transform: uppercase; }
+.fl-kind { background: var(--ink); color: var(--paper); padding: 0 4px; }
+.fl-n-title { font: 700 12px var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 18px; }
+.fl-n-sum { font: 10px var(--mono); opacity: 0.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fl-port { position: absolute; right: 2px; bottom: 2px; width: 18px; height: 18px; padding: 0; line-height: 1; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); font-size: 11px; cursor: pointer; }
+.fl-node.s-running { border-style: dashed; }
+.fl-node.s-pass { border-left-width: 8px; }
+.fl-node.s-pass .fl-state { color: inherit; }
+.fl-node.s-fail { background: var(--red); color: var(--paper); }
+.fl-node.s-fail .fl-kind { background: var(--paper); color: var(--ink); }
+.fl-node.s-skipped { opacity: 0.5; }
+.fl-list, .fl-timeline { list-style: none; margin: 0; padding: 6px; }
+.fl-row { border-bottom: 1px solid var(--char-2); }
+.fl-row.sel { background: var(--paper-2); }
+.fl-row-btn { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 4px; font: 12px var(--mono); cursor: default; }
+.fl-num { opacity: 0.55; min-width: 1.5em; text-align: right; }
+.fl-row-title { font-weight: 700; white-space: nowrap; }
+.fl-row-sum { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.65; }
+.fl-bar { flex: 0 0 25%; height: 8px; border: 1px solid var(--ink); }
+.fl-bar i { display: block; height: 100%; background: var(--ink); }
+.fl-ms { min-width: 5em; text-align: right; }
+.fl-row.s-fail .fl-row-icon { color: var(--red); font-weight: 700; }
+.fl-row-err { margin: 0 0 4px 32px; color: var(--red); font: 11px var(--mono); overflow-wrap: anywhere; }
+.fl-row-out { margin: 0 0 4px 32px; font: 11px var(--mono); opacity: 0.65; overflow-wrap: anywhere; white-space: pre-wrap; }
+.fl-inspector { border: 2px solid var(--ink); padding: 8px; overflow: auto; }
+.fl-i-head { display: flex; gap: 8px; align-items: baseline; margin-bottom: 6px; }
+.fl-i-head em { font: 600 10px var(--mono); border: 1px solid var(--ink); padding: 0 5px; }
+.fl-i-head i { margin-left: auto; font: 10px var(--mono); opacity: 0.5; }
+.fl-field { display: grid; gap: 2px; margin-bottom: 6px; }
+.fl-field span { font: 600 10px var(--mono); text-transform: uppercase; opacity: 0.7; }
+.fl-field .ed-input { width: 100%; box-sizing: border-box; }
+.fl-err { color: var(--red); font: 12px var(--mono); margin: 4px 0; overflow-wrap: anywhere; }
+.fl-out { max-height: 120px; overflow: auto; margin: 4px 0; padding: 6px; border: 1px solid var(--ink); background: var(--paper-2); font: 11px var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.fl-conn-row { display: flex; justify-content: space-between; align-items: center; font: 11px var(--mono); }
+.fl-x { border: 0; background: none; color: var(--ink); cursor: pointer; }
+.fl-del { margin-top: 6px; }
+.fl-logs { max-height: 18vh; overflow: auto; border: 2px solid var(--ink); padding: 4px 8px; font: 11px var(--mono); background: var(--surface); }
+@media (prefers-reduced-motion: reduce) { .fl-edge.live { animation: none; } }

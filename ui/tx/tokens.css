@@ -1,0 +1,211 @@
+/* THEME TOKENS for the nine collector themes. One block per theme (+ its dark room / sky variants).
+   Read by the chrome (index.html), the new-tab page and, inlined, the error page.
+   Contract (same names the manga base already uses): --ground --paper --paper-2 --surface --ink --char --char-2 --red
+   Extras: --on-red (text on the accent) --line (hairline) --field (input fill) --veil (glass behind the chrome)
+           --tab-* --bar-* --f-display/--f-body/--f-mono --r/--rs (radii) --bw (border) --track (label tracking). */
+@property --bs { syntax: "*"; inherits: false; }
+
+html[data-fam="x"] {
+  --bw: 1px; --r: 12px; --rs: 8px; --rp: 999px; --track: 0.14em; --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --shadow: none; --tone: none; --tone-fine: none; --hatch: none;
+  --veil: transparent; --veil-blur: none; --ring: var(--red);
+  --sans: var(--f-body); --display: var(--f-display); --mono: var(--f-mono); --jp: var(--f-body);
+  font-family: var(--f-body);
+}
+
+/* ---- ORYZO · oryzo.ai — cork on a dark desk, thermal imprint, AI glow rim ---- */
+html[data-theme="oryzo"] {
+  color-scheme: dark;
+  --ground: #100904; --paper: #170d06; --paper-2: #26170d; --surface: #1f130a;
+  --ink: #ffedd7; --char: #dcc7ab; --char-2: #b8a387; --red: #dc5000; --on-red: #100904;
+  --line: #ffedd72e; --field: #ffedd712; --veil: #1009048c; --veil-blur: blur(14px) saturate(1.3);
+  --tab-bg: #ffedd70d; --tab-ink: #ffedd7; --tab-hover: #ffedd722; --tab-act-bg: #ffedd7; --tab-act-ink: #100904;
+  --bar-bg: #100904; --bar-ink: #ffedd7; --themes-edge: #ffedd7;
+  --f-display: "AB Jost", "Futura", "Avenir Next Condensed", "Helvetica Neue", sans-serif;
+  --f-body: "AB Jost", "Futura", "Avenir Next", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono: "AB DM Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 14px; --rs: 10px; --track: 0.16em;
+}
+/* ---- ABDUCTION · exp-abduction.lusion.co — greyscale haze, UFO beam over a crowd ---- */
+html[data-theme="abduction"] {
+  color-scheme: dark;
+  --ground: #1b1a1a; --paper: #222020; --paper-2: #2c2a2a; --surface: #211f1f;
+  --ink: #efefef; --char: #c9c9c9; --char-2: #a3a3a3; --red: #dfeddf; --on-red: #141313;
+  --line: #ffffff24; --field: #ffffff0d; --veil: #1b1a1a73; --veil-blur: blur(10px);
+  --tab-bg: #dfeddf14; --tab-ink: #efefef; --tab-hover: #dfeddf2e; --tab-act-bg: #dfeddf; --tab-act-ink: #141313;
+  --bar-bg: #000; --bar-ink: #dedede; --themes-edge: #dfeddf;
+  --f-display: "AB Hanken Grotesk", "Helvetica Neue", "Avenir Next", sans-serif;
+  --f-body: "AB Hanken Grotesk", "Helvetica Neue", "Avenir Next", system-ui, sans-serif;
+  --f-mono: "AB IBM Plex Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 10px; --rs: 4px; --track: 0.2em; --ease: cubic-bezier(0.09, 1.17, 0.7, 1.01);
+}
+/* ---- A DAY · aday.daikifujita.com — the browser follows the sky; the scene sets data-sky ---- */
+html[data-theme="aday"] {
+  color-scheme: light;
+  --ground: #cfe3df; --paper: #f7f6f1; --paper-2: #ebe9df; --surface: #fbfaf5;
+  --ink: #24231f; --char: #46443d; --char-2: #5d5a50; --red: #b3272a; --on-red: #fff8e7;
+  --line: #24231f2e; --field: #ffffffb3; --veil: #f7f6f173; --veil-blur: blur(12px) saturate(1.2);
+  --tab-bg: #ffffff59; --tab-ink: #24231f; --tab-hover: #ffffffa6; --tab-act-bg: #24231f; --tab-act-ink: #fff8e7;
+  --bar-bg: #24231f; --bar-ink: #fff8e7; --themes-edge: #fff8e7;
+  --f-display: "AB Bodoni Moda", "Didot", "Bodoni 72", "Hoefler Text", Georgia, serif;
+  --f-body: "AB Inter Tight", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono: "AB DM Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 14px; --rs: 10px; --track: 0.08em;
+}
+html[data-theme="aday"][data-sky="dusk"] {
+  --ground: #5a3a3c; --paper: #2a1f24; --paper-2: #38282c; --surface: #2f2227;
+  --ink: #fff2dc; --char: #ecd2b4; --char-2: #cdb094; --red: #ff9a52; --on-red: #1b1218;
+  --line: #fff2dc33; --field: #fff2dc14; --veil: #2a1f2473;
+  --tab-bg: #fff2dc14; --tab-ink: #fff2dc; --tab-hover: #fff2dc2b; --tab-act-bg: #fff2dc; --tab-act-ink: #2a1f24;
+  --bar-bg: #1b1218; --bar-ink: #fff2dc; --themes-edge: #fff2dc;
+}
+html[data-theme="aday"][data-sky="night"] {
+  color-scheme: dark;
+  --ground: #0e1030; --paper: #14173a; --paper-2: #1d2150; --surface: #181b44;
+  --ink: #fff8e7; --char: #d7d6e6; --char-2: #aeb0cf; --red: #ffd9a0; --on-red: #0e1030;
+  --line: #fff8e733; --field: #fff8e714; --veil: #0e103073;
+  --tab-bg: #fff8e712; --tab-ink: #fff8e7; --tab-hover: #fff8e72b; --tab-act-bg: #fff8e7; --tab-act-ink: #0e1030;
+  --bar-bg: #070820; --bar-ink: #fff8e7; --themes-edge: #fff8e7;
+}
+/* ---- ATELIER · capezzonearchitecture.com — paper, ink, hairlines, a drawn plan ---- */
+html[data-theme="atelier"] {
+  color-scheme: light;
+  --ground: #f4f4f2; --paper: #f4f4f2; --paper-2: #e9e9e6; --surface: #ffffff;
+  --ink: #141414; --char: #3d3d3d; --char-2: #626262; --red: #141414; --on-red: #f4f4f2;
+  --line: #14141429; --field: #ffffff; --veil: #f4f4f2e0; --veil-blur: blur(6px);
+  --tab-bg: transparent; --tab-ink: #3d3d3d; --tab-hover: #14141412; --tab-act-bg: transparent; --tab-act-ink: #141414;
+  --bar-bg: #f4f4f2; --bar-ink: #141414; --themes-edge: #141414;
+  --f-display: "AB Cormorant Garamond", "Ivy Mode", "Didot", "Bodoni 72", "Times New Roman", serif;
+  --f-body: "AB Poppins", "Avenir Next", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono: "AB Poppins", "Avenir Next", "Helvetica Neue", sans-serif;
+  --r: 0px; --rs: 0px; --tab-r: 0px; --track: 0.28em; --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+html[data-theme="atelier"][data-incognito="true"] {
+  color-scheme: dark;
+  --ground: #0a0a0a; --paper: #0a0a0a; --paper-2: #151515; --surface: #121212;
+  --ink: #f4f4f2; --char: #cfcfcf; --char-2: #a3a3a3; --red: #f4f4f2; --on-red: #0a0a0a;
+  --line: #ffffff38; --field: #121212; --veil: #0a0a0ae0;
+  --tab-ink: #cfcfcf; --tab-hover: #ffffff14; --tab-act-ink: #f4f4f2;
+  --bar-bg: #0a0a0a; --bar-ink: #f4f4f2; --themes-edge: #f4f4f2;
+}
+/* ---- GEODE · geodehabits.org — blush glass, a crystal that grows where you move ---- */
+html[data-theme="geode"] {
+  color-scheme: light;
+  --ground: #f8e8ee; --paper: #fdf5f8; --paper-2: #f2dde6; --surface: #ffffffd9;
+  --ink: #17161a; --char: #443f4a; --char-2: #5f5a66; --red: #6b46e0; --on-red: #ffffff;
+  --line: #17161a1f; --field: #ffffff99; --veil: #ffffff57; --veil-blur: blur(20px) saturate(1.7);
+  --tab-bg: #ffffff4d; --tab-ink: #17161a; --tab-hover: #ffffffa6; --tab-act-bg: #17161a; --tab-act-ink: #ffffff;
+  --bar-bg: #17161a; --bar-ink: #f8e8ee; --themes-edge: #f8e8ee;
+  --f-display: "AB Figtree", "Avenir Next", "SF Pro Display", system-ui, sans-serif;
+  --f-body: "AB Figtree", "Avenir Next", system-ui, sans-serif;
+  --f-mono: "AB JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 16px; --rs: 10px; --track: 0.04em;
+}
+html[data-theme="geode"][data-incognito="true"] {
+  color-scheme: dark;
+  --ground: #17161a; --paper: #1d1b22; --paper-2: #28242f; --surface: #2a2133d9;
+  --ink: #f6eef4; --char: #d8cfd8; --char-2: #b4aab6; --red: #ff8a5c; --on-red: #17161a;
+  --line: #ffffff26; --field: #ffffff12; --veil: #4a2c5638;
+  --tab-bg: #ffffff12; --tab-ink: #f6eef4; --tab-hover: #ffffff26; --tab-act-bg: #f6eef4; --tab-act-ink: #17161a;
+  --bar-bg: #0c0b0e; --bar-ink: #f6eef4;
+}
+/* ---- LENTICULAR · orangepanda.nl — black, white, grey; one coloured card travels ---- */
+html[data-theme="lenticular"] {
+  color-scheme: light;
+  --ground: #f5f5f5; --paper: #ffffff; --paper-2: #ececec; --surface: #ffffff;
+  --ink: #000000; --char: #333333; --char-2: #595959; --red: #000000; --on-red: #ffffff;
+  --line: #00000026; --field: #ffffff; --veil: #f5f5f5d9; --veil-blur: blur(8px);
+  --tab-bg: #0000000a; --tab-ink: #000; --tab-hover: #00000017; --tab-act-bg: #000; --tab-act-ink: #fff;
+  --bar-bg: #000; --bar-ink: #fff; --themes-edge: #fff;
+  --f-display: "AB Inter", "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
+  --f-body: "AB Inter", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono: "AB Inter", "SF Pro Text", "Helvetica Neue", sans-serif;
+  --r: 5px; --rs: 2px; --tab-r: 2px; --track: -0.01em;
+}
+html[data-theme="lenticular"][data-incognito="true"] {
+  color-scheme: dark;
+  --ground: #080808; --paper: #101010; --paper-2: #1a1a1a; --surface: #101010;
+  --ink: #d0cec4; --char: #b4b2a9; --char-2: #8f8d85; --red: #d0cec4; --on-red: #080808;
+  --line: #ffffff2e; --field: #141414; --veil: #080808d9;
+  --tab-bg: #ffffff0f; --tab-ink: #d0cec4; --tab-hover: #ffffff1f; --tab-act-bg: #d0cec4; --tab-act-ink: #080808;
+  --bar-bg: #000; --bar-ink: #d0cec4;
+}
+/* ---- SPEC · kerago.co — design-tool inspector: dashed outlines, mono chips, redlines ---- */
+html[data-theme="spec"] {
+  color-scheme: light;
+  --ground: #edeeef; --paper: #f7f8f8; --paper-2: #e3e5e7; --surface: #ffffff;
+  --ink: #000000; --char: #3c4046; --char-2: #565b62; --red: #2457ff; --on-red: #ffffff; --redline: #ff2d55;
+  --line: #d2d4d7; --field: #ffffff; --veil: #edeeefd9; --veil-blur: blur(14px) saturate(1.4);
+  --tab-bg: transparent; --tab-ink: #3c4046; --tab-hover: #0000000d; --tab-act-bg: #fff; --tab-act-ink: #000;
+  --bar-bg: #000; --bar-ink: #f4f4f5; --themes-edge: #2457ff;
+  --f-display: "AB Funnel Display", "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
+  --f-body: "AB Funnel Sans", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono: "AB JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 10px; --rs: 4px; --track: 0.02em;
+}
+html[data-theme="spec"][data-incognito="true"] {
+  color-scheme: dark;
+  --ground: #161719; --paper: #1b1c1f; --paper-2: #26272b; --surface: #202124;
+  --ink: #f4f4f5; --char: #d0d2d6; --char-2: #a6a9ae; --red: #6b8cff; --on-red: #000000; --redline: #ff5c7c;
+  --line: #34363a; --field: #202124; --veil: #161719d9;
+  --tab-ink: #d0d2d6; --tab-hover: #ffffff12; --tab-act-bg: #202124; --tab-act-ink: #f4f4f5;
+  --bar-bg: #000; --bar-ink: #f4f4f5; --themes-edge: #6b8cff;
+}
+/* ---- GLYPH · ahaconcepts.com — a film made of thirty-two characters ---- */
+html[data-theme="glyph"] {
+  color-scheme: dark;
+  --ground: #03040c; --paper: #0b0d1a; --paper-2: #14172a; --surface: #0b0d1a;
+  --ink: #f4f2ec; --char: #cfd2e6; --char-2: #a0a3ba; --red: #ff571a; --on-red: #03040c; --teal: #3fd8c6;
+  --line: #23263c; --field: #05060f; --veil: #03040c99; --veil-blur: blur(6px);
+  --tab-bg: #ffffff0a; --tab-ink: #cfd2e6; --tab-hover: #ff571a26; --tab-act-bg: #ff571a; --tab-act-ink: #03040c;
+  --bar-bg: #000; --bar-ink: #3fd8c6; --themes-edge: #ff571a;
+  --f-display: "AB Inter Tight", "Helvetica Neue", "Arial Black", sans-serif;
+  --f-body: "AB Inter", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono: "AB Geist Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --f-serif: "AB DM Serif Display", "New York", "Didot", Georgia, serif;
+  --r: 10px; --rs: 6px; --track: 0.16em; --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* ---- ATLAS · atlasmotion.com — engineering drawing: 24-column hairlines, an exploded motor ---- */
+html[data-theme="atlas"] {
+  color-scheme: dark;
+  --ground: #181818; --paper: #1d1d1d; --paper-2: #262626; --surface: #212121;
+  --ink: #eee8e8; --char: #c9c4c4; --char-2: #a0a0a0; --red: #f65893; --on-red: #181818;
+  --line: #eee8e824; --field: #121211; --veil: #181818a6; --veil-blur: blur(4px);
+  --tab-bg: transparent; --tab-ink: #c9c4c4; --tab-hover: #eee8e814; --tab-act-bg: #eee8e8; --tab-act-ink: #181818;
+  --bar-bg: #121211; --bar-ink: #eee8e8; --themes-edge: #eee8e8;
+  --f-display: "AB Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --f-body: "AB Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --f-mono: "AB Geist Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 2px; --rs: 2px; --tab-r: 0px; --track: 0.08em; --ease: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* ---- GLASS · thick liquid glass over the device wallpaper. Light or dark follows the system; incognito is always the dark room.
+   Surfaces are mostly transparent: the WebGL canvas (ui/glass-engine.js) draws the wallpaper and the lenses, the DOM is ink on top. ---- */
+html[data-theme="glass"] {
+  color-scheme: light;
+  --ground: #c9cfdc; /* never transparent: a see-through native view crashes Electron on a quick navigation; the wallpaper canvas covers it */ --paper: #ffffff1a; --paper-2: #ffffff2e; --surface: #ffffff26;
+  --ink: #0a0d14; --char: #1b2230; --char-2: #444d60; --red: #0a6cff; --on-red: #ffffff;
+  --line: #ffffff80; --field: #ffffff2e; --veil: transparent; --veil-blur: none;
+  --tab-bg: #ffffff1f; --tab-ink: #0a0d14; --tab-hover: #ffffff3d; --tab-act-bg: #ffffff59; --tab-act-ink: #0a0d14;
+  --bar-bg: transparent; --bar-ink: #0a0d14; --themes-edge: #ffffff99;
+  --f-display: "AB Inter", -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif;
+  --f-body: "AB Inter", -apple-system, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono: "AB Geist Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 20px; --rs: 14px; --track: 0.01em; --glass-hi: #ffffffcc; --glass-lo: #ffffff33; --on-ink: #ffffff;
+}
+html[data-theme="glass"][data-scheme="dark"] {
+  color-scheme: dark; --on-ink: #06101f; --ground: #12141c;
+  --paper: #ffffff10; --paper-2: #ffffff1c; --surface: #ffffff14;
+  --ink: #f4f7ff; --char: #d9deea; --char-2: #a7b0c4; --red: #5aa2ff; --on-red: #06101f;
+  --line: #ffffff3d; --field: #ffffff1a;
+  --tab-bg: #ffffff12; --tab-ink: #f4f7ff; --tab-hover: #ffffff24; --tab-act-bg: #ffffff33; --tab-act-ink: #ffffff;
+  --bar-ink: #f4f7ff; --themes-edge: #ffffff55; --glass-hi: #ffffff80; --glass-lo: #ffffff18;
+}
+html[data-theme="glass"][data-incognito="true"] {
+  color-scheme: dark; --on-ink: #06101f; --ground: #12141c;
+  --paper: #ffffff10; --paper-2: #ffffff1c; --surface: #ffffff14;
+  --ink: #f4f7ff; --char: #d9deea; --char-2: #a7b0c4; --red: #5aa2ff; --on-red: #06101f;
+  --line: #ffffff3d; --field: #ffffff1a;
+  --tab-bg: #ffffff12; --tab-ink: #f4f7ff; --tab-hover: #ffffff24; --tab-act-bg: #ffffff33; --tab-act-ink: #ffffff;
+  --bar-ink: #f4f7ff; --themes-edge: #ffffff55; --glass-hi: #ffffff80; --glass-lo: #ffffff18;
+}

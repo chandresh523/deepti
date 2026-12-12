@@ -1,0 +1,89 @@
+/* CODE workspace: Monaco beside the live page. Colours come from theme tokens, so every theme and incognito just works. */
+.ed { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; height: 100%; min-height: 0; background: var(--surface); color: var(--ink); font-family: var(--sans); font-size: 12px; position: relative; }
+.ed [hidden] { display: none !important; }
+.ed-bar { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-bottom: 2px solid var(--ink); background: var(--paper); min-width: 0; flex-wrap: wrap; }
+.ed-name { font: 700 12px var(--mono); letter-spacing: 0.04em; text-transform: uppercase; margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40%; }
+.ed-btn, .ed-chip { font: 600 11px var(--mono); border: 2px solid var(--ink); background: var(--surface); color: var(--ink); padding: 2px 8px; min-height: 24px; display: inline-flex; align-items: center; gap: 6px; cursor: default; }
+.ed-chip { border-width: 1px; font-weight: 500; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-btn:hover, .ed-prob:hover { background: var(--ink); color: var(--paper); }
+.ed-btn:focus-visible, .ed-tab-name:focus-visible, .ed-row:focus-visible, .ed-input:focus-visible, .ed-qo-input:focus-visible, .ed-hit:focus-visible, .ed-prob-row:focus-visible { outline: 3px solid var(--red); outline-offset: -3px; }
+.ed-prob.bad { border-color: var(--red); color: var(--red); }
+.ed-prob.bad:hover { color: var(--paper); background: var(--red); }
+.ed-body { display: grid; grid-template-columns: 210px minmax(0, 1fr); min-height: 0; }
+.ed.side-off .ed-body, .ed.narrow .ed-body { grid-template-columns: minmax(0, 1fr); }
+.ed.side-off .ed-side { display: none; }
+.ed.narrow:not(.side-off) .ed-side { position: absolute; z-index: 5; left: 0; top: 37px; bottom: 56px; width: min(260px, 88%); box-shadow: 4px 0 0 var(--ink); }
+.ed.narrow:not(.side-off) .ed-body { grid-template-columns: minmax(0, 1fr); }
+.ed-side { display: grid; grid-template-rows: auto minmax(0, 1fr); border-right: 2px solid var(--ink); background: var(--paper); min-height: 0; min-width: 0; }
+.ed-modes { display: flex; gap: 4px; padding: 5px; border-bottom: 1px solid var(--ink); }
+.ed-modes .ed-btn { flex: 1; justify-content: center; }
+.ed-side[data-mode="files"] .ed-search, .ed-side[data-mode="search"] .ed-files { display: none; }
+.ed-files, .ed-search { overflow: auto; min-height: 0; }
+.ed-tree { padding: 4px 0 12px; }
+.ed-row { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 4px; width: 100%; padding: 2px 8px; font: 12px var(--mono); white-space: nowrap; cursor: default; }
+.ed-row i { font-style: normal; width: 10px; opacity: 0.7; }
+.ed-row span { overflow: hidden; text-overflow: ellipsis; }
+.ed-row:hover { background: var(--paper-2); }
+.ed-row.on { background: var(--ink); color: var(--paper); }
+.ed-row.dir { font-weight: 700; }
+.ed-fine { margin: 6px 10px; font-size: 11px; opacity: 0.75; line-height: 1.4; }
+.ed-search { padding: 6px; }
+.ed-search-form { display: flex; gap: 4px; }
+.ed-input, .ed-qo-input { flex: 1; min-width: 0; border: 2px solid var(--ink); background: var(--surface); color: var(--ink); font: 12px var(--mono); padding: 4px 6px; }
+.ed-case { display: inline-flex; align-items: center; gap: 2px; font: 600 11px var(--mono); border: 1px solid var(--ink); padding: 0 4px; }
+.ed-group-name { font: 700 11px var(--mono); margin: 8px 2px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-hit { all: unset; box-sizing: border-box; display: flex; gap: 6px; width: 100%; padding: 2px 4px; font: 11px var(--mono); cursor: default; }
+.ed-hit i { font-style: normal; opacity: 0.6; min-width: 28px; text-align: right; }
+.ed-hit span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-hit:hover { background: var(--paper-2); }
+.ed-main { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; }
+.ed-tabs { display: flex; overflow-x: auto; border-bottom: 2px solid var(--ink); background: var(--paper); scrollbar-width: thin; }
+.ed-tabs:empty { display: none; }
+.ed-tab { display: flex; align-items: center; gap: 2px; border-right: 1px solid var(--ink); padding: 0 2px 0 8px; flex: none; max-width: 200px; }
+.ed-tab.on { background: var(--surface); box-shadow: inset 0 -3px 0 var(--red); }
+.ed-tab-name { all: unset; font: 12px var(--mono); padding: 5px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: default; }
+.ed-dot { color: var(--red); width: 10px; font-size: 10px; text-align: center; }
+.ed-tab.stale .ed-dot::after { content: "!"; }
+.ed-x { all: unset; width: 18px; height: 18px; text-align: center; line-height: 18px; cursor: default; opacity: 0.6; }
+.ed-x:hover { opacity: 1; background: var(--ink); color: var(--paper); }
+.ed-host, .ed-diff { position: relative; min-height: 0; min-width: 0; overflow: hidden; }
+.ed-main { grid-template-rows: auto minmax(0, 1fr); }
+.ed-host:not([hidden]), .ed-diff:not([hidden]) { display: block; }
+.ed-main > .ed-diff:not([hidden]) { grid-row: 2; }
+.ed-main > .ed-host[hidden] { display: none; }
+.ed-empty { position: absolute; inset: 0; display: grid; place-content: center; gap: 6px; padding: 24px; text-align: center; z-index: 1; background: var(--surface); }
+.ed-empty h3 { margin: 0; font: 700 18px var(--display); }
+.ed-empty p { margin: 0; max-width: 34ch; line-height: 1.45; }
+.ed-diff { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.ed-diff[hidden] { display: none; }
+.ed-diff-bar { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-bottom: 1px solid var(--ink); background: var(--paper); }
+.ed-diff-title { flex: 1; font: 700 11px var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-diff-area { min-height: 0; }
+.ed-drawer { max-height: 30vh; overflow: auto; border-top: 2px solid var(--ink); background: var(--paper); }
+.ed-prob-row { all: unset; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 14ch) 7ch minmax(0, 1fr); gap: 8px; width: 100%; padding: 3px 8px; font: 11px var(--mono); cursor: default; }
+.ed-prob-row b, .ed-prob-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-prob-row.sev8 b { color: var(--red); }
+.ed-prob-row:hover { background: var(--paper-2); }
+.ed-status { padding: 3px 10px; font: 11px var(--mono); border-top: 2px solid var(--ink); background: var(--paper); white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.ed-qo { position: absolute; z-index: 20; left: 50%; top: 44px; transform: translateX(-50%); width: min(460px, 92%); border: 2px solid var(--ink); background: var(--surface); box-shadow: 4px 4px 0 var(--ink); }
+.ed-qo-input { width: 100%; border: 0; border-bottom: 2px solid var(--ink); padding: 8px 10px; box-sizing: border-box; }
+.ed-qo-list { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow: auto; }
+.ed-qo-list li { display: flex; gap: 8px; padding: 4px 10px; font: 12px var(--mono); cursor: default; white-space: nowrap; }
+.ed-qo-list li span { opacity: 0.6; overflow: hidden; text-overflow: ellipsis; }
+.ed-qo-list li.on { background: var(--ink); color: var(--paper); }
+/* Studio bar receipt, checkpoint file lists, finding links */
+.vibe-receipt { font: 600 11px var(--mono); border: 2px solid var(--ink); padding: 4px 8px; max-width: 46ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--surface); color: var(--ink); }
+.vibe-receipt.pass { border-color: #1f8a3b; color: #1f8a3b; }
+.vibe-receipt.fail { border-color: var(--red); background: var(--red); color: #fff; }
+.vibe-receipt[hidden] { display: none; }
+.sp-cp-files { list-style: none; margin: 6px 0 0; padding: 0; flex-basis: 100%; }
+.sp-cp-files[hidden] { display: none; }
+.sp-cp-file { all: unset; box-sizing: border-box; display: flex; gap: 8px; width: 100%; padding: 3px 4px; font: 11px var(--mono); cursor: default; }
+.sp-cp-file:hover { background: var(--paper-2); }
+.sp-cp-file:focus-visible { outline: 3px solid var(--red); outline-offset: -3px; }
+.sp-cp-file i { font-style: normal; font-weight: 700; width: 12px; }
+.sp-cp-file .st-A { color: #1f8a3b; } .sp-cp-file .st-D { color: var(--red); }
+.src-link { margin-left: auto; font: 600 10px var(--mono); border: 1px solid var(--ink); background: var(--surface); color: var(--ink); padding: 1px 6px; cursor: default; }
+.src-link:hover { background: var(--ink); color: var(--paper); }
+.sp-cps li { flex-wrap: wrap; }
+.ed-lsp-hint { opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }

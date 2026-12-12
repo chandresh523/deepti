@@ -1,0 +1,28 @@
+/* Theme popup: room for twelve themes, plus a swatch for each collector theme (gradients only; the shared layer zeroes box-shadow). */
+.theme-menu { width: 330px; max-height: calc(100vh - 60px); overflow-y: auto; overscroll-behavior: contain; --bs: 0 18px 50px rgba(0, 0, 0, 0.45); scrollbar-width: thin; scrollbar-color: #555 #000; }
+.theme-menu h3.group { margin-top: 12px; padding-top: 10px; border-top: 1px solid #2a2a2a; }
+.theme-opt .sw { background-size: cover; }
+.theme-opt .sw::before, .theme-opt .sw::after { content: ""; position: absolute; }
+
+.sw-oryzo { background: radial-gradient(circle at 64% 52%, #d5a771 0 8px, #7a5532 9px 10px, transparent 11px), radial-gradient(circle at 64% 52%, #dc5000d9 0, transparent 30px), #100904; }
+.sw-oryzo::after { inset: 0; border: 2px solid transparent; border-image: conic-gradient(#ff3fb4, #ffd400, #31e06f, #2f6bff, #ff3fb4) 1; opacity: 0.85; }
+.sw-abduction { background: linear-gradient(#1b1a1a, #4a4640); }
+.sw-abduction::before { left: 22px; top: 12px; width: 30px; height: 32px; background: linear-gradient(#fffffa99, #fffffa14); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); }
+.sw-abduction::after { left: 18px; top: 8px; width: 38px; height: 8px; border-radius: 50%; background: linear-gradient(#f2f2ee, #8d8d88); }
+.sw-aday { background: linear-gradient(#1c2a6e 0, #d9703a 56%, #1d6e6e 56%, #0b2a3a); }
+.sw-aday::before { left: 44px; top: 20px; width: 12px; height: 12px; border-radius: 50%; background: #fff2c0; }
+.sw-aday::after { left: 8px; right: 8px; bottom: 5px; height: 2px; background: #0a0e0e; }
+.sw-atelier { background: linear-gradient(#14141433 1px, transparent 1px) 0 0 / 100% 11px, linear-gradient(90deg, #14141433 1px, transparent 1px) 0 0 / 14px 100%, #f4f4f2; }
+.sw-atelier::after { left: 10px; right: 14px; top: 9px; bottom: 9px; border: 3px double #141414; }
+.sw-geode { background: linear-gradient(135deg, #f8e8ee, #f4c3d8); }
+.sw-geode::before { left: 24px; top: 6px; width: 14px; height: 34px; background: linear-gradient(#F26A3D, #E2559A); clip-path: polygon(0 100%, 0 25%, 50% 0, 100% 25%, 100% 100%); }
+.sw-geode::after { left: 40px; top: 18px; width: 12px; height: 24px; background: linear-gradient(#E2559A, #7B5CF0); clip-path: polygon(0 100%, 0 25%, 50% 0, 100% 25%, 100% 100%); }
+.sw-lenticular { background: #f5f5f5; border-style: dashed !important; }
+.sw-lenticular::after { left: 28px; top: 5px; width: 20px; height: 32px; border-radius: 3px; background: repeating-linear-gradient(90deg, #ff7a1a 0 2px, #12175e 2px 4px); transform: rotate(-8deg); }
+.sw-spec { background: radial-gradient(#00000040 1px, transparent 1.5px) 0 0 / 8px 8px, #edeeef; }
+.sw-spec::after { left: 14px; top: 11px; width: 42px; height: 20px; border: 1px dashed #2457ff; }
+.sw-spec::before { left: 14px; top: 3px; width: 22px; height: 7px; background: #2457ff; }
+.sw-glyph { background: #03040c; }
+.sw-glyph::after { inset: 2px; content: "#@Oo+=-:.\A@O+=:-.,~\A+=:-.  ,:\A::..    ."; white-space: pre; font: 700 8px/8px ui-monospace, Menlo, monospace; color: #ff571a; letter-spacing: 1px; overflow: hidden; }
+.sw-atlas { background: repeating-linear-gradient(90deg, #eee8e826 0 1px, transparent 1px 6px), #181818; }
+.sw-atlas::after { inset: 0; background: radial-gradient(circle at 60% 50%, transparent 0 7px, #eee8e8 7px 8px, transparent 8px 13px, #f65893 13px 14px, transparent 14px 19px, #eee8e8 19px 20px, transparent 20px); }

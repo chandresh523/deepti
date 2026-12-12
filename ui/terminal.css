@@ -1,0 +1,15 @@
+.left { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.left .viewport-slot { flex: 1; }
+
+.terminal-dock { position: relative; flex: none; height: 300px; display: flex; flex-direction: column; background: var(--ink); border-top: 5px solid var(--ink); box-shadow: 0 -3px 0 var(--paper), 0 -5px 0 var(--ink); }
+.terminal-dock[hidden] { display: none; }
+.term-grip { position: absolute; left: 0; right: 0; top: -9px; height: 10px; cursor: ns-resize; z-index: 2; }
+.term-bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--hatch), var(--paper); border-bottom: 4px solid var(--red); color: var(--ink); }
+.term-bar b { font-family: var(--display); font-weight: 900; font-size: 12px; letter-spacing: 0.08em; background: var(--ink); color: var(--paper); padding: 2px 8px; }
+.term-hint { font-size: 11px; font-weight: 700; color: var(--char); }
+.term-hint code { font-family: var(--mono); background: var(--ink); color: var(--paper); padding: 1px 5px; }
+.term-bar button { height: 26px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 0; background: var(--paper); font-weight: 800; font-size: 11px; box-shadow: 2px 2px 0 var(--ink); }
+.term-bar button:active { transform: translate(2px, 2px); box-shadow: none; }
+.term-bar button.solid { background: var(--red); color: var(--paper); }
+.term-host { flex: 1; min-height: 0; padding: 6px 8px 4px 10px; background: var(--ink); overflow: hidden; }
+.term-host .xterm { height: 100%; }

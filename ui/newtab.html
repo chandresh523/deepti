@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>New Tab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="./games/arena.css" />
+<link rel="stylesheet" href="./tx/fonts.css" />
+<link rel="stylesheet" href="./tx/tokens.css" />
+<style>
+  :root {
+    --paper: #f1e8d0; --paper-2: #e7dcc0; --ink: #0d0d0d; --char: #3a3a3c; --red: #d7261e;
+    --jp: "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); }
+  body {
+    margin: 0; min-height: 100vh; overflow: hidden; color: var(--ink);
+    font: 600 14px/1.5 var(--jp);
+    background: transparent;
+    padding: 22px;
+  }
+  /* the page is cut into manga panels */
+  .page { display: grid; gap: 14px; min-height: calc(100vh - 44px);
+    grid-template-columns: 1.7fr 1fr; grid-template-rows: 1.5fr auto auto; }
+  .panel { position: relative; border: 4px solid var(--ink); background: var(--paper); overflow: hidden; box-shadow: 6px 6px 0 var(--ink); }
+
+  .hero { grid-row: 1 / 2; grid-column: 1 / 2; display: grid; align-content: center; padding: 3vw; background: var(--paper); }
+  .hero::before { /* focus lines radiating from behind the title */
+    content: ""; position: absolute; inset: -40%;
+    background: repeating-conic-gradient(from 0deg at 45% 55%, var(--ink) 0 0.5deg, transparent 0.5deg 3.2deg);
+    -webkit-mask: radial-gradient(circle at 45% 55%, transparent 18%, #000 70%); mask: radial-gradient(circle at 45% 55%, transparent 18%, #000 70%);
+    opacity: 0.55;
+  }
+  h1 { position: relative; margin: 0; font: 900 italic clamp(54px, 9.5vw, 150px)/0.88 "Hiragino Sans", "Arial Black", Impact, sans-serif; letter-spacing: -0.05em; transform: rotate(-3deg); }
+  h1 span { display: block; color: var(--paper); -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; text-shadow: 7px 7px 0 var(--red); }
+  h1 b { font-weight: 900; color: var(--ink); text-shadow: 6px 6px 0 var(--paper-2); }
+  .sfx { position: absolute; right: 14px; bottom: 6px; font: 900 italic 46px/1 var(--jp); color: var(--red); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; transform: rotate(6deg); }
+
+  .what { grid-row: 1 / 2; grid-column: 2 / 3; padding: 18px; background: var(--char); color: var(--paper);
+    background-image: radial-gradient(circle, #f1e8d022 1px, transparent 1.4px); background-size: 5px 5px; display: grid; align-content: center; gap: 10px; }
+  .what h2 { margin: 0; font: 900 italic 26px/1 "Hiragino Sans", "Arial Black", sans-serif; color: var(--paper); text-shadow: 3px 3px 0 var(--red); }
+  .what p { margin: 0; }
+  .what code { background: var(--paper); color: var(--ink); padding: 1px 6px; font: 800 12px ui-monospace, Menlo, monospace; }
+  .bubble { margin-top: 4px; padding: 8px 12px; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 18px 18px 18px 2px; font-weight: 800; }
+
+  .search { grid-column: 1 / 3; padding: 14px; background: var(--paper-2); }
+  form { display: flex; border: 4px solid var(--ink); background: #faf5e6; box-shadow: 4px 4px 0 var(--red); }
+  input { flex: 1; height: 52px; padding: 0 18px; border: 0; background: transparent; font: 700 16px var(--jp); color: var(--ink); outline: none; }
+  input::placeholder { color: var(--char); font-style: italic; font-weight: 500; }
+  button { padding: 0 26px; border: 0; border-left: 4px solid var(--ink); background: var(--ink); color: var(--paper); font: 900 14px var(--jp); letter-spacing: 0.1em; }
+  button:hover { background: var(--red); }
+
+  .links { grid-column: 1 / 3; display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  .links a {
+    display: grid; place-items: center; min-height: 64px; padding: 8px; border: 4px solid var(--ink); background: var(--paper);
+    color: var(--ink); text-decoration: none; font: 800 12px ui-monospace, Menlo, monospace; box-shadow: 4px 4px 0 var(--ink);
+    transition: transform 90ms, box-shadow 90ms, background 90ms;
+  }
+  .links a:nth-child(odd) { background-image: radial-gradient(circle, #0d0d0d26 1px, transparent 1.4px); background-size: 5px 5px; }
+  .links a:hover { background: var(--ink); color: var(--paper); transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--red); }
+  .foot { grid-column: 1 / 3; margin: 0; font: 800 10px ui-monospace, Menlo, monospace; letter-spacing: 0.16em; color: var(--char); }
+
+  /* ---- themes (set by the browser chrome through window.__abTheme) ---- */
+  #ab-dots, #ab-fx { transition: opacity 380ms ease; }
+  html { transition: background-color 400ms ease; }
+  [data-theme="claw"] { --paper: #e2e2e2; --paper-2: #d2d2d2; --ink: #161616; --char: #3b3b3b; --red: #d8304e; --jp: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  [data-theme="claw"] html, html[data-theme="claw"] { background: #c7c7c7; }
+  [data-theme="claw"] .panel { border: 0; box-shadow: none; background: #161616; color: #efefef; }
+  [data-theme="claw"] .hero { background: transparent; color: #161616; }
+  [data-theme="claw"] .hero::before { display: none; }
+  [data-theme="claw"] h1 { font: 500 clamp(54px, 10vw, 160px)/0.86 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -0.07em; transform: none; }
+  [data-theme="claw"] h1 span, [data-theme="claw"] h1 b { color: #161616; -webkit-text-stroke: 0; text-shadow: none; font-weight: 500; }
+  [data-theme="claw"] .sfx { display: none; }
+  [data-theme="claw"] .hero::after { content: "/ Local-first, / agent-native. /"; position: absolute; left: 3vw; bottom: 16px; font: 500 14px ui-monospace, Menlo, monospace; color: #161616; }
+  [data-theme="claw"] .what { background-image: none; }
+  [data-theme="claw"] .what h2 { font: 500 28px/1 "Helvetica Neue", Helvetica, sans-serif; letter-spacing: -0.05em; text-shadow: none; }
+  [data-theme="claw"] .what code { background: transparent; color: #efefef; border: 1px solid #efefef; }
+  [data-theme="claw"] .bubble { background: #2a0d0b; color: #ff6f5a; border: 4px solid #161616; border-radius: 10px; font: 500 12px/1.4 ui-monospace, Menlo, monospace; text-transform: uppercase; text-shadow: 0 0 6px rgba(255,111,90,.6); box-shadow: inset 0 0 12px rgba(255,111,90,.25); }
+  [data-theme="claw"] .search { background: transparent; padding: 0; }
+  [data-theme="claw"] form { border: 1px solid #161616; background: #efefef; box-shadow: none; }
+  [data-theme="claw"] input { font-family: ui-monospace, Menlo, monospace; font-weight: 500; }
+  [data-theme="claw"] button { background: #161616; border-left: 1px solid #161616; font: 500 12px ui-monospace, Menlo, monospace; letter-spacing: 0.14em; }
+  [data-theme="claw"] button:hover { background: #efefef; color: #161616; }
+  [data-theme="claw"] .links a { border: 1px solid #161616; background: transparent; box-shadow: none; font: 500 12px ui-monospace, Menlo, monospace; text-transform: uppercase; background-image: none !important; transition: none; }
+  [data-theme="claw"] .links a:hover { background: #161616; color: #efefef; transform: none; box-shadow: none; }
+  [data-theme="claw"] .foot { color: #161616; font-weight: 500; }
+
+  [data-theme="dada"] { --paper: #dadada; --paper-2: #cbcbcb; --ink: #000; --char: #2b2b2b; --red: #fb4947; --jp: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  html[data-theme="dada"] { background: #8458f2; }
+  [data-theme="dada"] .panel { border: 1px solid #000; box-shadow: none; }
+  [data-theme="dada"] .hero { background: transparent; border: 0; }
+  [data-theme="dada"] .hero::before { display: none; }
+  [data-theme="dada"] h1 { font: 400 clamp(54px, 10vw, 160px)/0.86 "Nimbus Roman No9 L", "Times New Roman", Times, serif; letter-spacing: -0.05em; transform: none; }
+  [data-theme="dada"] h1 b { color: #fff; text-shadow: none; font-weight: 400; }
+  [data-theme="dada"] h1 span { color: #e0e027; -webkit-text-stroke: 0; text-shadow: none; }
+  [data-theme="dada"] .sfx { display: none; }
+  [data-theme="dada"] .what { background: #fb4947; background-image: none; color: #000; }
+  [data-theme="dada"] .what h2 { font: 400 32px/1 "Nimbus Roman No9 L", "Times New Roman", Times, serif; letter-spacing: -0.03em; color: #000; text-shadow: none; }
+  [data-theme="dada"] .what code { background: #000; color: #fff; }
+  [data-theme="dada"] .bubble { background: #fff; border: 1px solid #000; border-radius: 0; font-weight: 500; }
+  [data-theme="dada"] .search { background: #e0e027; }
+  [data-theme="dada"] form { border: 1px solid #000; background: #fff; box-shadow: none; }
+  [data-theme="dada"] input { font-weight: 500; }
+  [data-theme="dada"] button { background: #000; border-left: 1px solid #000; font-weight: 500; letter-spacing: 0.04em; transition: none; }
+  [data-theme="dada"] button:hover { background: #3db600; color: #000; }
+  [data-theme="dada"] .links a { border: 1px solid #000; box-shadow: none; background: #e0e027; background-image: none !important; font: 500 14px "Helvetica Neue", Helvetica, sans-serif; transition: none; }
+  [data-theme="dada"] .links a:nth-child(6n+2) { background: #fff; }
+  [data-theme="dada"] .links a:nth-child(6n+3) { background: #3db600; }
+  [data-theme="dada"] .links a:nth-child(6n+4) { background: #0082df; color: #fff; }
+  [data-theme="dada"] .links a:nth-child(6n+5) { background: #fb4947; }
+  [data-theme="dada"] .links a:nth-child(6n+6) { background: #dadada; }
+  [data-theme="dada"] .links a:hover { background: #ff5aff; color: #000; transform: none; box-shadow: none; }
+  [data-theme="dada"] .foot { color: #fff; font: 500 12px "Helvetica Neue", Helvetica, sans-serif; letter-spacing: 0.02em; }
+  /* ---- dark room (incognito): set by the browser on <html data-incognito="true"> ---- */
+  .incog-note { display: none; margin: 0 0 14px; padding: 9px 14px; border: 2px dashed currentColor; font: 800 11px/1.5 ui-monospace, Menlo, monospace; letter-spacing: 0.12em; }
+  html[data-incognito="true"] .incog-note { display: block; }
+  html[data-incognito="true"] { --paper: #111113; --paper-2: #1b1b1e; --ink: #f1e8d0; --char: #d9cfb4; background: #111113; }
+  html[data-theme="claw"][data-incognito="true"] { --paper: #0e0e10; --paper-2: #17171a; --ink: #efefef; --char: #c4c4c4; background: #0e0e10; }
+  /* claw dark room: the light-room greys (#161616) vanish on #0e0e10 — flip every hard-coded one to light grey */
+  html[data-theme="claw"][data-incognito="true"] .hero,
+  html[data-theme="claw"][data-incognito="true"] .hero::after,
+  html[data-theme="claw"][data-incognito="true"] h1 span,
+  html[data-theme="claw"][data-incognito="true"] h1 b,
+  html[data-theme="claw"][data-incognito="true"] .foot,
+  html[data-theme="claw"][data-incognito="true"] .what h2,
+  html[data-theme="claw"][data-incognito="true"] .kicker,
+  html[data-theme="claw"][data-incognito="true"] .sub { color: #d2d2d2; }
+  html[data-theme="claw"][data-incognito="true"] .links a { border-color: #d2d2d2; color: #d2d2d2; }
+  html[data-theme="claw"][data-incognito="true"] .links a:hover,
+  html[data-theme="claw"][data-incognito="true"] button:hover { background: #d2d2d2; color: #0e0e10; }
+  html[data-theme="claw"][data-incognito="true"] form { border-color: #d2d2d2; }
+  html[data-theme="claw"][data-incognito="true"] button { background: #d2d2d2; color: #0e0e10; border-left-color: #0e0e10; }
+  html[data-theme="dada"][data-incognito="true"] { --paper: #121212; --paper-2: #1c1c1c; --ink: #f2f2f2; --char: #d0d0d0; background: #121212; }
+  @media (max-width: 900px) { .page { grid-template-columns: 1fr; } .what, .hero, .search, .links, .foot { grid-column: 1; grid-row: auto; } .links { grid-template-columns: repeat(3, 1fr); } }
+  /* Glass is the default theme and has no game: a calm clock hero instead of the arcade portal */
+  .glass-hero { display: none; }
+  html[data-theme="glass"] .glass-hero { display: grid; align-content: center; gap: 10px; padding: 0 clamp(28px, 6vw, 80px); }
+  html[data-theme="glass"] #portal { display: none; }
+  html[data-theme="glass"] .glass-hero h1 { margin: 0; font: 200 clamp(84px, 14vw, 220px)/.9 var(--f-display); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+  html[data-theme="glass"] .glass-hero .sub { font: 400 clamp(16px, 1.6vw, 22px)/1.3 var(--f-body); letter-spacing: 0; text-transform: none; }
+</style>
+<link rel="stylesheet" href="./tx/newtab-x.css" />
+<link rel="stylesheet" href="./tx/controls.css" />
+<link rel="stylesheet" href="./tx/cursor.css" />
+<link rel="stylesheet" href="./tx/glass.css" />
+</head>
+<body>
+  <div class="page">
+    <p class="incog-note" role="status">INCOGNITO ▸ nothing from this tab is saved. Cookies, storage and cache live in memory and are wiped when it closes. Game scores are not recorded.</p>
+    <section class="panel hero glass-hero" id="glass-hero" aria-label="Welcome">
+      <p class="kicker" id="gh-date"></p>
+      <h1 id="gh-time"></h1>
+      <p class="sub" id="gh-greet"></p>
+    </section>
+    <section class="panel hero" id="portal" role="button" tabindex="0" aria-label="Play">
+      <div class="face">
+        <p class="kicker">ARCADE ▸ PLAY</p>
+        <h1 id="g-title"><b>KAGE</b><span>SLASH</span></h1>
+        <div class="sfx" id="g-sfx">ゴゴゴ</div>
+        <p class="sub" id="g-sub"></p>
+        <span class="cta">PRESS TO PLAY ▸</span>
+        <canvas id="g-preview" aria-hidden="true"></canvas>
+      </div>
+      <div class="arena" hidden>
+        <canvas id="g-canvas" tabindex="0" aria-label="Game canvas"></canvas>
+        <div class="g-overlay" hidden></div>
+        <aside id="g-drawer" hidden aria-label="Leaderboard"></aside>
+        <header class="g-hud">
+          <button id="g-exit" type="button">◂ EXIT</button>
+          <button id="g-mode" type="button">MODE: HUMAN</button>
+          <button id="g-ranks" type="button">RANKS</button>
+          <button id="g-mute" type="button">SOUND ON</button>
+          <span id="g-status"></span>
+          <output id="g-score" aria-label="Score">0</output>
+        </header>
+      </div>
+    </section>
+    <section class="panel what">
+      <h2>WHAT'S THE AGENT?</h2>
+      <p>This is a regular browser — plus a window for <b>AI assistants</b> like Claude Code. They connect through <code>MCP</code> and can open pages, read them as plain text, click, and report errors for you.</p>
+      <div class="bubble">Press the red AGENT button to watch what the AI sees.</div>
+    </section>
+    <section class="panel search">
+      <form action="https://duckduckgo.com/" method="get">
+        <input name="q" placeholder="Search the web, or type an address…" autofocus autocomplete="off" />
+        <button>SEARCH</button>
+      </form>
+    </section>
+    <nav class="links">
+      <a href="http://localhost:3000">localhost:3000</a>
+      <a href="http://localhost:5173">localhost:5173</a>
+      <a href="http://localhost:8080">localhost:8080</a>
+      <a href="https://developer.mozilla.org">MDN</a>
+      <a href="https://github.com">GitHub</a>
+      <a href="https://news.ycombinator.com">Hacker News</a>
+    </nav>
+    <p class="foot">LOCAL-FIRST · AI-NATIVE · MCP ON 127.0.0.1:3210</p>
+  </div>
+<script src="./dots.js" data-auto></script>
+<script src="./fx.js"></script>
+<script src="./glass-engine.js"></script>
+<script src="./fx2.js"></script>
+<script src="./phys.js"></script>
+<script type="module" src="./games/portal.js"></script>
+<script>
+  // The browser chrome calls this (via main) whenever the UI theme changes.
+  (() => {
+    let fx = null, fxCanvas = null, dotsCanvas = null, scene = null, sceneCanvas = null;
+    const X = window.AbScene.ids;
+    window.__abTheme = (name) => {
+      const coll = X.includes(name);
+      if (!["manga", "claw", "dada"].includes(name) && !coll) return;
+      document.documentElement.dataset.theme = name;
+      if (coll) document.documentElement.dataset.fam = "x"; else { delete document.documentElement.dataset.fam; delete document.documentElement.dataset.sky; }
+      window.__abPortal?.theme(name);
+      dotsCanvas = dotsCanvas || document.getElementById("ab-dots");
+      if (coll) {
+        if (window.__abDots) { window.__abDots.stop(); window.__abDots = null; }
+        if (dotsCanvas) dotsCanvas.style.opacity = "0";
+        if (fx) fx.setTheme(null);
+        if (fxCanvas) fxCanvas.style.opacity = "0";
+        if (!scene) { sceneCanvas = window.AbScene.mount(); scene = window.AbScene.start({ canvas: sceneCanvas, page: true }); }
+        sceneCanvas.style.opacity = "1";
+        void scene.setTheme(name);
+        return;
+      }
+      if (scene) { void scene.setTheme(null); sceneCanvas.style.opacity = "0"; }
+      if (name === "manga") {
+        if (fx) fx.setTheme(null);
+        if (fxCanvas) fxCanvas.style.opacity = "0";
+        if (!window.__abDots && dotsCanvas) window.__abDots = window.AbDots.start({ canvas: dotsCanvas });
+        if (dotsCanvas) dotsCanvas.style.opacity = "1";
+      } else {
+        if (window.__abDots) { window.__abDots.stop(); window.__abDots = null; }
+        if (dotsCanvas) dotsCanvas.style.opacity = "0";
+        if (!fx) { fxCanvas = window.AbFx.mount(); fx = window.AbFx.start({ canvas: fxCanvas }); }
+        fx.setTheme(name);
+        fxCanvas.style.opacity = "1";
+      }
+    };
+  })();
+</script>
+<script>
+  // Glass hero: time, date and a greeting. Ticks only while the Glass theme shows it.
+  (() => {
+    const t = document.getElementById("gh-time"), d = document.getElementById("gh-date"), g = document.getElementById("gh-greet");
+    const tick = () => {
+      if (document.documentElement.dataset.theme !== "glass" || document.hidden) return;
+      const n = new Date(), h = n.getHours();
+      t.textContent = n.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      d.textContent = n.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
+      g.textContent = h < 5 ? "Still up. Search something." : h < 12 ? "Good morning." : h < 18 ? "Good afternoon." : "Good evening.";
+    };
+    tick(); setInterval(tick, 15000); document.addEventListener("visibilitychange", tick);
+    new MutationObserver(tick).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  })();
+</script>
+</body>
+</html>

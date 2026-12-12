@@ -1,0 +1,158 @@
+/* SHARED LAYER for the nine collector themes (html[data-fam="x"]).
+   Manga's base is token-driven; this file takes the tokens from tokens.css and strips what tokens can't reach:
+   thick borders, hard shadows, slants, hatching, clip-paths. Each theme then adds its own character in tx/<id>.css.
+   Shadows go through --bs (not inherited) so the one rule below can zero every manga shadow at once. */
+
+html[data-fam="x"] *, html[data-fam="x"] *::before, html[data-fam="x"] *::after {
+  box-shadow: var(--bs, none) !important; text-shadow: none !important; -webkit-text-stroke: 0 !important;
+}
+html[data-fam="x"] body { font-family: var(--f-body); font-weight: 500; }
+html[data-fam="x"] :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+html[data-fam="x"] ::selection { background: var(--red); color: var(--on-red); }
+
+/* ---- chrome: tab bar, toolbar ---- */
+html[data-fam="x"] .chrome { position: relative; z-index: 30; background: var(--veil); -webkit-backdrop-filter: var(--veil-blur); backdrop-filter: var(--veil-blur); border-bottom: var(--bw) solid var(--line); }
+html[data-fam="x"] .tabbar { height: 44px; gap: 4px; }
+html[data-fam="x"] .tab {
+  height: 32px; clip-path: none; border: var(--bw) solid transparent; border-bottom: 0; border-radius: var(--tab-r, 9px) var(--tab-r, 9px) 0 0;
+  background: var(--tab-bg); color: var(--tab-ink); transition: background 180ms var(--ease), color 180ms var(--ease), height 220ms var(--ease);
+}
+html[data-fam="x"] .tab:hover { background: var(--tab-hover); transform: none; }
+html[data-fam="x"] .tab.active { height: 35px; background: var(--tab-act-bg); color: var(--tab-act-ink); border-color: var(--line); }
+html[data-fam="x"] .tab.active::before { height: 2px; background: var(--red); }
+html[data-fam="x"] .tab-title { font: 600 12px/1 var(--f-body); letter-spacing: 0; }
+html[data-fam="x"] .tab-dot { background: var(--tab-ink); border-color: var(--tab-ink); }
+html[data-fam="x"] .tab.active .tab-dot { background: var(--tab-act-ink); border-color: var(--tab-act-ink); }
+html[data-fam="x"] .tab-dot.paused, html[data-fam="x"] .tab-dot.paused_for_human { background: var(--red); border-color: var(--red); }
+html[data-fam="x"] .tab-dot.hibernated { background: transparent; }
+html[data-fam="x"] .tab-dot.loading { background: transparent; border-right-color: transparent; }
+html[data-fam="x"] .tab-close { border-radius: var(--rs); }
+html[data-fam="x"] .tab-close:hover { background: var(--red); color: var(--on-red); }
+html[data-fam="x"] .tab-incog, html[data-fam="x"] .tab.active .tab-incog { background: var(--red); color: var(--on-red); border-radius: var(--rs); }
+
+html[data-fam="x"] .ghost {
+  border: var(--bw) solid var(--line); border-radius: var(--rs); background: transparent; color: var(--ink);
+  transition: background 160ms var(--ease), color 160ms var(--ease), transform 160ms var(--ease), border-color 160ms var(--ease);
+}
+html[data-fam="x"] .ghost:hover:not(:disabled) { background: var(--tab-hover); color: var(--ink); border-color: var(--ink); }
+html[data-fam="x"] .ghost:active:not(:disabled) { transform: scale(0.93); }
+html[data-fam="x"] .ghost[aria-pressed="true"] { background: var(--red); color: var(--on-red); border-color: var(--red); }
+html[data-fam="x"] .help-mark { font-family: var(--f-display); font-weight: 700; }
+
+html[data-fam="x"] .omnibox { height: 36px; border: var(--bw) solid var(--line); border-radius: var(--omni-r, var(--r)); background: var(--field); transition: border-color 180ms var(--ease), --bs 180ms; }
+html[data-fam="x"] .omnibox:focus-within { border-color: var(--red); --bs: 0 0 0 3px color-mix(in srgb, var(--red) 26%, transparent); }
+html[data-fam="x"] .omnibox .secure { color: var(--char-2); }
+html[data-fam="x"] .omnibox .secure.https { color: var(--ink); }
+html[data-fam="x"] #url { font: 500 12px/1 var(--f-mono); letter-spacing: 0.01em; }
+html[data-fam="x"] #url::placeholder { font-family: var(--f-body); font-style: normal; font-weight: 400; color: var(--char-2); }
+html[data-fam="x"] .load-bar { height: 2px; background: repeating-linear-gradient(90deg, var(--red) 0 36px, transparent 36px 72px); }
+
+html[data-fam="x"] .meter { border: var(--bw) solid var(--line); border-radius: var(--rs); background: var(--field); color: var(--ink); }
+html[data-fam="x"] .meter:hover { background: var(--tab-hover); }
+html[data-fam="x"] .meter-label i { color: var(--char-2); font-weight: 600; }
+html[data-fam="x"] .meter-track s { border-radius: 1px; border-color: var(--line); }
+html[data-fam="x"] .meter-track s.on { background: var(--ink); border-color: var(--ink); }
+html[data-fam="x"] .meter-track s.on.mid { background: var(--char-2); border-color: var(--char-2); }
+html[data-fam="x"] .meter-track s.on.hot { background: var(--red); border-color: var(--red); }
+
+html[data-fam="x"] .agent-button {
+  transform: none; border: 0; border-radius: var(--btn-r, var(--rs)); background: var(--red); color: var(--on-red);
+  font: 700 12px/1 var(--f-display); letter-spacing: var(--btn-track, 0.04em); text-transform: var(--btn-case, none);
+  transition: filter 160ms var(--ease), transform 160ms var(--ease), background 160ms;
+}
+html[data-fam="x"] .agent-button > * { transform: none; }
+html[data-fam="x"] .agent-button:hover { background: var(--red); filter: brightness(1.12); }
+html[data-fam="x"] .agent-button:active { transform: scale(0.96); }
+html[data-fam="x"] .agent-button[aria-pressed="true"] { background: var(--ink); color: var(--paper); filter: none; }
+
+/* ---- strip, frozen page, status bar ---- */
+html[data-fam="x"] .strip { background: var(--red); color: var(--on-red); border-bottom: 0; }
+html[data-fam="x"] .strip-copy b { background: var(--on-red); color: var(--red); font-family: var(--f-mono); border-radius: var(--rs); letter-spacing: var(--track); }
+html[data-fam="x"] :is(.strip button, .frozen button, .dialog-actions button) {
+  border: var(--bw) solid var(--line); border-radius: var(--rs); background: transparent; color: inherit; font-weight: 600; transition: background 140ms, color 140ms;
+}
+html[data-fam="x"] .strip button { border-color: currentColor; }
+html[data-fam="x"] .strip button:hover { background: var(--on-red); color: var(--red); }
+html[data-fam="x"] :is(.frozen button, .dialog-actions button):hover { background: var(--tab-hover); }
+html[data-fam="x"] :is(.strip button, .frozen button, .dialog-actions button):active { transform: scale(0.96); }
+html[data-fam="x"] button.solid, html[data-fam="x"] .dialog-actions button.solid { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+html[data-fam="x"] .frozen { background: var(--paper); }
+html[data-fam="x"] .frozen::before { display: none; }
+html[data-fam="x"] .frozen-mark { font: 600 clamp(40px, 8vw, 104px)/0.96 var(--f-display); font-style: normal; letter-spacing: -0.045em; color: var(--ink); transform: none; }
+html[data-fam="x"] .frozen p { border: var(--bw) solid var(--line); border-radius: var(--r); background: var(--surface); font-weight: 500; }
+
+html[data-fam="x"] .statusbar { height: 28px; border-top: var(--bw) solid var(--line); background: var(--bar-bg); color: var(--bar-ink); font-family: var(--f-mono); letter-spacing: 0.08em; }
+html[data-fam="x"] .st-state { background: var(--red); color: var(--on-red); border-radius: var(--rp); padding: 2px 10px; font-weight: 700; }
+html[data-fam="x"] .st-state.warn { background: transparent; color: var(--bar-ink); outline: 1px solid var(--bar-ink); }
+html[data-fam="x"] .st-msg { color: var(--bar-ink); font-weight: 600; }
+html[data-fam="x"] :is(.st-bridge, .st-tokens) { color: color-mix(in srgb, var(--bar-ink) 72%, transparent); }
+html[data-fam="x"] .st-bridge.live { background: var(--red); color: var(--on-red); border-radius: var(--rp); padding: 2px 10px; }
+html[data-fam="x"] .st-bridge.off { color: var(--bar-ink); text-decoration: line-through; }
+html[data-fam="x"] .st-bridge.launching { background: color-mix(in srgb, var(--bar-ink) 22%, transparent); color: var(--bar-ink); border-radius: var(--rp); padding: 2px 10px; }
+html[data-fam="x"] .st-incog { border-radius: var(--rp); outline: 0; background: var(--red); color: var(--on-red); }
+html[data-fam="x"] .st-mute { color: color-mix(in srgb, var(--bar-ink) 72%, transparent); }
+
+/* ---- cards, fields, buttons across the agent panel and the Studio panes ---- */
+html[data-fam="x"] :is(.intro, .raw, .steps li, .live, .ref, .log, .toggle-row, .empty, .sp-card, .sp-logs, .sp-cps li, .sp-recent-open, .gr-stage, .gr-detail,
+  .fl-canvas, .fl-inspector, .fl-logs, .fl-banner, .fl-node, .ed-qo, .vibe-receipt, .shield-pop, .agent-pill, .script-code, .bar, .field select, dialog) {
+  border: var(--bw) solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink);
+}
+html[data-fam="x"] :is(.empty, .toggle-row) { border-style: dashed; background: transparent; }
+html[data-fam="x"] :is(.log, .sp-cps li.ai, .fl-node.s-pass, .fl-node.s-fail) { border-left-width: 3px; }
+html[data-fam="x"] .script-code { background: var(--field); color: var(--ink); }
+html[data-fam="x"] .intro::after { display: none; }
+html[data-fam="x"] .agent-panel { background: var(--surface); border-left: var(--bw) solid var(--line); color: var(--ink); }
+html[data-fam="x"] .panel-top { background: transparent; border-bottom: var(--bw) solid var(--line); padding-left: 16px; }
+html[data-fam="x"] .panel-top::before { display: none; }
+html[data-fam="x"] .panel-top h2, html[data-fam="x"] .sp-head h2, html[data-fam="x"] dialog h2 { font: 600 24px/1.05 var(--f-display); font-style: normal; letter-spacing: -0.025em; color: var(--ink); transform: none; }
+html[data-fam="x"] .eyebrow { font: 600 10px/1.2 var(--f-mono); letter-spacing: var(--track); text-transform: uppercase; color: var(--char-2); opacity: 1; }
+html[data-fam="x"] .ptabs { background: transparent; }
+html[data-fam="x"] .ptabs button { border: var(--bw) solid transparent; border-radius: var(--rs); font: 600 11px/1 var(--f-body); letter-spacing: 0; text-transform: none; color: var(--char); background: transparent; }
+html[data-fam="x"] .ptabs button:hover { background: var(--tab-hover); }
+html[data-fam="x"] .ptabs button.on { background: var(--tab-act-bg); color: var(--tab-act-ink); border-color: var(--line); }
+html[data-fam="x"] .ptabs button.on::after { height: 2px; background: var(--red); }
+html[data-fam="x"] .panes { border-top: var(--bw) solid var(--line); background: var(--paper); }
+html[data-fam="x"] :is(.row button, .pane > button, .cmd button, .ref button, .sp-btn, .sp-x, .vibe-btn, .ed-btn, .ed-chip, .gr-chip, .term-bar button, .shield-toggle, .dialog-danger, .fl-seg, .mode-seg, .vibe-seg) {
+  border: var(--bw) solid var(--line); border-radius: var(--rs); background: var(--field); color: var(--ink); font-weight: 600; transition: background 140ms var(--ease), color 140ms, border-color 140ms;
+}
+html[data-fam="x"] :is(.row button, .pane > button, .cmd button, .ref button, .sp-btn, .vibe-btn, .ed-btn, .gr-chip, .term-bar button, .shield-toggle):hover:not(:disabled) { background: var(--tab-hover); border-color: var(--ink); color: var(--ink); }
+html[data-fam="x"] :is(.row button.solid, .cmd button.solid, .sp-btn.solid, .vibe-btn.primary, .dialog-danger, .row button[aria-pressed="true"], .gr-chip[aria-pressed="true"], .shield-toggle[aria-pressed="true"]) { background: var(--red); color: var(--on-red); border-color: var(--red); }
+html[data-fam="x"] :is(.mode-seg button, .vibe-seg button, .fl-seg button) { border: 0; border-radius: 0; background: transparent; }
+html[data-fam="x"] :is(.mode-seg button[aria-pressed="true"], .vibe-seg button[aria-pressed="true"], .fl-seg button[aria-pressed="true"]) { background: var(--red); color: var(--on-red); }
+html[data-fam="x"] :is(.mode-seg, .vibe-seg, .fl-seg) { overflow: hidden; }
+html[data-fam="x"] :is(.sp-input, .ed-input, .ed-qo-input, .vibe-edit input, .af-field input, .af-field select, .term-agent) { border: var(--bw) solid var(--line); border-radius: var(--rs); background: var(--field); color: var(--ink); }
+html[data-fam="x"] .steps li::before, html[data-fam="x"] .intro b { font-family: var(--f-display); font-style: normal; }
+html[data-fam="x"] .ref:hover { transform: none; background: var(--tab-hover); }
+html[data-fam="x"] .shield-pop { padding: 16px; }
+html[data-fam="x"] .shield-big b { font-family: var(--f-display); font-weight: 700; }
+html[data-fam="x"] .shield-engine { border-radius: var(--rp); background: var(--ink); color: var(--paper); }
+html[data-fam="x"] .shield-why.learned { background: var(--red); border-color: var(--red); color: var(--on-red); }
+
+/* ---- Studio shell ---- */
+html[data-fam="x"] .rail { background: var(--paper); border-right: var(--bw) solid var(--line); }
+html[data-fam="x"] .rail button { border: var(--bw) solid transparent; border-radius: var(--rs); color: var(--ink); }
+html[data-fam="x"] .rail button[aria-pressed="true"] { background: var(--red); color: var(--on-red); border-color: var(--red); }
+html[data-fam="x"] .sp-head { border-bottom: var(--bw) solid var(--line); }
+html[data-fam="x"] .vibe-bar { border-top: var(--bw) solid var(--line); background: var(--paper); }
+html[data-fam="x"] .terminal-dock { border-top: var(--bw) solid var(--line); }
+html[data-fam="x"] .term-bar { border-bottom: var(--bw) solid var(--line); }
+html[data-fam="x"] :is(.ed-bar, .ed-tabs) { border-bottom: var(--bw) solid var(--line); }
+html[data-fam="x"] .ed-side { border-right: var(--bw) solid var(--line); }
+html[data-fam="x"] :is(.ed-drawer, .ed-status) { border-top: var(--bw) solid var(--line); }
+html[data-fam="x"] .splitter::after { background: var(--line); }
+html[data-fam="x"] .sp-dot { border-width: var(--bw); }
+
+/* ---- dialogs, palette, pill ---- */
+html[data-fam="x"] dialog { padding: 24px; }
+html[data-fam="x"] dialog::backdrop { background: color-mix(in srgb, var(--ground) 64%, transparent); -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
+html[data-fam="x"] #approval-dialog::before { display: none; }
+html[data-fam="x"] #palette-input { border-bottom: var(--bw) solid var(--line); }
+html[data-fam="x"] #palette-list li.on { background: var(--red); color: var(--on-red); }
+html[data-fam="x"] .agent-pill { background: var(--surface); color: var(--ink); }
+html[data-fam="x"] .agent-pill button { background: var(--red); color: var(--on-red); border-radius: var(--rs); }
+html[data-fam="x"] .agent-pill i { background: var(--ink); }
+
+/* ---- the theme popup ---- */
+html[data-fam="x"] .themes-btn { border-radius: var(--rp); }
+
+@media (prefers-reduced-motion: reduce) { html[data-fam="x"] * { transition: none !important; animation: none !important; } }

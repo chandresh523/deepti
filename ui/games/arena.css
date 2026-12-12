@@ -1,0 +1,143 @@
+/* New Tab game portal + arena. Loaded by newtab.html (a standalone page: it does not load themes.css).
+   Tokens: --g-bar (HUD/cards), --g-ink (text on bar), --g-acc (accent), --g-card (card bg), --g-edge (borders). */
+:root { --g-bar: #0d0d0d; --g-ink: #f1e8d0; --g-acc: #d7261e; --g-card: #f1e8d0; --g-cink: #0d0d0d; --g-edge: #0d0d0d; --g-font: "Hiragino Sans", "Arial Black", sans-serif; --g-mono: ui-monospace, Menlo, monospace; --g-vt: cubic-bezier(0.16, 1, 0.3, 1); --g-vtd: 460ms; }
+[data-theme="claw"] { --g-bar: #161616; --g-ink: #e2e2e2; --g-acc: #ff6f5a; --g-card: #161616; --g-cink: #e2e2e2; --g-edge: #ff6f5a; --g-font: "Helvetica Neue", Helvetica, Arial, sans-serif; --g-vtd: 520ms; }
+[data-theme="dada"] { --g-bar: #000; --g-ink: #fff; --g-acc: #e0e027; --g-card: #fb4947; --g-cink: #000; --g-edge: #000; --g-font: "Nimbus Roman No9 L", "Times New Roman", serif; --g-vt: steps(6, end); --g-vtd: 360ms; }
+
+/* game tokens the canvas games read (newtab.html defines --paper/--ink/--red per theme; these add --surface/--ground) */
+
+/* portal face */
+.hero { view-transition-name: portal; cursor: pointer; isolation: isolate; }
+.hero:focus-visible { outline: 4px solid var(--g-acc); outline-offset: 4px; }
+.face { position: relative; display: grid; align-content: center; gap: 6px; min-height: 100%; }
+.face[hidden], .arena[hidden], .g-overlay[hidden], #g-drawer[hidden] { display: none; }
+.hero h1 { font-size: clamp(44px, 7.2vw, 116px); }
+.kicker { position: relative; margin: 0 0 4px; font: 800 11px/1 var(--g-mono); letter-spacing: 0.22em; }
+.sub { position: relative; max-width: 34ch; margin: 26px 0 0; font: 700 13px/1.4 var(--g-font); }
+.cta { position: relative; justify-self: start; margin-top: 10px; padding: 8px 14px; background: var(--ink); color: var(--paper); font: 900 12px/1 var(--g-mono); letter-spacing: 0.16em; }
+.hero:hover .cta { background: var(--red); }
+#g-preview { position: absolute; right: 2%; bottom: 4%; width: 38%; aspect-ratio: 16 / 10; border: 3px solid var(--ink); background: var(--paper); box-shadow: 4px 4px 0 var(--ink); }
+.hero::after { display: none !important; }
+
+/* expanded arena */
+.hero.expanded { position: fixed; inset: 0; z-index: 50; padding: 0; margin: 0; display: block; cursor: default; box-shadow: none; border-radius: 0; border-width: 0; overflow: hidden; }
+.hero.expanded::before { display: none; }
+.arena { position: absolute; inset: 0; }
+#g-canvas { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - 46px); display: block; outline: none; touch-action: none; cursor: crosshair; }
+.g-hud { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--g-bar); color: var(--g-ink); font: 800 12px/1 var(--g-mono); letter-spacing: 0.1em; z-index: 3; }
+#portal .g-hud button { all: unset; box-sizing: border-box; padding: 7px 10px; border: 1px solid var(--g-ink); color: var(--g-ink); cursor: pointer; font: inherit; }
+#portal .g-hud button:hover:not(:disabled),#portal .g-hud button:focus-visible { background: var(--g-acc); color: var(--g-bar); border-color: var(--g-acc); }
+#portal .g-hud button:disabled { opacity: 0.45; cursor: default; }
+.g-hud output { margin-left: auto; font: 900 22px/1 var(--g-font); letter-spacing: 0; }
+.g-hud #g-status { min-width: 12ch; opacity: 0.8; }
+.g-overlay { position: absolute; left: 0; top: 0; right: 0; bottom: 46px; display: grid; place-items: center; background: rgba(0, 0, 0, 0.28); z-index: 2; }
+.g-card { display: grid; gap: 12px; justify-items: center; min-width: min(420px, 86vw); padding: 24px 28px; background: var(--g-card); color: var(--g-cink); border: 4px solid var(--g-edge); box-shadow: 8px 8px 0 var(--g-edge); text-align: center; font-family: var(--g-font); }
+.g-card h2 { margin: 0; font: 900 italic 38px/1 var(--g-font); }
+.g-card p { margin: 0; font: 700 13px/1.4 var(--g-font); }
+.g-card .big { font: 900 64px/1 var(--g-font); }
+.g-card .hint { font: 600 11px/1.3 var(--g-mono); opacity: 0.75; letter-spacing: 0.04em; }
+#portal .g-card button { all: unset; box-sizing: border-box; padding: 10px 20px; border: 3px solid var(--g-cink); color: var(--g-cink); font: 900 13px/1 var(--g-mono); letter-spacing: 0.14em; cursor: pointer; }
+#portal .g-card button.go { background: var(--g-cink); color: var(--g-card); }
+#portal .g-card button:hover,#portal .g-card button:focus-visible { background: var(--g-acc); color: var(--g-bar); outline: none; }
+
+/* leaderboard drawer */
+#g-drawer { position: absolute; top: 0; right: 0; bottom: 46px; width: min(380px, 92vw); z-index: 4; display: grid; grid-template-rows: auto auto auto 1fr auto auto; background: var(--g-card); color: var(--g-cink); border-left: 4px solid var(--g-edge); font-family: var(--g-font); animation: drawer-in 260ms var(--g-vt); }
+@keyframes drawer-in { from { transform: translateX(100%); } }
+.lb header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; font: 900 16px/1 var(--g-font); letter-spacing: 0.12em; }
+.lb-board { padding: 3px 7px; background: var(--g-cink); color: var(--g-card); font: 800 10px/1 var(--g-mono); letter-spacing: 0.12em; }
+#portal .lb-x { all: unset; margin-left: auto; padding: 2px 10px; font: 900 22px/1 var(--g-mono); cursor: pointer; }
+.lb-tabs { display: grid; grid-template-columns: 1fr 1fr; border-block: 2px solid var(--g-edge); }
+#portal .lb-tabs button { all: unset; padding: 10px; text-align: center; font: 900 11px/1 var(--g-mono); letter-spacing: 0.14em; cursor: pointer; }
+#portal .lb-tabs button[aria-pressed="true"] { background: var(--g-cink); color: var(--g-card); }
+.lb-game { margin: 0; padding: 8px 14px; font: 800 11px/1 var(--g-mono); letter-spacing: 0.14em; opacity: 0.8; }
+.lb-list { margin: 0; padding: 0 8px; overflow-y: auto; list-style: none; font: 700 12px/1 var(--g-mono); }
+.lb-list li { display: grid; grid-template-columns: 2.4em 1fr 3.6em 4.8em 3.6em; gap: 6px; padding: 7px 6px; border-bottom: 1px dashed color-mix(in srgb, var(--g-cink) 40%, transparent); }
+.lb-list li .r { opacity: 0.6; } .lb-list li .s { text-align: right; font-weight: 900; } .lb-list li .o, .lb-list li .t { opacity: 0.7; }
+.lb-list li:nth-child(-n+3) .r { color: var(--g-acc); opacity: 1; font-weight: 900; }
+.lb-list .lb-empty { display: block; padding: 18px 6px; opacity: 0.7; }
+.lb-me { display: flex; gap: 6px; padding: 10px 14px; border-top: 2px solid var(--g-edge); }
+.lb-me input { flex: 1; min-width: 0; padding: 7px; border: 2px solid var(--g-edge); background: transparent; color: inherit; font: 700 12px var(--g-mono); }
+#portal .lb-me button { all: unset; padding: 7px 12px; background: var(--g-cink); color: var(--g-card); font: 900 11px var(--g-mono); cursor: pointer; }
+.lb-foot { margin: 0; padding: 0 14px 10px; font: 500 10px/1.4 var(--g-mono); opacity: 0.65; }
+
+/* View Transition: the hero morphs into the arena and back */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-group(portal) { animation-duration: var(--g-vtd); animation-timing-function: var(--g-vt); }
+::view-transition-old(portal), ::view-transition-new(portal) { height: 100%; object-fit: cover; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*) { animation-duration: 1ms !important; } #g-drawer { animation: none; } }
+@media (max-width: 900px) { #g-preview { position: relative; width: 70%; right: auto; bottom: auto; margin-top: 8px; } .g-hud { flex-wrap: wrap; height: auto; min-height: 46px; } }
+
+/* per-theme texture */
+[data-theme="claw"] .g-card, [data-theme="claw"] #g-drawer { box-shadow: none; border-width: 0 0 0 4px; }
+[data-theme="claw"] .g-card { border-width: 0 0 0 6px; }
+[data-theme="claw"] .g-card h2 { font-style: normal; font-weight: 500; letter-spacing: -0.04em; }
+[data-theme="dada"] .g-card { border-width: 2px; box-shadow: -8px 8px 0 #000; transform: rotate(-1deg); }
+[data-theme="dada"] .g-card h2 { font-style: normal; font-weight: 400; font-size: 52px; letter-spacing: -0.03em; }
+[data-theme="dada"] #portal .g-card button,[data-theme="dada"] #portal .g-hud button { transition: none; border-width: 1px; }
+[data-theme="dada"] #g-drawer { animation: none; border-left-width: 2px; }
+[data-theme="dada"] #g-preview { border: 1px solid #000; box-shadow: none; }
+[data-theme="dada"] .cta { background: #000; color: #fff; }
+[data-theme="dada"] .hero:hover .cta { background: #3db600; color: #000; }
+[data-theme="claw"] #g-preview { border: 0; box-shadow: none; }
+[data-theme="claw"] .cta { background: #ff6f5a; color: #2a0d0b; font-family: var(--g-mono); }
+
+/* ---- the nine collector themes ------------------------------------------------------------------------------
+   Shared: html[data-fam="x"] reads the theme tokens (tokens.css) so portal, HUD, cards and drawer sit on the theme's own paper and ink.
+   Per theme: only the accent and the one shape that makes it itself. */
+html[data-fam="x"] { --g-bar: var(--ink); --g-ink: var(--paper); --g-acc: var(--red); --g-card: var(--paper); --g-cink: var(--ink); --g-edge: var(--ink);
+  --g-font: var(--f-display, sans-serif); --g-mono: var(--f-mono, ui-monospace, monospace); --g-vt: cubic-bezier(0.22, 1, 0.36, 1); --g-vtd: 380ms; }
+html[data-fam="x"] .g-card h2 { font-style: normal; font-weight: 700; letter-spacing: -0.01em; }
+html[data-fam="x"] .g-card, html[data-fam="x"] #g-drawer { box-shadow: none; }
+html[data-fam="x"] #g-preview { border: 1px solid var(--ink); box-shadow: none; }
+html[data-fam="x"] .cta { background: var(--ink); color: var(--paper); }
+html[data-fam="x"] .hero:hover .cta { background: var(--red); color: var(--paper); }
+html[data-fam="x"] #portal .g-hud button { border-color: color-mix(in srgb, var(--g-ink) 55%, transparent); }
+
+html[data-theme="oryzo"] { --g-bar: #1a0f07; --g-ink: #ffedd7; --g-acc: #dc5000; --g-card: #ffedd7; --g-cink: #1a0f07; --g-edge: #dc5000; }
+html[data-theme="oryzo"] .g-card { border-radius: 48px 48px 14px 14px; border-width: 2px; }
+html[data-theme="oryzo"] #g-preview { border-radius: 14px; border-color: #dc5000; }
+html[data-theme="oryzo"] .cta { border-radius: 999px; background: #dc5000; color: #ffedd7; }
+
+html[data-theme="abduction"] { --g-bar: #111010; --g-ink: #efefef; --g-acc: #dfeddf; --g-card: #232121; --g-cink: #efefef; --g-edge: #efefef; }
+html[data-theme="abduction"] .g-card { border-width: 1px; border-radius: 50% / 18%; padding: 30px 44px; }
+html[data-theme="abduction"] #portal .g-card button.go, html[data-theme="abduction"] #portal .g-hud button:hover:not(:disabled) { color: #111010; }
+html[data-theme="abduction"] .cta { border-radius: 999px; background: #dfeddf; color: #111010; }
+
+html[data-theme="aday"] { --g-bar: #24231f; --g-ink: #fff8e7; --g-acc: #ff8a2a; --g-card: #fff8e7; --g-cink: #24231f; --g-edge: #24231f; }
+html[data-theme="aday"] .g-card { border-radius: 28px; border-width: 0; box-shadow: 0 18px 50px rgba(36, 35, 31, 0.28); }
+html[data-theme="aday"] #portal .g-card button { border-radius: 999px; border-width: 2px; }
+html[data-theme="aday"] .cta { border-radius: 999px; background: #ff8a2a; color: #24231f; }
+html[data-theme="aday"] #g-preview { border-radius: 18px; border: 0; }
+
+html[data-theme="atelier"] { --g-bar: #141414; --g-ink: #f4f4f2; --g-acc: #d8341e; --g-card: #f4f4f2; --g-cink: #141414; --g-edge: #141414; }
+html[data-theme="atelier"] .g-card { border-width: 1px; outline: 1px solid #141414; outline-offset: 5px; }
+html[data-theme="atelier"] .cta { background: transparent; color: #141414; border: 1px solid #141414; }
+html[data-theme="atelier"] .hero:hover .cta { background: #d8341e; color: #fff; border-color: #d8341e; }
+
+html[data-theme="geode"] { --g-bar: #17161a; --g-ink: #f6eef4; --g-acc: #ff8a5c; --g-card: rgba(255, 255, 255, 0.78); --g-cink: #17161a; --g-edge: rgba(255, 255, 255, 0.9); }
+html[data-theme="geode"] .g-card { border-width: 1px; border-radius: 26px; -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
+html[data-theme="geode"] #g-drawer { -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+html[data-theme="geode"] .cta { border-radius: 999px; background: linear-gradient(120deg, #ff8a5c, #b578ff); color: #fff; }
+
+html[data-theme="lenticular"] { --g-bar: #000; --g-ink: #f4f4f4; --g-acc: #e5252a; --g-card: #f4f4f4; --g-cink: #000; --g-edge: #000; }
+html[data-theme="lenticular"] .g-card { border-width: 3px; background-image: repeating-linear-gradient(90deg, transparent 0 7px, rgba(0, 0, 0, 0.05) 7px 8px); }
+html[data-theme="lenticular"] .cta { background-image: repeating-linear-gradient(90deg, #000 0 3px, #1a1a1a 3px 6px); }
+
+html[data-theme="spec"] { --g-bar: #161719; --g-ink: #f4f4f5; --g-acc: #ff2d55; --g-card: #edeeef; --g-cink: #111; --g-edge: #2457ff; }
+html[data-theme="spec"] .g-card { border: 1px dashed #2457ff; }
+html[data-theme="spec"] .g-card h2 { font-family: var(--g-mono); font-size: 28px; }
+html[data-theme="spec"] .cta { background: #2457ff; color: #fff; }
+html[data-theme="spec"] .hero:hover .cta { background: #ff2d55; }
+
+html[data-theme="glyph"] { --g-bar: #03040c; --g-ink: #f4f2ec; --g-acc: #ff571a; --g-card: #070a16; --g-cink: #f4f2ec; --g-edge: #3fd8c6; }
+html[data-theme="glyph"] .g-card { border: 1px solid #3fd8c6; border-radius: 0; text-transform: uppercase; }
+html[data-theme="glyph"] .g-card h2 { font-family: var(--g-mono); font-size: 26px; }
+html[data-theme="glyph"] .g-card h2::before { content: "> "; color: #ff571a; }
+html[data-theme="glyph"] #portal .g-card button.go { color: #03040c; background: #3fd8c6; border-color: #3fd8c6; }
+html[data-theme="glyph"] .cta { background: #ff571a; color: #03040c; }
+
+html[data-theme="atlas"] { --g-bar: #0d0b0b; --g-ink: #eee8e8; --g-acc: #f65893; --g-card: #121010; --g-cink: #eee8e8; --g-edge: #eee8e8; }
+html[data-theme="atlas"] .g-card { border: 1px solid #eee8e8; background-image: linear-gradient(#f6589355 0 0), linear-gradient(#f6589355 0 0); background-size: 14px 1px, 1px 14px; background-repeat: no-repeat; background-position: 0 0, 0 0; }
+html[data-theme="atlas"] .cta { background: #f65893; color: #121010; }
+
+@media (prefers-reduced-motion: reduce) { html[data-fam="x"] .hero { view-transition-name: none; } }

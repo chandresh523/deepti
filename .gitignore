@@ -1,0 +1,13 @@
+node_modules/
+dist/
+out/
+.DS_Store
+*.log
+ui/vendor/
+.claude-flow/
+.swarm/
+.agent-browser/
+leaderboard/node_modules/
+leaderboard/.wrangler/
+*.tmp.mjs
+.mcp.json

@@ -1,0 +1,62 @@
+/* CURSOR FOLLOWER (ui/phys.js). The native pointer stays; this is a spring-lagged ring + a direct dot, shaped per theme. pointer-events: none always. */
+#ab-cursor { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; opacity: 0; transition: opacity 200ms; contain: layout style; }
+#ab-cursor.on { opacity: 1; }
+#ab-cursor[hidden] { display: none; }
+#ab-cursor i, #ab-cursor b { position: absolute; left: 0; top: 0; will-change: transform; }
+#ab-cursor .c-ring::before, #ab-cursor .c-dot::before { content: ""; position: absolute; }
+#ab-cursor .c-ring::before {
+  left: 0; top: 0; width: var(--cw, 28px); height: var(--ch, var(--cw, 28px)); margin: calc(var(--ch, var(--cw, 28px)) / -2) 0 0 calc(var(--cw, 28px) / -2);
+  border: 1px solid var(--cc, var(--ink, #000)); border-radius: var(--cr, 50%); background: var(--cf, transparent); rotate: var(--rot, 0deg);
+  transition: width 200ms var(--ease, ease), height 200ms var(--ease, ease), margin 200ms var(--ease, ease), background 200ms, border-radius 200ms, opacity 160ms, scale 140ms;
+}
+#ab-cursor .c-dot::before { left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--cd, var(--red, #d7261e)); transition: width 140ms, height 140ms, left 140ms, top 140ms, border-radius 140ms, opacity 140ms; }
+#ab-cursor .c-tag { font: 600 9px/1 var(--f-mono, ui-monospace, monospace); letter-spacing: 0.04em; padding: 2px 4px; background: var(--red, #d7261e); color: var(--on-red, #fff); border-radius: 2px; white-space: nowrap; opacity: 0; transition: opacity 120ms; }
+#ab-cursor[data-state="link"] .c-ring::before { --cw: 46px; --cf: color-mix(in srgb, var(--cc, var(--ink, #000)) 12%, transparent); }
+#ab-cursor[data-state="text"] .c-ring::before { opacity: 0; }
+#ab-cursor[data-state="text"] .c-dot::before { left: -1px; top: -9px; width: 2px; height: 18px; border-radius: 1px; }
+#ab-cursor.down .c-ring::before { scale: 0.68; }
+#ab-cursor.down .c-dot::before { width: 9px; height: 9px; left: -4.5px; top: -4.5px; }
+
+/* manga: a halftone ring */
+#ab-cursor[data-theme="manga"] { --cc: var(--ink); --cd: var(--red); }
+#ab-cursor[data-theme="manga"] .c-ring::before { border: 2px dotted var(--ink); }
+/* claw: a crisp square, no fill */
+#ab-cursor[data-theme="claw"] { --cc: var(--ink); --cd: var(--ink); --cr: 0; --cw: 22px; }
+/* dada: a hard yellow tile that jumps from cell to cell */
+#ab-cursor[data-theme="dada"] { --cc: #000; --cd: #000; --cr: 0; --cw: 16px; --cf: #e0e027; }
+#ab-cursor[data-theme="dada"] .c-ring::before { border-width: 2px; transition: none; }
+
+/* oryzo: a cork coaster with a heat rim */
+#ab-cursor[data-theme="oryzo"] { --cc: #dc5000; --cd: #ffb36b; --cw: 30px; --cf: radial-gradient(circle, rgba(220, 80, 0, 0.28), rgba(220, 80, 0, 0.04) 70%); }
+#ab-cursor[data-theme="oryzo"] .c-ring::before { border-width: 2px; box-shadow: 0 0 14px rgba(220, 80, 0, 0.55); }
+/* abduction: the beam's footprint, a flat pale ellipse under the dot */
+#ab-cursor[data-theme="abduction"] { --cc: #dfeddf; --cd: #dfeddf; --cw: 46px; --ch: 14px; --cf: radial-gradient(ellipse, rgba(223, 237, 223, 0.3), transparent 70%); }
+#ab-cursor[data-theme="abduction"][data-state="link"] .c-ring::before { --cw: 64px; --ch: 20px; }
+/* aday: a small sun with a halo */
+#ab-cursor[data-theme="aday"] { --cc: color-mix(in srgb, var(--red) 70%, transparent); --cd: #ffb454; --cw: 34px; --cf: radial-gradient(circle, rgba(255, 190, 90, 0.35), transparent 72%); }
+#ab-cursor[data-theme="aday"] .c-ring::before { border-width: 0; }
+/* atelier: drafting crosshair with coordinates */
+#ab-cursor[data-theme="atelier"] { --cd: transparent; --cc: transparent; }
+#ab-cursor[data-theme="atelier"] .c-ring::before { width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 0; border-radius: 0; background: linear-gradient(var(--ink), var(--ink)) 50% 0 / 1px 15px no-repeat, linear-gradient(var(--ink), var(--ink)) 50% 100% / 1px 15px no-repeat, linear-gradient(var(--ink), var(--ink)) 0 50% / 15px 1px no-repeat, linear-gradient(var(--ink), var(--ink)) 100% 50% / 15px 1px no-repeat; }
+#ab-cursor[data-theme="atelier"] .c-dot::before { width: 3px; height: 3px; left: -1.5px; top: -1.5px; border-radius: 0; background: var(--ink); }
+#ab-cursor[data-theme="atelier"] .c-tag, #ab-cursor[data-theme="atlas"] .c-tag { opacity: 0.8; background: transparent; color: var(--char-2); padding: 0; font-size: 8px; }
+/* geode: a faceted gem that leans into its motion */
+#ab-cursor[data-theme="geode"] { --cc: #7b5cf0; --cd: #ff9ac1; --cr: 3px; --cw: 24px; --cf: linear-gradient(135deg, rgba(255, 154, 193, 0.4), rgba(123, 92, 240, 0.25)); }
+#ab-cursor[data-theme="geode"] .c-ring::before { rotate: calc(45deg + var(--rot, 0deg)); }
+/* lenticular: a small card that tilts with speed */
+#ab-cursor[data-theme="lenticular"] { --cc: var(--ink); --cd: var(--ink); --cr: 3px; --cw: 26px; --ch: 18px; --cf: repeating-linear-gradient(90deg, transparent 0 2px, rgba(0, 0, 0, 0.12) 2px 3px); }
+/* spec: an inspector box with an element label */
+#ab-cursor[data-theme="spec"] { --cc: var(--red); --cd: var(--redline, #ff2d55); --cr: 2px; --cw: 20px; }
+#ab-cursor[data-theme="spec"] .c-ring::before { border-style: dashed; }
+#ab-cursor[data-theme="spec"][data-state="link"] .c-tag { opacity: 1; }
+/* glyph: a phosphor block caret, stepping on an 8px cell grid */
+#ab-cursor[data-theme="glyph"] { --cc: transparent; --cd: var(--red); }
+#ab-cursor[data-theme="glyph"] .c-ring::before { width: 8px; height: 16px; margin: -8px 0 0 -4px; border: 0; border-radius: 0; background: var(--red); opacity: 0.85; animation: ab-flicker 1.1s steps(1) infinite; }
+#ab-cursor[data-theme="glyph"] .c-dot::before { opacity: 0; }
+#ab-cursor[data-theme="glyph"][data-state="link"] .c-ring::before { width: 8px; height: 16px; background: transparent; border: 1px solid var(--red); }
+/* atlas: a registration reticle */
+#ab-cursor[data-theme="atlas"] { --cc: var(--ink); --cd: var(--red); --cw: 26px; }
+#ab-cursor[data-theme="atlas"] .c-ring::before { border-width: 1px; background-image: linear-gradient(var(--ink), var(--ink)), linear-gradient(var(--ink), var(--ink)); background-size: 1px 8px, 8px 1px; background-position: 50% -4px, -4px 50%; background-repeat: no-repeat; }
+#ab-cursor[data-theme="atlas"][data-state="link"] .c-ring::before { --cw: 38px; --cc: var(--red); }
+
+@media (prefers-reduced-motion: reduce), (pointer: coarse) { #ab-cursor { display: none; } }

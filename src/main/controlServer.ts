@@ -1,0 +1,275 @@
+import { verifierFor } from "./verifier";
+import { graphBridge } from "./graphBridge";
+import { collectBugReport } from "./bugReport";
+import { tools } from "../mcp/tools";
+import type { AgentStatus } from "./agentStatus";
+import type { ScriptRunner } from "./scriptRunner";
+import { parseShotOptions } from "../domain/clip";
+import type { MouseCommand } from "./tabInput";
+import { randomBytes, timingSafeEqual } from "node:crypto";
+import * as fs from "node:fs";
+import * as http from "node:http";
+import { parseCpuRate, parseMemoryBytes, parsePresetId, parseTabId } from "../domain/governor";
+import { allowedHosts, CONTROL_HOST, CONTROL_PORT, TOKEN_DIR, TOKEN_PATH } from "../domain/control";
+import type { TabManager } from "./tabManager";
+
+function readJson(req: http.IncomingMessage): Promise<Record<string, unknown>> {
+  return new Promise((resolve, reject) => {
+    let body = "";
+    req.setEncoding("utf8");
+    req.on("data", (chunk) => {
+      body += chunk;
+      if (body.length > 100_000) {
+        reject(new Error("Request body too large"));
+        req.destroy();
+      }
+    });
+    req.on("end", () => {
+      if (!body) return resolve({});
+      try {
+        const parsed = JSON.parse(body);
+        resolve(parsed && typeof parsed === "object" ? parsed : {});
+      } catch {
+        reject(new Error("Invalid JSON"));
+      }
+    });
+  });
+}
+
+function send(res: http.ServerResponse, status: number, body: unknown): void {
+  res.writeHead(status, {
+    "content-type": "application/json",
+    "cache-control": "no-store",
+  });
+  res.end(JSON.stringify(body));
+}
+
+const TOOL_NAMES = new Set(tools.map((t) => t.name));
+
+function tokenMatches(header: string | undefined, token: string): boolean {
+  const supplied = Buffer.from((header ?? "").replace(/^Bearer /u, ""));
+  const expected = Buffer.from(token);
+  return supplied.length === expected.length
+    && timingSafeEqual(supplied, expected);
+}
+
+/**
+ * Loopback control surface for the MCP bridge.
+ * Defences: exact Host match (DNS rebinding), no CORS, any request with an
+ * Origin header is refused (so web pages cannot reach it), and a per-launch
+ * bearer token stored in a 0600 file.
+ * Approval of destructive actions is intentionally NOT exposed here.
+ */
+export function startControlServer(
+  tabs: TabManager,
+  onStatus: (message: string | null) => void,
+  status: AgentStatus,
+  scripts: ScriptRunner,
+): { close(): void } {
+  const token = randomBytes(32).toString("hex");
+  const hosts = allowedHosts();
+  let bound = false;
+
+  const server = http.createServer(async (req, res) => {
+    if (!hosts.has(String(req.headers.host ?? "").toLowerCase())) {
+      return send(res, 403, { error: "Loopback-only endpoint" });
+    }
+    if (req.headers.origin !== undefined) {
+      return send(res, 403, { error: "Browser-origin requests are refused" });
+    }
+    if (!tokenMatches(req.headers.authorization, token)) {
+      return send(res, 401, { error: "Missing or invalid token" });
+    }
+    const sessionHeader = String(req.headers["x-agent-session"] ?? "");
+    const session = /^[a-f0-9]{8,32}$/u.test(sessionHeader) ? sessionHeader : null;
+    const toolHeader = String(req.headers["x-agent-tool"] ?? "");
+    const tool = TOOL_NAMES.has(toolHeader) ? toolHeader : null;
+    if (req.url !== "/health" && !req.url?.startsWith("/agent/")) {
+      const token = status.begin(session, tool);
+      res.on("close", () => status.end(token));
+    }
+    try {
+      const url = new URL(req.url ?? "/", `http://${CONTROL_HOST}`);
+      if (req.method === "POST" && url.pathname.startsWith("/agent/")) {
+        if (!session) return send(res, 400, { error: "x-agent-session required" });
+        if (url.pathname === "/agent/bye") status.bye(session);
+        else if (url.pathname === "/agent/hello" || url.pathname === "/agent/heartbeat") {
+          const body = await readJson(req).catch(() => ({} as Record<string, unknown>));
+          const client = typeof body.client === "string" ? body.client.replace(/[^\w .-]/gu, "").slice(0, 40) : "";
+          status.beat(session, client || undefined);
+        } else return send(res, 404, { error: "Not found" });
+        return send(res, 200, { status: "ok" });
+      }
+      const result = await route(tabs, scripts, req.method ?? "GET", url.pathname, req);
+      if (result === undefined) return send(res, 404, { error: "Not found" });
+      send(res, result.status ?? 200, result.body);
+    } catch (error) {
+      send(res, 400, { error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
+  server.on("error", (error: NodeJS.ErrnoException) => {
+    console.error("Control server error:", error.message);
+    onStatus(error.code === "EADDRINUSE"
+      ? `MCP bridge offline: port ${CONTROL_PORT} is in use`
+      : `MCP bridge offline: ${error.message}`);
+  });
+  // The token is published only after a successful bind, so a failed second
+  // instance can never overwrite (or delete) the live instance's token.
+  server.listen(CONTROL_PORT, CONTROL_HOST, () => {
+    fs.mkdirSync(TOKEN_DIR, { recursive: true, mode: 0o700 });
+    fs.writeFileSync(TOKEN_PATH, token, { mode: 0o600 });
+    fs.chmodSync(TOKEN_PATH, 0o600);
+    bound = true;
+    onStatus(null);
+  });
+  return {
+    close() {
+      server.close();
+      if (bound) fs.rmSync(TOKEN_PATH, { force: true });
+    },
+  };
+}
+
+type Result = { status?: number; body: unknown } | undefined;
+
+async function route(
+  tabs: TabManager,
+  scripts: ScriptRunner,
+  method: string,
+  pathname: string,
+  req: http.IncomingMessage,
+): Promise<Result> {
+  if (method === "GET" && pathname === "/health") return { body: { status: "ok" } };
+  if (method === "GET" && pathname === "/tabs") return { body: tabs.snapshot() };
+  if (method === "POST" && pathname === "/tabs") {
+    const body = await readJson(req);
+    const url = typeof body.url === "string" ? body.url : "";
+    return { status: 201, body: await tabs.createTab(url, { incognito: body.incognito === true }) };
+  }
+  if (method === "POST" && (pathname === "/graph/query" || pathname === "/graph/note")) {
+    const body = await readJson(req);
+    const fn = pathname === "/graph/query" ? graphBridge.query : graphBridge.note;
+    if (!fn) throw new Error("The knowledge graph is not ready yet");
+    return { body: await fn(body) };
+  }
+  const match = /^\/tabs\/([^/]+)\/([a-z-]+)$/u.exec(pathname);
+  if (!match) return undefined;
+  const id = parseTabId(match[1]);
+  const action = match[2];
+  const key = `${method} ${action}`;
+  const ok = { body: { status: "ok" } };
+
+  switch (key) {
+    case "GET agent-view": {
+      const q = new URL(req.url ?? "", "http://x").searchParams;
+      return { body: await tabs.agentView(id, {
+        diff: q.get("diff") === "1", compactChrome: q.get("compactChrome") === "1", track: q.get("track") !== "0",
+      }) };
+    }
+    case "GET chess-board": return { body: await tabs.actions.chessBoard(id) };
+    case "GET screenshot": {
+      const q = new URL(req.url ?? "", "http://x").searchParams;
+      const ref = q.get("ref") ?? undefined;
+      if (ref !== undefined && !/^@[^ ]+-[1-9]\d*$/u.test(ref)) throw new Error("Invalid ref");
+      const opts = parseShotOptions({ format: q.get("format"), quality: q.get("quality"), clip: q.get("clip") });
+      return { body: await tabs.actions.screenshot(id, Number(q.get("frames") ?? 1), Number(q.get("intervalMs") ?? 250), opts, ref) };
+    }
+    case "GET console": return { body: { records: tabs.getConsole(id) } };
+    case "GET network-errors": return { body: { records: tabs.getNetworkErrors(id) } };
+    case "GET bugpack": return { body: { bugpack: tabs.getLatestBugpack(id) } };
+    case "POST script": {
+      const body = await readJson(req);
+      return { body: await scripts.run(id, body.script, body.timeoutMs) };
+    }
+    case "GET script-output": return { body: await scripts.output(id) };
+    case "POST script-stop": return { body: await scripts.stop(id) };
+    case "GET bugpack-report": {
+      const q = new URL(req.url ?? "", "http://x").searchParams;
+      const out = await collectBugReport(tabs, id, { profile: q.get("profile") !== "0" });
+      return { body: q.get("format") === "json" ? out.report : { markdown: out.markdown } };
+    }
+    case "GET rendering-profile": {
+      const q = new URL(req.url ?? "", "http://x").searchParams;
+      return { body: await tabs.actions.profileRendering(id, Number(q.get("durationMs") ?? 2000)) };
+    }
+    case "GET dom-complexity": return { body: await tabs.actions.analyzeDomComplexity(id) };
+    case "POST verify": {
+      const body = await readJson(req);
+      return { body: await verifierFor(tabs).verify(id, { reload: body.reload !== false, quietMs: body.quietMs as number | undefined, maxWaitMs: body.maxWaitMs as number | undefined }) };
+    }
+    case "POST navigate": {
+      const body = await readJson(req);
+      if (typeof body.url !== "string") throw new Error("url must be a string");
+      return { body: await tabs.navigate(id, body.url) };
+    }
+    case "POST preset": {
+      const body = await readJson(req);
+      return { body: await tabs.applyPreset(id, parsePresetId(body.preset)) };
+    }
+    case "POST cpu": {
+      const body = await readJson(req);
+      await tabs.setCpuLimit(id, parseCpuRate(body.rate));
+      return ok;
+    }
+    case "POST memory": {
+      const body = await readJson(req);
+      await tabs.setMemoryLimit(id, parseMemoryBytes(body.bytes));
+      return ok;
+    }
+    case "POST hibernate": await tabs.hibernate(id); return ok;
+    case "POST restore": await tabs.restore(id); return ok;
+    case "POST activate": await tabs.activate(id); return ok;
+    case "POST close": await tabs.close(id); return ok;
+    case "POST resume": await tabs.resume(id); return ok;
+    case "POST reload": await tabs.reload(id); return ok;
+    case "POST back": return { body: { moved: await tabs.goBack(id) } };
+    case "POST forward": return { body: { moved: await tabs.goForward(id) } };
+    case "POST heap": return { body: await tabs.actions.dumpHeap(id) };
+    case "POST chaos": return { body: await tabs.actions.runChaosFuzz(id) };
+    case "POST repaint": {
+      const body = await readJson(req);
+      await tabs.setRepaintHeatmap(id, body.enabled === true);
+      return ok;
+    }
+    case "POST type": {
+      const body = await readJson(req);
+      if (typeof body.ref !== "string" || typeof body.text !== "string" || body.text.length > 5000) {
+        throw new Error("ref and text (max 5000 chars) are required");
+      }
+      return { body: await tabs.actions.typeRef(id, body.ref, body.text, body.submit === true) };
+    }
+    case "POST key": {
+      const body = await readJson(req);
+      if (typeof body.key !== "string") throw new Error("key must be a string");
+      return { body: await tabs.actions.pressKey(id, body.key) };
+    }
+    case "POST mouse": {
+      const b = await readJson(req);
+      const actions = ["click", "double_click", "move", "down", "up", "drag"];
+      if (typeof b.action !== "string" || !actions.includes(b.action)
+        || typeof b.x !== "number" || typeof b.y !== "number") {
+        throw new Error("action (click|double_click|move|down|up|drag), x and y are required");
+      }
+      return { body: await tabs.actions.mouse(id, {
+        action: b.action as MouseCommand["action"], x: b.x, y: b.y,
+        toX: typeof b.toX === "number" ? b.toX : undefined,
+        toY: typeof b.toY === "number" ? b.toY : undefined,
+        steps: typeof b.steps === "number" ? b.steps : undefined,
+        holdMs: typeof b.holdMs === "number" ? b.holdMs : undefined,
+        button: b.button === "right" ? "right" : "left",
+      }) };
+    }
+    case "POST scroll": {
+      const body = await readJson(req);
+      if (typeof body.dy !== "number" || !Number.isFinite(body.dy)) throw new Error("dy must be a number");
+      return { body: await tabs.actions.scroll(id, body.dy) };
+    }
+    case "POST click": {
+      const body = await readJson(req);
+      if (typeof body.ref !== "string") throw new Error("ref must be a string");
+      return { body: await tabs.clickRef(id, body.ref) };
+    }
+    default: return undefined;
+  }
+}

@@ -1,0 +1,11 @@
+name = "agent-browser-leaderboard"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "agent-browser-leaderboard"
+database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+
+# Required secret (never commit it):  wrangler secret put RUN_SECRET   (any long random string)
+# Optional: wrangler secret put CLIENT_SALT   (salts the hashed per-client pacing key)
