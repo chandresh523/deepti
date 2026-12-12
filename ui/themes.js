@@ -8,15 +8,15 @@ export const THEMES = [
   { id: "claw", name: "Claw", note: "Gray ground, black bars, LCD cabinet. A heavy claw on a rail." },
   { id: "dada", name: "Dada", note: "Flat colour sheets, serif and grotesque. Hard-cut square tiles." },
   // collector themes: each has a live scene (ui/scenes/<id>.js) that is only loaded when picked
-  { id: "oryzo", name: "Oryzo", note: "Cork on a dark desk. Your pointer leaves heat; a rim of light drifts round the window.", x: true },
-  { id: "abduction", name: "Abduction", note: "Greyscale haze. You are the UFO; its beam lifts a crowd.", x: true },
-  { id: "aday", name: "A Day", note: "The sky follows your clock and re-inks the whole browser. Scroll scrubs the hour.", x: true },
-  { id: "atelier", name: "Atelier", note: "Paper and hairlines. A plan draws itself; click for the elevation.", x: true },
-  { id: "geode", name: "Geode", note: "Blush glass. Crystals grow where you move; click cracks the rock.", x: true },
-  { id: "lenticular", name: "Lenticular", note: "Black, white, grey. One lenticular card follows you and flips.", x: true },
-  { id: "spec", name: "Spec", note: "Inspector view: dashed outlines, W×H chips and pink redlines on whatever you point at.", x: true },
-  { id: "glyph", name: "Glyph", note: "A sunset film made of characters. The pointer is a pencil spotlight.", x: true },
-  { id: "atlas", name: "Atlas", note: "Engineering drawing. Orbit a wireframe motor; click to explode it.", x: true },
+  { id: "oryzo", name: "Oryzo", note: "Cork on a dark desk. Your pointer leaves heat; a rim of light drifts round the window.", x: true, premium: true },
+  { id: "abduction", name: "Abduction", note: "Greyscale haze. You are the UFO; its beam lifts a crowd.", x: true, premium: true },
+  { id: "aday", name: "A Day", note: "The sky follows your clock and re-inks the whole browser. Scroll scrubs the hour.", x: true, premium: true },
+  { id: "atelier", name: "Atelier", note: "Paper and hairlines. A plan draws itself; click for the elevation.", x: true, premium: true },
+  { id: "geode", name: "Geode", note: "Blush glass. Crystals grow where you move; click cracks the rock.", x: true, premium: true },
+  { id: "lenticular", name: "Lenticular", note: "Black, white, grey. One lenticular card follows you and flips.", x: true, premium: true },
+  { id: "spec", name: "Spec", note: "Inspector view: dashed outlines, W×H chips and pink redlines on whatever you point at.", x: true, premium: true },
+  { id: "glyph", name: "Glyph", note: "A sunset film made of characters. The pointer is a pencil spotlight.", x: true, premium: true },
+  { id: "atlas", name: "Atlas", note: "Engineering drawing. Orbit a wireframe motor; click to explode it.", x: true, premium: true },
 ];
 const ids = THEMES.map((t) => t.id);
 const isCollector = (id) => THEMES.some((t) => t.id === id && t.x);
@@ -74,7 +74,7 @@ export function setTheme(name, origin) {
 
 function paintMenu() {
   if (!menu.childElementCount) return;
-  for (const node of menu.querySelectorAll(".theme-opt")) {
+  for (const node of menu.querySelectorAll(".theme-opt[data-id]")) {
     node.setAttribute("aria-checked", String(node.dataset.id === current));
     node.classList.toggle("locked", isPremium(node.dataset.id) && !isUnlocked());
   }
@@ -84,7 +84,7 @@ function buildMenu() {
   menu.append(el("h3", "", "Themes"));
   let grouped = false;
   for (const t of THEMES) {
-    if (t.x && !grouped) { grouped = true; menu.append(el("h3", "group", "Collector themes")); }
+    if (t.premium && !grouped) { grouped = true; menu.append(el("h3", "group", "Collector Pack · supporter")); }
     const item = el("button", "theme-opt");
     item.type = "button";
     item.setAttribute("role", "menuitemradio");
@@ -100,6 +100,12 @@ function buildMenu() {
   donate.type = "button";
   donate.addEventListener("click", () => { toggleMenu(false); void openSupport(); });
   menu.append(donate);
+  const cur = el("button", "theme-opt cursor-opt");
+  cur.type = "button"; cur.setAttribute("role", "menuitemcheckbox");
+  const paintCur = () => { const on = !!window.AbPhys?.cursorOn?.(); cur.setAttribute("aria-checked", String(on)); cur.replaceChildren(el("span", "sw"), (() => { const c = el("span"); c.append(el("b", "", "Custom cursor"), el("small", "", on ? "On: a springy ring follows the pointer" : "Off: the system pointer (default)")); return c; })(), el("span", "tick", on ? "●" : "○")); };
+  cur.addEventListener("click", () => { window.AbPhys?.setCursor(!window.AbPhys.cursorOn()); paintCur(); });
+  paintCur();
+  menu.insertBefore(cur, donate);
   paintMenu();
 }
 

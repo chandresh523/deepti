@@ -520,7 +520,8 @@ check("terminal dock closes", !(await win.isVisible("#terminal-dock")));
   // supporter plumbing: no theme is locked today, but the donate/unlock flow works
   await win.click("#themes-btn");
   await sleep(250);
-  check("no theme ships locked and the menu lists Manga, Claw, Dada and the ten collector themes", (await win.locator(".theme-opt.locked").count()) === 0 && (await win.locator(".theme-opt").count()) === 13);
+  check("the menu lists the four free themes and the nine-theme Collector Pack, which is locked", (await win.locator(".theme-opt.locked").count()) === 9 && (await win.locator(".theme-opt[data-id]").count()) === 13);
+  check("a locked theme cannot be forced through the control channel (falls back to Glass)", await (async () => { await win.evaluate(() => window.agentBrowser.setUiTheme?.("oryzo")); await sleep(300); return (await win.evaluate(() => document.documentElement.dataset.theme)) !== "oryzo"; })());
   await win.click(".theme-donate");
   await sleep(500);
   check("Donate / Unlock opens the support dialog", await win.evaluate(() => document.getElementById("support-dialog").open));
@@ -666,6 +667,7 @@ await sleep(400);
   await setSize(1440, 900); await sleep(500);
   const fullWidth = (await slotRect()).width;
   await win.click('[data-ws="studio"]'); await follows("studio");
+  await sleep(400);
   const split = await slotRect();
   check("studio mode narrows the page and keeps the rail", split.width < fullWidth && split.x > 56);
   await win.click("#sp-swap"); await follows("swapped sides");

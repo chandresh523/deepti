@@ -1,7 +1,9 @@
 /* GLASS chrome. The lenses themselves are drawn by the WebGL scene (#ab-glass); this sheet makes the DOM transparent where a lens sits,
    gives controls a raised "bead of glass" edge, and supplies a plain frosted fallback when WebGL is unavailable (html[data-glass="css"]). */
 html[data-theme="glass"] body { background: transparent; }
-html[data-theme="glass"] { background: var(--ground); }
+html[data-theme="glass"] { background: linear-gradient(155deg, #d3d9e8 0%, #b4bfd6 48%, #cfc5dc 100%); }
+html[data-theme="glass"][data-scheme="dark"], html[data-theme="glass"][data-incognito="true"] { background: linear-gradient(155deg, #1a1f2e 0%, #12162a 50%, #241c33 100%); }
+@media (prefers-reduced-motion: reduce) { #ab-glass { transition: none !important; } }
 html[data-theme="glass"] .chrome { margin: 8px 8px 0; border: 1px solid var(--line); border-radius: 24px; background: transparent; --bs: inset 0 1px 0 var(--glass-hi); }
 html[data-theme="glass"] .rail { margin: 8px 0 8px 8px; border: 1px solid var(--line); border-radius: 22px; background: transparent; color: var(--ink); --bs: inset 0 1px 0 var(--glass-hi); }
 html[data-theme="glass"] .statusbar { margin: 0 8px 8px; border: 1px solid var(--line); border-radius: 16px; background: transparent; color: var(--ink); --bs: inset 0 1px 0 var(--glass-hi); }
@@ -23,11 +25,6 @@ html[data-theme="glass"] :is(.panel, .pane) { background: transparent; border: 1
 html[data-theme="glass"] .hero { background: transparent; }
 html[data-theme="glass"] ::selection { background: color-mix(in srgb, var(--red) 35%, transparent); color: inherit; }
 
-/* the pointer: a droplet */
-#ab-cursor[data-theme="glass"] { --cc: var(--ink); --cd: var(--red); --cw: 30px; }
-#ab-cursor[data-theme="glass"] .c-ring::before { border: 1px solid #ffffffcc; background: radial-gradient(circle at 32% 28%, #ffffffcc, #ffffff22 40%, transparent 70%); --bs: inset 0 0 8px #ffffff66, 0 2px 8px #0003; border-radius: 50%; -webkit-backdrop-filter: blur(1.5px) saturate(1.4); backdrop-filter: blur(1.5px) saturate(1.4); }
-#ab-cursor[data-theme="glass"][data-state="link"] { --cw: 46px; }
-#ab-cursor[data-theme="glass"] .c-dot { display: none; }
 
 /* no WebGL: a plain frosted pane, still themed by the system scheme */
 html[data-glass="css"][data-theme="glass"] body { background: linear-gradient(135deg, #cfe0ff, #f3d9ff 60%, #ffe0cf); }
@@ -49,3 +46,23 @@ html[data-theme="glass"] .sp-head h2 { font: 600 26px/1.1 var(--f-display); font
 html[data-theme="glass"] .eyebrow, html[data-theme="glass"] .sp-head .eyebrow { color: var(--char-2); opacity: 1; letter-spacing: .14em; }
 html[data-theme="glass"] :is(.ed, .gr, .fl, .ed-side, .ed-bar, .gr-bar, .term-bar) { background: transparent; color: var(--ink); }
 html[data-theme="glass"] :is(.ed-side, .ed-bar, .gr-bar, .term-bar) { border-color: var(--line); }
+
+/* Depth for nested controls: each is a small bead of glass on the pane (blur of what is under it, a lit top edge, a shaded lower lip), with crisp states. */
+html[data-theme="glass"] :is(.ghost, .tab, .themes-btn, .mode-seg, .agent-button, .search button, .links a, .vibe-btn, .chip, .st-chip) {
+  -webkit-backdrop-filter: blur(10px) saturate(1.5); backdrop-filter: blur(10px) saturate(1.5);
+  transition: background .18s ease, transform .18s cubic-bezier(.2,.8,.2,1);
+}
+html[data-theme="glass"] :is(.ghost, .tab, .themes-btn, .agent-button, .search button, .links a, .vibe-btn):hover {
+  background: linear-gradient(180deg, var(--glass-hi), var(--glass-lo) 75%), var(--tab-hover); transform: translateY(-1px);
+  --bs: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 #0000001f, 0 4px 10px #00000026;
+}
+html[data-theme="glass"] :is(.ghost, .tab, .themes-btn, .agent-button, .search button, .links a, .vibe-btn):active { transform: translateY(0) scale(.97); --bs: inset 0 2px 5px #00000033, inset 0 1px 0 var(--glass-lo); }
+html[data-theme="glass"] :is(button, a, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+html[data-theme="glass"] :is(button, .ghost)[disabled], html[data-theme="glass"] .ghost[aria-disabled="true"] { opacity: .45; }
+html[data-theme="glass"] .statusbar, html[data-theme="glass"] .st-msg, html[data-theme="glass"] .st-mute { color: var(--ink); text-shadow: 0 1px 0 #ffffff33; }
+html[data-theme="glass"][data-scheme="dark"] .statusbar, html[data-theme="glass"][data-incognito="true"] .statusbar { text-shadow: 0 1px 2px #0006; }
+/* the pointer: a droplet */
+#ab-cursor[data-theme="glass"] { --cc: var(--ink); --cd: var(--red); --cw: 30px; }
+#ab-cursor[data-theme="glass"] .c-ring::before { border: 1px solid #ffffffcc; background: radial-gradient(circle at 32% 28%, #ffffffcc, #ffffff22 40%, transparent 70%); --bs: inset 0 0 8px #ffffff66, 0 2px 8px #0003; border-radius: 50%; -webkit-backdrop-filter: blur(1.5px) saturate(1.4); backdrop-filter: blur(1.5px) saturate(1.4); }
+#ab-cursor[data-theme="glass"][data-state="link"] { --cw: 46px; }
+#ab-cursor[data-theme="glass"] .c-dot { display: none; }

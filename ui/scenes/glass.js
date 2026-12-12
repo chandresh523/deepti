@@ -15,7 +15,7 @@
       : window.abGlass ? { wall: () => window.abGlass.wallpaper(), geo: () => window.abGlass.geo(), onGeo: (cb) => window.abGlass.onGeo(cb) } : null;
     const canvas = document.createElement("canvas");
     canvas.id = "ab-glass"; canvas.setAttribute("aria-hidden", "true");
-    canvas.style.cssText = "position:fixed;left:0;top:0;z-index:-1;pointer-events:none;display:block";
+    canvas.style.cssText = "position:fixed;left:0;top:0;z-index:-1;pointer-events:none;display:block;opacity:0;transition:opacity .5s ease"; // fades in once the first frame is drawn: the gradient ground in glass.css shows meanwhile, so nothing pops
     document.body.append(canvas);
     document.documentElement.dataset.glass = "pending";
     let engine = null, loop = null, destroyed = false, size = [window.innerWidth, window.innerHeight, 1], geo = null, observers = [];
@@ -69,7 +69,7 @@
       await new Promise((r) => setTimeout(r, 200)); await new Promise((r) => requestAnimationFrame(r));
       if (destroyed) return;
       engine = localStorage.getItem("ab.glass") === "css" ? { supported: false } : AbGlass.start({ canvas, getRects, page: env.page, opaque: !!g?.reduceTransparency }); // "css": frosted fallback, no WebGL
-      if (!engine.supported) { document.documentElement.dataset.glass = "css"; return; } // plain frosted CSS fallback (glass.css)
+      if (!engine.supported) { document.documentElement.dataset.glass = "css"; canvas.remove(); return; } // plain frosted CSS fallback (glass.css)
       document.documentElement.dataset.glass = "gl";
       engine.resize(size[0], size[1], Math.min(2, size[2]));
       loop = AbGlass.loop(engine);
@@ -78,6 +78,7 @@
       if (destroyed) return;
       engine.setWallpaper(img); // null -> generated aurora
       loop.wake();
+      requestAnimationFrame(() => requestAnimationFrame(() => { canvas.style.opacity = "1"; }));
       bridge?.onGeo((ng) => applyGeo(ng));
       // shapes move with layout: any size/visibility change re-reads the rects
       const mark = () => { engine?.dirty(); loop?.wake(); };

@@ -309,7 +309,7 @@
 [data-theme="dada"] .agent-pill button { background: #000; color: #fff; }
 [data-theme="dada"] .agent-pill button:hover, [data-theme="dada"] .agent-pill button:focus-visible { background: #8458f2; color: #fff; }
 [data-theme="dada"] .agent-pill button.x { background: transparent; color: #000; }
-[data-theme="dada"] .st-mute { color: #000; }
+[data-theme="dada"] .st-mute { color: #e8e8e8; }
 [data-theme="dada"] .finding { border: 2px solid #000; box-shadow: 3px 3px 0 #000; }
 [data-theme="dada"] .metric { border: 2px solid #000; }
 [data-theme="dada"] .metric:nth-child(2n) { transform: rotate(0.8deg); }

@@ -5,17 +5,18 @@ import * as path from "node:path";
 import { userDir } from "./userDir";
 
 /**
- * Supporter licensing. The app, MCP bridge and the Manga / Claw / Dada themes and games are free forever; a licence
- * only unlocks two extra collector themes and a badge. Keys are Ed25519-signed offline: no account, no phone-home
+ * Supporter licensing. The app, MCP bridge and the Glass (default) / Manga / Claw / Dada themes are free forever; a licence
+ * unlocks the nine-theme Collector Pack (each with its own game) and a badge. Keys are Ed25519-signed offline: no account, no phone-home
  * by default. Client-side checks can always be bypassed by editing the app, so this is an honour system by design.
  *
  *   ABTP-1.<payload>.<signature>     issued with scripts/license-tool.mjs (private key stays with the seller)
  *   ABTP-DEV-<anything>              development key, accepted only when dev keys are allowed (unpackaged app / env)
  */
 export const LICENSE_PUBLIC_KEY = "MCowBQYDK2VwAyEASUUhF/aNPmyjZ5WXBYri6FxasCqoJ9o/Y4g3D51QWDg=";
-export const PREMIUM_THEMES: readonly string[] = [];
-/** The theme a request may actually get: supporter themes fall back to Manga without a licence. */
-export const allowedTheme = (name: unknown, unlocked: boolean): unknown => (isPremiumTheme(name) && !unlocked ? "manga" : name);
+/** The paid Collector Pack: nine themes, each with its own New Tab game. Glass (the default), Manga, Claw and Dada stay free. */
+export const PREMIUM_THEMES: readonly string[] = ["oryzo", "abduction", "aday", "atelier", "geode", "lenticular", "spec", "glyph", "atlas"];
+/** The theme a request may actually get: Collector Pack themes fall back to Glass (the free default) without a licence. */
+export const allowedTheme = (name: unknown, unlocked: boolean): unknown => (isPremiumTheme(name) && !unlocked ? "glass" : name);
 export const isPremiumTheme = (name: unknown): boolean => typeof name === "string" && PREMIUM_THEMES.includes(name);
 
 /** Donate links are opened in the system browser, so only https URLs on known donation hosts are accepted. */

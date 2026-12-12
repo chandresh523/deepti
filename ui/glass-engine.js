@@ -229,7 +229,7 @@ void main(){
       gl.uniform2f(u.uRes, w, h); gl.uniform1f(u.uDpr, dpr); gl.uniform1f(u.uDark, dark ? 1 : 0);
       const thin = page ? 0.8 : 1;
       gl.uniform1f(u.uBevel, 22 * thin); gl.uniform1f(u.uThick, 30 * thin); gl.uniform1f(u.uDisp, 0.12); gl.uniform1f(u.uMag, 0.03);
-      gl.uniform1f(u.uTint, opaque ? 0.55 : 0.1); gl.uniform1f(u.uFrost, opaque ? 4 : 1.15); gl.uniform1f(u.uK, 18);
+      gl.uniform1f(u.uTint, opaque ? 0.55 : 0.14); gl.uniform1f(u.uFrost, opaque ? 4 : 1.5); gl.uniform1f(u.uK, 18);
       gl.uniform2f(u.uPtr, ptr.sx, ptr.sy); gl.uniform1f(u.uPtrAmt, ptr.amt);
       const R = new Float32Array(MAXR * 4), RR = new Float32Array(MAXR);
       rects.forEach((r, i) => { R.set([r.x + r.w / 2, r.y + r.h / 2, r.w / 2, r.h / 2], i * 4); RR[i] = Math.min(r.r ?? 18, r.w / 2, r.h / 2); });

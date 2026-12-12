@@ -92,22 +92,21 @@ describe("cleanDonateUrl", () => {
   it.each(["http://ko-fi.com/me", "https://evil.example/ko-fi.com", "https://ko-fi.com.evil.example", "javascript:alert(1)", "https://u:p@ko-fi.com", "file:///etc/passwd", "", null])("rejects %s", (u) => expect(cleanDonateUrl(u)).toBeNull());
 });
 
-const PREMIUM_THEMES_MUTABLE = PREMIUM_THEMES as unknown as string[];
+const PACK = ["oryzo", "abduction", "aday", "atelier", "geode", "lenticular", "spec", "glyph", "atlas"];
 
-describe("bonus theme gating", () => {
-  it("no supporter theme ships today, but the slot stays extensible", () => {
-    expect([...PREMIUM_THEMES]).toEqual([]);
-    for (const id of ["manga", "claw", "dada"]) expect(isPremiumTheme(id)).toBe(false);
+describe("collector pack gating", () => {
+  it("the nine collector themes are paid; Glass, Manga, Claw and Dada are free", () => {
+    expect([...PREMIUM_THEMES].sort()).toEqual([...PACK].sort());
+    for (const id of PACK) expect(isPremiumTheme(id)).toBe(true);
+    for (const id of ["glass", "manga", "claw", "dada"]) expect(isPremiumTheme(id)).toBe(false);
     expect(isPremiumTheme("crt")).toBe(false);
     expect(isPremiumTheme(undefined)).toBe(false);
   });
-  it("core themes always pass, locked or not; a future premium theme would fall back to manga until unlocked", () => {
-    for (const id of ["manga", "claw", "dada"]) { expect(allowedTheme(id, false)).toBe(id); expect(allowedTheme(id, true)).toBe(id); }
-    PREMIUM_THEMES_MUTABLE.push("future");
-    try { expect(allowedTheme("future", false)).toBe("manga"); expect(allowedTheme("future", true)).toBe("future"); }
-    finally { PREMIUM_THEMES_MUTABLE.pop(); }
+  it("free themes always pass; a locked pack theme falls back to Glass, an unlocked one passes", () => {
+    for (const id of ["glass", "manga", "claw", "dada"]) { expect(allowedTheme(id, false)).toBe(id); expect(allowedTheme(id, true)).toBe(id); }
+    for (const id of PACK) { expect(allowedTheme(id, false)).toBe("glass"); expect(allowedTheme(id, true)).toBe(id); }
   });
-  it("status exposes the (empty) premium list so the UI can lock the right entries", () => {
-    expect(new LicenseManager(scratch(), { publicKey: PUB, allowDev: false }).status().premiumThemes).toEqual([]);
+  it("status exposes the premium list so the UI can lock the right entries", () => {
+    expect(new LicenseManager(scratch(), { publicKey: PUB, allowDev: false }).status().premiumThemes).toEqual([...PREMIUM_THEMES]);
   });
 });

@@ -100,3 +100,9 @@ html[data-theme="atlas"] :is(.ghost, .tab:not(.active), .agent-button, .search b
 html[data-theme="atlas"] :is(.ghost, .agent-button, .search button):active:not(:disabled) { transform: scale(0.97) !important; }
 
 @media (prefers-reduced-motion: reduce) { html[data-fam="x"] :is(.omnibox, .search form)::before, html[data-fam="x"] :is(.omnibox, .search form)::after { animation: none !important; } }
+
+/* Geode contrast: white labels need a deep fill (the hover highlight in controls.css is a white radial, so the fill is a colour, not an image). */
+html[data-theme="geode"] .search button { background-color: #7a3bc4 !important; color: #fff !important; font-weight: 800; --hl: rgba(255, 255, 255, 0.28); }
+html[data-theme="geode"] .search button:hover { background-color: #b02e75 !important; }
+html[data-theme="geode"] .cta { background-color: #9a3a7a !important; background-image: none !important; color: #fff; text-shadow: 0 1px 1px #0004; }
+html[data-theme="geode"] .st-msg.flash { color: var(--ink); }

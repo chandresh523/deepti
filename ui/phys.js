@@ -1,5 +1,5 @@
 /* INTERACTION KIT, shared by the chrome and the New Tab page. One rAF loop (it sleeps when nothing moves) drives:
-     - the cursor follower (#ab-cursor): a springy ring + a direct dot; the native pointer stays. Shapes live in tx/cursor.css.
+     - cursor state (detached, never shown): the system pointer is used in every theme. Magnets and wheel glide below remain.
      - magnetic controls: buttons lean toward the pointer (individual `translate`, so it never fights a theme's transforms).
      - wheel inertia for mouse wheels on scrollable chrome panes and the New Tab page. Trackpads, Monaco, xterm and text fields keep native scrolling.
      - the scroll-velocity signal: [data-sv] elements get --sv (-1..1), window.AbPhys.sv for scenes.
@@ -35,7 +35,7 @@
   let magList = [], magAt = 0;
   const wheels = new Map();     // scroller -> { target, pos }
   let sv = 0, lastTop = new WeakMap(), svEls = [], svAt = 0;
-  const api = { sv: 0 };
+  const api = { sv: 0, cursorOn: () => localStorage.getItem("ab.cursor") === "1", setCursor(v) { localStorage.setItem("ab.cursor", v ? "1" : "0"); if (!cursor) return; if (v) document.body.appendChild(cursor); else cursor.remove(); } };
   window.AbPhys = api;
 
   function build() {
@@ -43,7 +43,8 @@
     cursor.id = "ab-cursor"; cursor.setAttribute("aria-hidden", "true");
     cursor.innerHTML = '<i class="c-ring"></i><i class="c-dot"></i><b class="c-tag"></b>';
     ring = cursor.children[0]; dot = cursor.children[1]; tag = cursor.children[2];
-    document.body.appendChild(cursor);
+    // The custom pointer follower is an opt-in (Themes menu → Custom cursor). Off, the node stays detached and the system pointer is used; the state code below needs it to exist.
+    if (localStorage.getItem("ab.cursor") === "1") document.body.appendChild(cursor);
   }
   const on = () => enabled && !reduce.matches && fine.matches;
   function wake() { if (!raf) raf = requestAnimationFrame(frame); }
