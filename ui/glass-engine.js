@@ -45,9 +45,7 @@ void main(){
   vec3 c=texture(uWall, wuv(p+vec2(g.x,-g.y)*90.)).rgb*uGain;
   float gl=length(g);
   float sp=pow(clamp(dot(normalize(g+1e-6),normalize(vec2(-.55,.85)))*.5+.5,0.,1.),7.)*smoothstep(0.,.05,gl);
-  c+=sp*mix(.34,.2,uDark)*vec3(.95,.98,1.);
-  vec2 dp=p-uPtr.xy; float li=exp(-dot(dp,dp)/(2.*230.*230.))*uPtr.z;
-  c+=c*li*.5+vec3(.85,.93,1.)*li*.07;
+  c+=sp*mix(.12,.08,uDark)*vec3(.95,.98,1.); // ripples only tint the wallpaper faintly: no white flare where the pointer moves
   c=mix(c,mix(vec3(.94,.955,.98),vec3(.035,.045,.075),uDark),uVeil); // pages: a scheme-coloured veil so page text always reads
   o=vec4(c,1.);
 }`;
