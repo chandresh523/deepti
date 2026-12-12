@@ -115,9 +115,9 @@ html[data-sky=night] .e-aday{background:linear-gradient(#0e1030,#14173a 80%);col
 .e-atlas .motor{width:min(760px,94%);color:#eee8e8}.e-atlas .gone{stroke:#f65893}
 .e-atlas .title{border:1px solid #eee8e8;padding:16px 20px;max-width:460px;justify-self:end}.e-atlas h1{font-weight:500;font-size:44px;text-transform:uppercase;letter-spacing:-.04em}
 /* glass: a frosted card on a soft aurora (no wallpaper access from a data: page); light or dark with the system */
-.e-glass{place-content:center;background:radial-gradient(60% 50% at 20% 15%,#ffb8d4aa,transparent 70%),radial-gradient(55% 50% at 85% 20%,#8fd0ffaa,transparent 70%),radial-gradient(60% 55% at 60% 95%,#c3a6ffaa,transparent 70%),#e7ecf6;color:#0a0d14}
+.e-glass{place-content:center;background:radial-gradient(60% 50% at 20% 15%,#ffb8d4aa,transparent 70%),radial-gradient(55% 50% at 85% 20%,#8fd0ffaa,transparent 70%),radial-gradient(60% 55% at 60% 95%,#c3a6ffaa,transparent 70%),#e7ecf6;color:#0a0d14;--ink:#0a0d14;--char:#1b2230;--char-2:#364055;--field:#ffffff40;--line:#ffffffb0}
 .e-glass .card{padding:34px 38px;border-radius:28px;border:1px solid #ffffffb0;background:#ffffff26;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 1px 0 #fff9,0 24px 60px #1b2a5a22}
 .e-glass h1{font:600 44px/1 var(--f-display);letter-spacing:-.03em;margin:0 0 14px}
-@media (prefers-color-scheme:dark){.e-glass{background:radial-gradient(60% 50% at 20% 15%,#5b4bd666,transparent 70%),radial-gradient(55% 50% at 85% 20%,#1d8fa866,transparent 70%),radial-gradient(60% 55% at 60% 95%,#b04a8a66,transparent 70%),#10131c;color:#f4f7ff}.e-glass .card{border-color:#ffffff38;background:#ffffff12;box-shadow:inset 0 1px 0 #ffffff30,0 24px 60px #0008}}
+@media (prefers-color-scheme:dark){.e-glass{background:radial-gradient(60% 50% at 20% 15%,#5b4bd666,transparent 70%),radial-gradient(55% 50% at 85% 20%,#1d8fa866,transparent 70%),radial-gradient(60% 55% at 60% 95%,#b04a8a66,transparent 70%),#10131c;color:#f4f7ff;--ink:#f4f7ff;--char:#e2e7f2;--char-2:#bcc5d8;--field:#ffffff1a;--line:#ffffff3d}.e-glass .card{border-color:#ffffff38;background:#ffffff12;box-shadow:inset 0 1px 0 #ffffff30,0 24px 60px #0008}}
 @media (max-width:760px){.e{padding:28px}.e-spec{grid-auto-flow:row}.e h1{font-size:40px!important}}
 `;
