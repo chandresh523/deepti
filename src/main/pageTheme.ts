@@ -58,11 +58,16 @@ ${MONO('"AB JetBrains Mono"')}
 const cssFor = (theme: string, dark = false): string => PAGE_THEME_CSS[theme] ?? pageSkin(theme, undefined, dark) ?? PAGE_THEME_CSS.manga!;
 
 /** Glass follows the device: dark when the system is dark, always in a private window. */
+const pageLooksDark = async (c: WebContents): Promise<boolean> => {
+  try {
+    return (await c.executeJavaScript(`(() => { for (const el of [document.body, document.documentElement]) { const m = el && /^rgba?\\(([^)]+)\\)$/.exec(getComputedStyle(el).backgroundColor); if (!m) continue; const p = m[1].split(/[ ,\\/]+/).filter(Boolean).map(Number); if (p.length > 3 && p[3] === 0) continue; return (0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]) / 255 < 0.45; } const t = document.body && /^rgba?\\(([^)]+)\\)$/.exec(getComputedStyle(document.body).color); if (t) { const q = t[1].split(/[ ,\\/]+/).filter(Boolean).map(Number); return (0.2126 * q[0] + 0.7152 * q[1] + 0.0722 * q[2]) / 255 > 0.6; } return false; })()`)) === true;
+  } catch { return false; }
+};
 const glassDark = (c: WebContents): boolean => c.session.storagePath === null || nativeTheme.shouldUseDarkColors;
 const inGlassWorld = runInGlassWorld;
 
 let enabled = true;
-interface Applied { key: string; theme: string }
+interface Applied { key: string; theme: string; pageDark?: boolean }
 const applied = new WeakMap<WebContents, Applied>();
 
 const themable = (url: string) => /^https?:/u.test(url);
@@ -86,7 +91,9 @@ export async function syncPageTheme(contents: WebContents): Promise<void> {
   const theme = getUiThemeName();
   try {
     if (enabled && themable(contents.getURL())) {
-      const dark = theme === "glass" && glassDark(contents);
+      // Glass follows the system setting, but a page that is already dark (GitHub dark, YouTube…) always gets the dark glass, whatever the system says.
+      const pageDark = theme === "glass" && (rec?.pageDark ?? await pageLooksDark(contents));
+      const dark = theme === "glass" && (glassDark(contents) || pageDark);
       const tag = theme === "glass" ? `glass:${dark}` : theme; // a system light/dark flip re-skins a Glass page
       if (rec?.theme === tag) return;
       if (rec) {
@@ -97,7 +104,7 @@ export async function syncPageTheme(contents: WebContents): Promise<void> {
         await inGlassWorld(contents, "window.__abGlassPage && window.__abGlassPage.dispose()");
       }
       const key = await contents.insertCSS(cssFor(theme, dark));
-      applied.set(contents, { key, theme: tag });
+      applied.set(contents, { key, theme: tag, pageDark });
       // Collector themes recolour through their own palette and paint a CSS texture; one low-res background canvas (pageFxScript) sits behind each page.
       if (isCollector(theme)) {
         const pal = pagePalette(theme, undefined, dark);

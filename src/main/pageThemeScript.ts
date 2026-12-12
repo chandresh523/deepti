@@ -22,6 +22,9 @@ export function pageThemeScript(name: string, palette?: { ink: number[]; light: 
       if (p.length > 3 && p[3] === 0) continue;
       return (0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]) / 255 < 0.45;
     }
+    // Both canvases are transparent (the Glass CSS clears them first): judge by the text instead, light text means a dark page.
+    const t = document.body && /^rgba?\\(([^)]+)\\)$/.exec(getComputedStyle(document.body).color);
+    if (t) { const q = t[1].split(/[ ,\\/]+/).filter(Boolean).map(Number); return (0.2126 * q[0] + 0.7152 * q[1] + 0.0722 * q[2]) / 255 > 0.6; }
     return false;
   }
   let FLIP = false;
@@ -45,7 +48,9 @@ export function pageThemeScript(name: string, palette?: { ink: number[]; light: 
     const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
     let out;
     if (FLIP && prop === "background-color" && a < 1 && lum < 0.2) return "rgba(" + r + ", " + g + ", " + b + ", " + a + ")"; // scrims and shadows stay dark
-    if (sat > 0.45 && !(prop === "color" && lum > 0.85)) {
+    // A dark page already has its own dark-blue surfaces and tinted callouts: keep those neutral rather than flooding them with the accent hue.
+    const darkSurface = prop === "background-color" && window.__abDarkPage && !FLIP && (lum < 0.45 || a < 0.5);
+    if (sat > 0.45 && !darkSurface && !(prop === "color" && lum > 0.85)) {
       if (NAME === "dada" && prop !== "color") { const h = hue(r, g, b); out = h >= 75 && h < 165 ? DADA_HUES[1] : h >= 165 && h < 260 ? DADA_HUES[2] : h >= 260 && h < 330 ? DADA_HUES[3] : DADA_HUES[0]; }
       else out = prop === "color" && T.text ? T.text : RED;
     }
@@ -67,7 +72,7 @@ export function pageThemeScript(name: string, palette?: { ink: number[]; light: 
   // Big panels are marked data-ab-glass so the engine knows where to put a lens. Saturated colours (brand buttons) stay solid.
   function glassBg(el, cs, p, mapped) {
     const mx = Math.max(p[0], p[1], p[2]), mn = Math.min(p[0], p[1], p[2]);
-    if (mx && (mx - mn) / mx > 0.45) return mapped;
+    if (mx && (mx - mn) / mx > 0.45 && !(window.__abDarkPage && lum01(p) < 0.45)) return mapped; // brand colours stay solid; dark-blue page surfaces go glassy
     if (isWrapper(el, cs)) return "rgba(0, 0, 0, 0)";
     const dk = T.dark || window.__abDarkPage, r = el.getBoundingClientRect();
     if (r.width >= 80 && r.height >= 32 && r.width * r.height >= 2400) {
