@@ -57,23 +57,49 @@ npm run vendor     # re-copy xterm + Monaco into ui/vendor/
   password, one-time-code, card and secret-looking fields are never recorded. A step that cannot find its element can
   ask your agent to find it
 
+**Ship-loop features (0.4)**
+- *Background verification on save*: turn on **Verify on save** (⌘K) and every save replays up to five flows that touch the
+  changed files or routes, in a hidden tab with the project's recorded network fixtures. Failures come back to the agent
+  with the route, the source component and the failing request (`verify_watch`, `.agent-browser/APP_MEMORY.md`)
+- *Visual QA*: `browser_visual_qa` and the `browser.visual_qa` flow step find overlapping elements, clipped or overflowing
+  content, WCAG contrast failures and dead clicks (no listener on the element, its ancestors or window), each mapped to
+  its source file and line
+- *Time-travel state*: checkpoints also save the tab's cookies, localStorage, sessionStorage, URL and a DOM summary
+  (encrypted with the macOS keychain). Restore a checkpoint with its browser state, or rewind a flow to step N (`flow_rewind`)
+- *Freeze & Mock Network*: record a tab's XHR/fetch traffic into a fixture (`.agent-browser/fixtures/*.json`, secrets
+  scrubbed), then replay it with the CDP Fetch domain; strict mode fails anything not in the fixture
+  (`browser_network_record`, `browser_network_mock`, `browser_network_status`)
+- *App Memory*: one markdown brief built from the knowledge graph, the flows and recent verification results, shared by
+  every agent (`app_memory`, which MCP clients are told to call first)
+- *IDE Companion*: finds dev servers already running (lsof) and the editors that have the repo open (VS Code, Cursor,
+  Windsurf, Zed, Neovim), adopts the server without restarting it, and opens source locations in your editor
+- *Take the wheel*: `browser_request_handoff` pauses the agent on a CAPTCHA, one-time code, password or passkey prompt,
+  shows a status-bar prompt and waits (up to 280 s) until you hand control back. Agent input is refused (409) meanwhile
+- *Repro bundle*: `browser_export_repro` writes one JSON with the minimal flow, storage seed, network fixture, DOM
+  summary and the console errors and failed requests to expect. `npx deepti-repro <bundle>` replays it in headless Chrome
+  (exit 1 = reproduced, 0 = not, 2 = error), so a bundle can go in a PR or CI
+
 ## Security model
 
 | Boundary | Rule |
 | --- | --- |
 | Control server | `127.0.0.1:3210` only; `Origin` header refused; per-launch bearer token in `~/.agent-browser/control-token` (0600); no CORS |
 | Reachable over HTTP | Tab/agent tools and `/graph/query`, `/graph/note`. **Not** the terminal, editor, flows, shell or macro recorder (404) |
-| Human approval | Destructive clicks, every `shell` flow step, every `http` flow step: UI dialog only |
+| Human approval | Destructive clicks, every `shell` flow step, every `http` flow step: UI dialog only. The gate reads the real target under the pointer or focus, so mouse clicks, Enter/Space and type-and-submit are gated too |
 | Project files | `ProjectFiles`: realpath containment, no `..`, no symlink escapes, `.git` refused |
 | Repo-local binaries | LSP servers run only after you Trust the project |
 | Secrets | Redacted in logs, graph notes and flow output. Flow JSON rejects literal secrets; HTTP steps use `${ENV_VAR}` resolved at run time and scrubbed from results. API keys are never stored |
 | Private data files | `agents.json`, `license.json`, `leaderboard.json`, `shield*.json`, `projects.json`, graph files: mode 0600 |
-| Incognito | Nothing written to disk: no Shield learning, no knowledge-graph runtime data, no flow recording |
+| Incognito | Nothing written to disk: no Shield learning, no knowledge-graph runtime data, no flow recording, no state snapshots, fixtures or repro bundles |
+| Network lab, rewind | Only on non-incognito `localhost` tabs; fixtures and bundles are scrubbed of tokens, cookies and secret-looking values |
 
 ## Files on disk
 
 - Workflows: `<project>/.agent-browser/workflows/*.json` (shareable), or `~/.agent-browser/workflows/` with no project
 - Knowledge graph: `~/.agent-browser/graphs/<project-hash>.json`
+- Browser state snapshots: `~/.agent-browser/states/<project-hash>/` (0600, keychain-encrypted)
+- Network fixtures and repro bundles: `<project>/.agent-browser/fixtures/`, `<project>/.agent-browser/repros/`
+- Verification history: `~/.agent-browser/verify/<project-hash>.json`; App Memory: `<project>/.agent-browser/APP_MEMORY.md`
 - Everything else lives in `~/.agent-browser/` (override with `AGENT_BROWSER_HOME`)
 
 ## Layout

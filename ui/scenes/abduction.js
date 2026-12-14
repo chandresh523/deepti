@@ -104,7 +104,7 @@ AbScene.register("abduction", (env) => {
         ctx.globalCompositeOperation = "source-over";
       }
       drawUfo(ufo.x, ufo.y, ufo.tilt, beam);
-      for (const wv of waves) { const t = (now - wv.born) / 900; ctx.strokeStyle = `rgba(255,255,248,${0.5 * (1 - t)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(wv.x, wv.y, t * (page ? 320 : 170), t * (page ? 320 : 170) / 2.2, 0, 0, TAU); ctx.stroke(); }
+      for (const wv of waves) { const t = Math.max(0, (now - wv.born) / 900); ctx.strokeStyle = `rgba(255,255,248,${0.5 * (1 - t)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(wv.x, wv.y, t * (page ? 320 : 170), t * (page ? 320 : 170) / 2.2, 0, 0, TAU); ctx.stroke(); }
     },
   };
   function depthSize(y) { return 1.3 + ((y - floorTop) / Math.max(1, floorBot - floorTop)) * 1.7; }

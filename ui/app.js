@@ -12,7 +12,7 @@ import "./notify.js";
 import { initViewport } from "./viewport.js";
 import { initWorkspace, workspaceCommands } from "./workspace.js";
 import { initVibe, vibeCommands } from "./vibe.js";
-import { companionCommands, networkCommands, verifyCommands } from "./network.js";
+import { companionCommands, networkCommands, verifyCommands } from "./studioCommands.js";
 
 const $ = (selector) => document.querySelector(selector);
 const tabsEl = $("#tabs");
