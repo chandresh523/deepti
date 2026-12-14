@@ -156,6 +156,10 @@ async function route(
     if (!fn) throw new Error("The knowledge graph is not ready yet");
     return { body: await fn(body) };
   }
+  if (method === "GET" && pathname === "/app-memory") {
+    if (!flowBridge.memory) throw new Error("Open a project in Deepti's Studio first");
+    return { body: await flowBridge.memory() };
+  }
   if (pathname === "/verify/watch") {
     const v = flowBridge.verifier;
     if (!v) throw new Error("Open a project in Studio first");

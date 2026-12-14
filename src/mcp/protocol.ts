@@ -48,6 +48,7 @@ export async function handleRequest(
           protocolVersion: "2025-03-26",
           capabilities: { tools: { listChanged: false } },
           serverInfo: { name: "agent-browser", version: "0.3.0" },
+          instructions: "Deepti is the user's own browser and project Studio. When you start work on a project, call app_memory first: it says how to run the app, how to log in, which routes exist and what broke recently. After you edit code, check with browser_verify_edit and browser_visual_qa (or read verify_watch).",
         });
       case "tools/list":
         return response(id, { tools });

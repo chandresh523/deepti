@@ -8,4 +8,5 @@ export const flowBridge: {
   rewind?(contents: WebContents, flow: string, step: string): Promise<ApplyResult>;
   verifier?: BackgroundVerifier;
   files?(): ProjectFiles | null;
+  memory?(): Promise<{ markdown: string; file: string | null }>;
 } = {};

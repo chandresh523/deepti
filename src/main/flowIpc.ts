@@ -3,6 +3,9 @@ import * as path from "node:path";
 import { validateWorkflow, type Workflow } from "../domain/workflow";
 import { applyState } from "./browserState";
 import { BackgroundVerifier } from "./backgroundVerifier";
+import { buildAppMemory } from "../domain/appMemory";
+import { listCheckpoints } from "./gitCheckpoints";
+import { detectRuntime } from "./projectRuntime";
 import { runVisualQa } from "./visualQa";
 import { summarizeIssues } from "../domain/visualQa";
 import { isLocalDevUrl } from "./vibePicker";
@@ -65,6 +68,35 @@ export function registerFlowIpc(deps: FlowDeps): { dispose(): void } {
   flowBridge.files = files;
   handle("watch:enable", (_t, on: unknown) => { if (on === false) { verifier.disable(); return verifier.status(); } verifier.enable(); return verifier.status(); });
   handle("watch:status", () => ({ ...verifier.status(), recent: verifier.recent(10) }));
+  // ---- App Memory: the brief every new agent session reads first ---------------------------------------
+  async function appMemory(): Promise<{ markdown: string; file: string | null }> {
+    const pf = needFiles();
+    const g = graphFor(pf);
+    const nodes = (type: string, limit = 60) => g.query({ types: [type], limit }).nodes;
+    const byRecent = <T extends { meta?: Record<string, string | number> }>(list: T[]) => [...list].sort((a, b) => Number(b.meta?.at ?? 0) - Number(a.meta?.at ?? 0));
+    const flows = store().list().flatMap((e) => { try { return [{ slug: e.slug, workflow: store().load(e.slug) }]; } catch { return []; } });
+    const run = projects.state(pf.root);
+    let stack: string | null = null;
+    try { const plan = detectRuntime(pf.root); stack = plan ? `${plan.kind}${plan.label ? ` (${plan.label})` : ""}` : null; } catch { /* unknown stack */ }
+    const markdown = buildAppMemory({
+      project: { name: path.basename(pf.root), root: pf.root, devUrl: run.url, running: run.running, stack },
+      flows,
+      routes: nodes("ApiRoute", 60).map((n) => ({ label: n.label, path: n.path, line: n.line })),
+      pages: byRecent(nodes("BrowserRoute", 40)).map((n) => ({ label: n.label, at: Number(n.meta?.at ?? 0) || undefined })),
+      recentErrors: byRecent(nodes("NetworkError", 40)).map((n) => ({ label: n.label, at: Number(n.meta?.at ?? 0) || undefined })),
+      notes: byRecent(nodes("ResearchNote", 20)).map((n) => ({ label: n.label, summary: typeof n.meta?.summary === "string" ? n.meta.summary : undefined })),
+      fixtures: fixtures().list(),
+      verifications: verifier.recent(30),
+      checkpoints: await listCheckpoints(pf.root, 5).catch(() => []),
+      now: Date.now(),
+    });
+    let file: string | null = null;
+    try { pf.write(".agent-browser/APP_MEMORY.md", markdown); file = path.join(pf.root, ".agent-browser", "APP_MEMORY.md"); } catch { /* read-only folder: the tool still answers */ }
+    return { markdown, file };
+  }
+  flowBridge.memory = appMemory;
+  verifier.on("result", () => { void appMemory().catch(() => undefined); });
+  handle("memory:get", () => appMemory());
   handle("qa:run", async (t) => {
     const id = t.snapshot().activeId;
     if (!id) throw new Error("Open a page first");
@@ -235,7 +267,7 @@ export function registerFlowIpc(deps: FlowDeps): { dispose(): void } {
       void macro?.session.stop().catch(() => undefined);
       graphBridge.query = undefined; graphBridge.note = undefined;
       verifier.disable();
-      flowBridge.verifier = undefined; flowBridge.rewind = undefined; flowBridge.files = undefined; fixtureBridge.store = undefined;
+      flowBridge.verifier = undefined; flowBridge.rewind = undefined; flowBridge.files = undefined; flowBridge.memory = undefined; fixtureBridge.store = undefined;
     },
   };
 }

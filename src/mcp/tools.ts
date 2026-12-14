@@ -1,5 +1,10 @@
 export const tools = [
   {
+    name: "app_memory",
+    description: "Call this first in a new session. Returns the project's App Memory: how to run it and log in (from saved flows, with ${ENV_VAR} names instead of secrets), its API routes and pages, saved flows and network fixtures, restore points, and what broke recently in background verification. Also written to <project>/.agent-browser/APP_MEMORY.md.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  },
+  {
     name: "browser_list_tabs",
     description: "Lists the tabs open in the user's own Deepti window (the one they are looking at, already signed in to their sites) and which is active. Prefer these browser_* tools over Playwright for anything the user is viewing.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
