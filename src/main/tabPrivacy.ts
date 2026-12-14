@@ -13,6 +13,8 @@ export interface CreateTabOptions {
   incognito?: boolean;
   /** Join an existing incognito group (links opened from an incognito tab stay in the same dark room). */
   partition?: string;
+  /** A quiet tab for background verification: never shown, never in the tab strip, not throttled while hidden. */
+  background?: boolean;
 }
 
 /** Session choice, Privacy Shield wiring and incognito teardown for tabs. TabManager only delegates here. */

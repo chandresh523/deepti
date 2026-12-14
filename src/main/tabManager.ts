@@ -119,10 +119,12 @@ export class TabManager extends EventEmitter {
   async createTab(url = "", opts: CreateTabOptions = {}): Promise<TabDescriptor> {
     const id = `tab-${++this.sequence}`;
     const tab = newTab(id, this.governor.capabilities, this.privacy.assign(id, opts));
+    if (opts.background === true) tab.background = true;
     this.tabs.set(id, tab);
     const target = normalizeBrowserUrl(url, this.searchUrl);
     await this.mountView(tab, target === "about:blank" ? NEW_TAB_URL : target);
-    this.show(id);
+    if (tab.background) this.notify();
+    else this.show(id);
     return this.describe(id);
   }
 
@@ -135,6 +137,8 @@ export class TabManager extends EventEmitter {
         sandbox: true,
         devTools: true,
         preload: path.join(__dirname, "gamePreload.js"),
+        // never attached to the window, so it must not be throttled like a hidden tab
+        backgroundThrottling: tab.background !== true,
       },
     });
     tab.view = view;
@@ -164,7 +168,7 @@ export class TabManager extends EventEmitter {
   }
 
   async activate(id: string): Promise<boolean> {
-    if (!this.tabs.has(id)) return false;
+    if (!this.tabs.has(id) || this.tabs.get(id)!.background) return false;
     await this.wake(id);
     this.show(id);
     return true;
@@ -172,7 +176,7 @@ export class TabManager extends EventEmitter {
 
   async close(id: string): Promise<void> {
     const tab = this.tab(id);
-    const ids = [...this.tabs.keys()];
+    const ids = [...this.tabs.values()].filter((t) => !t.background || t.id === id).map((t) => t.id);
     const index = ids.indexOf(id);
     if (tab.osPid !== null) { this.governor.release(tab.osPid); tab.osPid = null; }
     await networkLab.forget(id);

@@ -12,7 +12,7 @@ import "./notify.js";
 import { initViewport } from "./viewport.js";
 import { initWorkspace, workspaceCommands } from "./workspace.js";
 import { initVibe, vibeCommands } from "./vibe.js";
-import { networkCommands } from "./network.js";
+import { networkCommands, verifyCommands } from "./network.js";
 
 const $ = (selector) => document.querySelector(selector);
 const tabsEl = $("#tabs");
@@ -120,7 +120,7 @@ function renderToolbar(tab) {
 }
 
 function applySnapshot(snapshot) {
-  state.tabs = snapshot.tabs;
+  state.tabs = snapshot.tabs.filter((t) => !t.background); // quiet verification tabs stay out of the strip
   state.activeId = snapshot.activeId;
   const tab = active();
   renderTabs();
@@ -280,6 +280,7 @@ const COMMANDS = [
   ...workspaceCommands,
   ...vibeCommands,
   ...networkCommands,
+  ...verifyCommands,
 ];
 let matches = COMMANDS;
 let cursor = 0;

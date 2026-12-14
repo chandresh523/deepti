@@ -58,6 +58,8 @@ export interface ShieldBlockedRecord {
 
 export interface TabDescriptor {
   id: string;
+  /** Quiet background-verification tab: hidden from the tab strip. */
+  background?: boolean;
   /** In-memory dark-room session: nothing from this tab is written to disk. */
   incognito: boolean;
   shield: { total: number; params: number; state: "on" | "off" | "paused" | "bypass" };

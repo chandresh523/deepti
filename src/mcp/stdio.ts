@@ -73,6 +73,10 @@ async function callToolInner(
   if (name === "browser_create_tab") {
     return requestControl("POST", "/tabs", { url: params.url ?? "", incognito: params.incognito === true });
   }
+  if (name === "verify_watch") {
+    const body = params.enable === undefined && params.runNow === undefined ? undefined : { enable: params.enable, runNow: params.runNow, files: params.files };
+    return body ? requestControl("POST", "/verify/watch", body) : requestControl("GET", "/verify/watch");
+  }
   const id = encodeURIComponent(await resolveTab(params));
   const base = `/tabs/${id}`;
 

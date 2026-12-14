@@ -156,6 +156,18 @@ async function route(
     if (!fn) throw new Error("The knowledge graph is not ready yet");
     return { body: await fn(body) };
   }
+  if (pathname === "/verify/watch") {
+    const v = flowBridge.verifier;
+    if (!v) throw new Error("Open a project in Studio first");
+    if (method === "POST") {
+      const body = await readJson(req);
+      if (body.enable === false) v.disable(); else if (body.enable === true) v.enable();
+      if (body.runNow === true) await v.flush(Array.isArray(body.files) ? body.files.filter((f): f is string => typeof f === "string").slice(0, 50) : undefined);
+    }
+    const { feedbackMarkdown } = await import("../domain/affectedFlows");
+    const recent = v.recent(10);
+    return { body: { ...v.status(), recent: recent.map((r) => ({ ...r, feedback: feedbackMarkdown(r) })) } };
+  }
   if (method === "GET" && pathname === "/net-fixtures") {
     if (!fixtureBridge.store) throw new Error("Fixtures are not ready yet");
     return { body: { fixtures: fixtureBridge.store().list() } };

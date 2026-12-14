@@ -34,6 +34,8 @@ import type { OsApplyResult, PlatformCapabilities } from "./platformGovernor";
 export interface Tab {
   id: string;
   incognito: boolean;
+  /** Background verification tab (see CreateTabOptions.background). */
+  background?: boolean;
   /** Session partition: "persist:agent-browser", or "incognito-<group>" (in-memory). */
   partition: string;
   shield: ShieldStats;
@@ -93,6 +95,7 @@ export function describeTab(tab: Tab): TabDescriptor {
     memoryLimitBytes: tab.memoryLimit,
     cpuLimitPercent: tab.cpuLimit,
     partition: tab.partition,
+    background: tab.background === true,
     loading: tab.loading,
     canGoBack: contents?.navigationHistory.canGoBack() ?? false,
     canGoForward: contents?.navigationHistory.canGoForward() ?? false,

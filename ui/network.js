@@ -41,3 +41,28 @@ export const networkCommands = [
     else say("Live network: not recording or mocking");
   }],
 ];
+
+// ---- Continuous background verification ------------------------------------------------------------
+let lastFails = [];
+api.onWatchStarted?.((p) => say(`Checking ${p.flows.length} flow${p.flows.length === 1 ? "" : "s"} after your save…`, 2500));
+api.onWatchResult?.((r) => {
+  if (r.status === "fail") {
+    lastFails = [r, ...lastFails].slice(0, 5);
+    say(`✗ Flow “${r.flow}” broke${r.failedStep ? ` at “${r.failedStep.label}”` : ""}. ⌘K → Verify: Show what broke`, 9000);
+  } else if (r.status === "pass") say(`✓ Flow “${r.flow}” still passes (${(r.ms / 1000).toFixed(1)} s${r.mocked ? ", mocked API" : ""})`, 3000);
+});
+
+export const verifyCommands = [
+  ["Verify: Re-check flows on every save", "", async () => {
+    const s = await guarded(() => api.watchEnable(true));
+    if (s) say("Watching the project: affected flows re-run in a hidden tab after each save");
+  }],
+  ["Verify: Stop watching saves", "", async () => { if (await guarded(() => api.watchEnable(false))) say("Stopped watching saves"); }],
+  ["Verify: Show what broke", "", async () => {
+    const s = await guarded(() => api.watchStatus());
+    const fail = (s?.recent ?? []).find((r) => r.status === "fail") ?? lastFails[0];
+    if (!fail) { say("Nothing broke in the recent background runs"); return; }
+    const where = fail.failedStep ? `step “${fail.failedStep.label}”: ${fail.failedStep.error}` : "the flow failed";
+    say(`“${fail.flow}” ${where}${fail.failingRequests[0] ? ` · ${fail.failingRequests[0].method} ${fail.failingRequests[0].url} → ${fail.failingRequests[0].status ?? fail.failingRequests[0].failure}` : ""}`, 15000);
+  }],
+];

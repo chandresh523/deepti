@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import * as path from "node:path";
 import { validateWorkflow, type Workflow } from "../domain/workflow";
 import { applyState } from "./browserState";
+import { BackgroundVerifier } from "./backgroundVerifier";
 import { flowBridge } from "./flowBridge";
 import { NO_PROJECT, stateStore } from "./stateStoreInstance";
 import { slugify } from "./workflowStore";
@@ -54,6 +55,13 @@ export function registerFlowIpc(deps: FlowDeps): { dispose(): void } {
   const store = (): WorkflowStore => new WorkflowStore(files(), path.join(userDir(), "workflows"));
   const fixtures = (): FixtureStore => new FixtureStore(files(), path.join(userDir(), "fixtures"));
   fixtureBridge.store = fixtures;
+
+  // ---- Continuous background verification ------------------------------------------------------------
+  const verifier = new BackgroundVerifier({ tabs: deps.tabs, files, flows: store, fixtures, graph: graphFor, send });
+  flowBridge.verifier = verifier;
+  handle("watch:enable", (_t, on: unknown) => { if (on === false) { verifier.disable(); return verifier.status(); } verifier.enable(); return verifier.status(); });
+  handle("watch:status", () => ({ ...verifier.status(), recent: verifier.recent(10) }));
+  handle("watch:run", async (_t, files: unknown) => verifier.flush(Array.isArray(files) ? files.filter((f): f is string => typeof f === "string").slice(0, 50) : undefined));
 
   // ---- Freeze & Mock Network ---------------------------------------------------------------------------
   const activeWebTab = (t: TabManager): string => {
@@ -215,6 +223,8 @@ export function registerFlowIpc(deps: FlowDeps): { dispose(): void } {
       run?.ctl.abort();
       void macro?.session.stop().catch(() => undefined);
       graphBridge.query = undefined; graphBridge.note = undefined;
+      verifier.disable();
+      flowBridge.verifier = undefined; flowBridge.rewind = undefined; fixtureBridge.store = undefined;
     },
   };
 }

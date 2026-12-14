@@ -175,6 +175,19 @@ export const tools = [
     inputSchema: { type: "object", properties: { tabId: { type: "string" } }, additionalProperties: false },
   },
   {
+    name: "verify_watch",
+    description: "Continuous background verification. enable:true watches the open project: on every save, the saved flows the change can affect are replayed in a hidden tab (API mocked from the flow's fixture when there is one). Returns recent results; failures include the failing step, the routes and components involved and the failing request payloads. Call it with no arguments after you edit to read what broke; runNow:true runs immediately for files (or what is pending).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        enable: { type: "boolean" },
+        runNow: { type: "boolean" },
+        files: { type: "array", items: { type: "string" }, maxItems: 50, description: "Project-relative paths you changed (with runNow)." },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
     name: "flow_rewind",
     description: "Rewinds the local dev page to the browser state (URL, cookies, localStorage, sessionStorage) captured right after a step of a saved flow's last run, so you can retry from step N without replaying steps 1..N-1.",
     inputSchema: {
