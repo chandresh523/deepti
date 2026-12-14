@@ -292,5 +292,14 @@ export function flowsCommands() {
   return [
     ["Flows: Record what I do in this tab", "", () => void toggleRecord()],
     ["Flows: Run this flow", "", () => { if (S.wf.nodes.length) void run(); else say("Open or build a flow first"); }],
+    ["Flows: Rewind the page to the selected step", "", () => void rewindToSelected()],
   ];
+}
+
+/** Puts the browser back to how it was right after the selected step in this flow's last run. */
+async function rewindToSelected() {
+  const node = S.wf.nodes.find((n) => n.id === S.selected);
+  if (!node) { say("Select a step in the flow first"); return; }
+  const r = await guarded(() => api.flowRewind(S.wf.name, node.id));
+  if (r) say(`Rewound to “${node.label || node.id}”: ${r.cookiesSet} cookies, ${r.storageKeys} storage keys${r.failed.length ? ` (${r.failed.length} could not be set)` : ""}`);
 }

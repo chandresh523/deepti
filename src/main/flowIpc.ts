@@ -2,12 +2,14 @@ import { randomUUID } from "node:crypto";
 import * as path from "node:path";
 import { validateWorkflow, type Workflow } from "../domain/workflow";
 import { applyState } from "./browserState";
+import { flowBridge } from "./flowBridge";
 import { NO_PROJECT, stateStore } from "./stateStoreInstance";
 import { slugify } from "./workflowStore";
 import { graphBridge } from "./graphBridge";
 import { indexProjectAsync } from "./graphIndexer";
 import { KnowledgeGraph, graphFile } from "./knowledgeGraph";
 import { MacroSession } from "./macroRecorder";
+import { FixtureStore, fixtureBridge, networkLab } from "./networkMock";
 import type { ProjectManager } from "./projectManager";
 import { ProjectFiles } from "./projectFiles";
 import type { TabManager } from "./tabManager";
@@ -50,6 +52,29 @@ export function registerFlowIpc(deps: FlowDeps): { dispose(): void } {
     return g;
   };
   const store = (): WorkflowStore => new WorkflowStore(files(), path.join(userDir(), "workflows"));
+  const fixtures = (): FixtureStore => new FixtureStore(files(), path.join(userDir(), "fixtures"));
+  fixtureBridge.store = fixtures;
+
+  // ---- Freeze & Mock Network ---------------------------------------------------------------------------
+  const activeWebTab = (t: TabManager): string => {
+    const snap = t.snapshot();
+    const tab = snap.tabs.find((x) => x.id === snap.activeId);
+    if (!tab || !/^https?:/iu.test(tab.url)) throw new Error("Open the page whose network you want to record or mock");
+    if (tab.incognito) throw new Error("Private tabs cannot record fixtures: they leave nothing on disk");
+    return tab.id;
+  };
+  handle("net:status", (t) => { const id = t.snapshot().activeId; return id ? networkLab.status(id) : null; });
+  handle("net:list", () => fixtures().list());
+  handle("net:record-start", async (t, name: unknown) => {
+    const id = activeWebTab(t);
+    return networkLab.startRecording(id, (await t.ready(id)).view.webContents, text(name, 80));
+  });
+  handle("net:record-stop", async (t) => networkLab.stopRecording(activeWebTab(t), fixtures()));
+  handle("net:mock", async (t, name: unknown, strict: unknown) => {
+    const id = activeWebTab(t);
+    if (name === null || name === "") { await networkLab.unmock(id); return networkLab.status(id); }
+    return networkLab.mock(id, (await t.ready(id)).view.webContents, fixtures().load(text(name, 80)), strict === true);
+  });
 
   /** What the side browser has seen. Incognito tabs are never recorded. */
   async function collectRuntime(t: TabManager, g: KnowledgeGraph): Promise<void> {
@@ -141,15 +166,18 @@ export function registerFlowIpc(deps: FlowDeps): { dispose(): void } {
     return { runId: id };
   });
   /** Rewinds the active tab to the browser state right after a flow step (from that flow's last run). */
+  const rewind = async (contents: import("electron").WebContents, name: string, nodeId: string) => {
+    const state = stateStore().load(files()?.root ?? NO_PROJECT, flowStateKey(slugify(name), nodeId));
+    if (!state) throw new Error("No rewind point for that step yet. Run the flow once first");
+    return applyState(contents, state);
+  };
+  flowBridge.rewind = rewind;
   handle("flow:rewind", async (t, name: unknown, nodeId: unknown) => {
     const tabId = t.snapshot().activeId;
     const tab = t.snapshot().tabs.find((x) => x.id === tabId);
     if (!tabId || !tab) throw new Error("Open a tab to rewind");
     if (tab.incognito) throw new Error("Private tabs keep no rewind points");
-    const key = flowStateKey(slugify(text(name, 120)), text(nodeId, 40));
-    const state = stateStore().load(files()?.root ?? NO_PROJECT, key);
-    if (!state) throw new Error("No rewind point for that step yet. Run the flow once first");
-    return applyState((await t.ready(tabId)).view.webContents, state);
+    return rewind((await t.ready(tabId)).view.webContents, text(name, 120), text(nodeId, 40));
   });
   handle("flow:stop", () => { run?.ctl.abort(); for (const resolve of run?.waiting.values() ?? []) resolve(false); return true; });
   handle("flow:approve", (_t, runId: unknown, approvalId: unknown, ok: unknown) => {

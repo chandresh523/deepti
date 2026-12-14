@@ -12,6 +12,7 @@ import "./notify.js";
 import { initViewport } from "./viewport.js";
 import { initWorkspace, workspaceCommands } from "./workspace.js";
 import { initVibe, vibeCommands } from "./vibe.js";
+import { networkCommands } from "./network.js";
 
 const $ = (selector) => document.querySelector(selector);
 const tabsEl = $("#tabs");
@@ -278,6 +279,7 @@ const COMMANDS = [
   ["Toggle developer tools", "⌥⌘I", () => api.devtools(id())],
   ...workspaceCommands,
   ...vibeCommands,
+  ...networkCommands,
 ];
 let matches = COMMANDS;
 let cursor = 0;

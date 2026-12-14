@@ -25,6 +25,7 @@ import {
   describeTab, isDestructiveLabel, NEW_TAB_URL, Tab,
 } from "./tabTypes";
 import { setPaintHeatmap } from "./tabTools";
+import { networkLab } from "./networkMock";
 
 export class TabManager extends EventEmitter {
   readonly window: BrowserWindow;
@@ -174,6 +175,7 @@ export class TabManager extends EventEmitter {
     const ids = [...this.tabs.keys()];
     const index = ids.indexOf(id);
     if (tab.osPid !== null) { this.governor.release(tab.osPid); tab.osPid = null; }
+    await networkLab.forget(id);
     if (tab.view) {
       if (tab.view.webContents.debugger.isAttached()) {
         tab.view.webContents.debugger.detach();
@@ -198,6 +200,7 @@ export class TabManager extends EventEmitter {
     const { tab, view } = this.live(id);
     const contents = view.webContents;
     tab.url = contents.getURL();
+    await networkLab.forget(id); // a hibernated tab has no CDP session to mock through
     if (contents.debugger.isAttached()) {
       tab.scroll = await readScroll(contents);
       contents.debugger.detach();

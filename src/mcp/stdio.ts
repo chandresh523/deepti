@@ -202,6 +202,16 @@ async function callToolInner(
       return requestControl("POST", "/graph/query", { q: params.q, nodeId: params.nodeId, hops: params.hops, types: params.types, limit: params.limit });
     case "graph_add_research_note":
       return requestControl("POST", "/graph/note", { title: params.title, summary: params.summary, url: params.url, links: params.links, tags: params.tags });
+    case "browser_network_record":
+      return requestControl("POST", `${base}/net-record`, { action: params.action, name: params.name });
+    case "browser_network_mock":
+      return requestControl("POST", `${base}/net-mock`, { fixture: params.fixture ?? null, strict: params.strict === true });
+    case "browser_network_status": {
+      const [status, list] = await Promise.all([requestControl("GET", `${base}/net-status`), requestControl("GET", "/net-fixtures").catch(() => ({ fixtures: [] }))]);
+      return { ...(status as object), ...(list as object) };
+    }
+    case "flow_rewind":
+      return requestControl("POST", `${base}/rewind`, { flow: params.flow, step: params.step });
     case "browser_verify_edit":
       return requestControl("POST", `${base}/verify`, {
         reload: params.reload, quietMs: params.quietMs, maxWaitMs: params.maxWaitMs,

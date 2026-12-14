@@ -196,7 +196,7 @@ async function restore(cp) {
   });
   if (!yes) return;
   const r = await guarded(() => api.timeRestore(cp.id, true));
-  if (r) say(`Restored “${cp.label}”. Previous state kept as “${r.safety.label}”`);
+  if (r) say(`Restored “${cp.label}”${r.browser ? " and the page's cookies, storage and URL" : ""}. Previous state kept as “${r.safety.label}”`);
   await refreshTime();
 }
 

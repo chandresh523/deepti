@@ -1,5 +1,8 @@
 import { verifierFor } from "./verifier";
 import { graphBridge } from "./graphBridge";
+import { fixtureBridge, networkLab } from "./networkMock";
+import { isLocalDevUrl } from "./vibePicker";
+import { flowBridge } from "./flowBridge";
 import { collectBugReport } from "./bugReport";
 import { tools } from "../mcp/tools";
 import type { AgentStatus } from "./agentStatus";
@@ -153,6 +156,10 @@ async function route(
     if (!fn) throw new Error("The knowledge graph is not ready yet");
     return { body: await fn(body) };
   }
+  if (method === "GET" && pathname === "/net-fixtures") {
+    if (!fixtureBridge.store) throw new Error("Fixtures are not ready yet");
+    return { body: { fixtures: fixtureBridge.store().list() } };
+  }
   const match = /^\/tabs\/([^/]+)\/([a-z-]+)$/u.exec(pathname);
   if (!match) return undefined;
   const id = parseTabId(match[1]);
@@ -197,6 +204,31 @@ async function route(
     case "POST verify": {
       const body = await readJson(req);
       return { body: await verifierFor(tabs).verify(id, { reload: body.reload !== false, quietMs: body.quietMs as number | undefined, maxWaitMs: body.maxWaitMs as number | undefined }) };
+    }
+    case "GET net-status": return { body: networkLab.status(id) };
+    case "POST net-record": {
+      const body = await readJson(req);
+      const contents = await devTab(tabs, id);
+      if (body.action === "start") return { body: networkLab.startRecording(id, contents, typeof body.name === "string" ? body.name.slice(0, 80) : "") };
+      if (body.action === "stop") {
+        if (!fixtureBridge.store) throw new Error("Fixtures are not ready yet");
+        return { body: await networkLab.stopRecording(id, fixtureBridge.store()) };
+      }
+      throw new Error("action must be start or stop");
+    }
+    case "POST net-mock": {
+      const body = await readJson(req);
+      const contents = await devTab(tabs, id);
+      if (body.fixture === null || body.fixture === undefined || body.fixture === "") { await networkLab.unmock(id); return { body: networkLab.status(id) }; }
+      if (typeof body.fixture !== "string" || !fixtureBridge.store) throw new Error("fixture must be a fixture name");
+      return { body: await networkLab.mock(id, contents, fixtureBridge.store().load(body.fixture.slice(0, 80)), body.strict === true) };
+    }
+    case "POST rewind": {
+      const body = await readJson(req);
+      const contents = await devTab(tabs, id);
+      if (typeof body.flow !== "string" || typeof body.step !== "string") throw new Error("flow and step are required");
+      if (!flowBridge.rewind) throw new Error("Flows are not ready yet");
+      return { body: await flowBridge.rewind(contents, body.flow.slice(0, 120), body.step.slice(0, 40)) };
     }
     case "POST navigate": {
       const body = await readJson(req);
@@ -272,4 +304,16 @@ async function route(
     }
     default: return undefined;
   }
+}
+
+/**
+ * Agent-reachable network and state tools only work on the project's own local dev page, never on the
+ * person's other signed-in sites and never in private tabs.
+ */
+async function devTab(tabs: TabManager, id: string): Promise<import("electron").WebContents> {
+  const tab = tabs.snapshot().tabs.find((t) => t.id === id);
+  if (!tab) throw new Error("Tab not found");
+  if (tab.incognito) throw new Error("Not available in private tabs");
+  if (!isLocalDevUrl(tab.url)) throw new Error("Only available on your local dev page (localhost)");
+  return (await tabs.ready(id)).view.webContents;
 }
