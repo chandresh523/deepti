@@ -1,6 +1,8 @@
 import { spawn } from "node:child_process";
 import { redactBody } from "../domain/redact";
+import type { BrowserState } from "../domain/browserState";
 import type { WorkflowNode } from "../domain/workflow";
+import { captureState } from "./browserState";
 import { collectBugReport } from "./bugReport";
 import { createCheckpoint } from "./gitCheckpoints";
 import type { KnowledgeGraph } from "./knowledgeGraph";
@@ -23,6 +25,14 @@ export interface RunnerContext {
   agentIds(): string[];
   env: Record<string, string | undefined>;
   fetch: typeof fetch;
+  /** Saves the tab's state after each browser step (rewind points) and next to flow checkpoints. Absent for incognito tabs. */
+  states?: { step(nodeId: string, state: BrowserState): void; checkpoint(checkpointId: string, state: BrowserState): void };
+}
+
+const STATEFUL = new Set(["browser.navigate", "browser.click", "browser.type", "browser.wait_settle"]);
+
+async function tabState(c: RunnerContext): Promise<BrowserState | null> {
+  try { return await captureState((await c.tabs.ready(c.tabId)).view.webContents, { dom: false }); } catch { return null; }
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
@@ -76,7 +86,7 @@ function runShell(command: string, cwd: string, signal: AbortSignal): Promise<St
 }
 
 /** Turns workflow steps into real browser, agent, code, shell, HTTP and graph actions. */
-export function createStepRunner(c: RunnerContext): EngineDeps {
+export function createStepRunner(c: RunnerContext): EngineDeps & { runStep: EngineDeps["run"] } {
   const verifier = verifierFor(c.tabs);
   void verifier.mark(c.tabId).catch(() => undefined); // assert_clean judges what happens after the run starts
 
@@ -86,8 +96,16 @@ export function createStepRunner(c: RunnerContext): EngineDeps {
       + `Here is the page as it is now. Find the element that now plays that role, and tell me its @ref and a stable selector:\n\n${view.markdown.slice(0, 6000)}`;
   };
 
-  return {
+  const runner: EngineDeps & { runStep: EngineDeps["run"] } = {
     async run(node: WorkflowNode, p: Record<string, string>, signal: AbortSignal): Promise<StepResult> {
+      const result = await runner.runStep(node, p, signal);
+      if (result.ok && c.states && STATEFUL.has(`${node.kind}.${node.op}`)) {
+        const state = await tabState(c);
+        if (state) c.states.step(node.id, state);
+      }
+      return result;
+    },
+    async runStep(node: WorkflowNode, p: Record<string, string>, signal: AbortSignal): Promise<StepResult> {
       const key = `${node.kind}.${node.op}`;
       try {
         switch (key) {
@@ -122,7 +140,9 @@ export function createStepRunner(c: RunnerContext): EngineDeps {
           case "code.create_checkpoint": {
             if (!c.projectDir) return fail("Open a project first");
             const cp = await createCheckpoint(c.projectDir, p.label || "Flow checkpoint");
-            return ok(`Saved restore point: ${cp.label}`);
+            const state = c.states ? await tabState(c) : null;
+            if (state) c.states?.checkpoint(cp.id, state);
+            return ok(`Saved restore point: ${cp.label}${state ? " (with browser state)" : ""}`);
           }
           case "agent.dispatch": {
             if (p.agent && !c.agentIds().includes(p.agent)) return fail(`No agent called “${p.agent}” is registered`);
@@ -166,4 +186,5 @@ export function createStepRunner(c: RunnerContext): EngineDeps {
       } catch { return null; }
     },
   };
+  return runner;
 }

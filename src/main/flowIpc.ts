@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import * as path from "node:path";
 import { validateWorkflow, type Workflow } from "../domain/workflow";
+import { applyState } from "./browserState";
+import { NO_PROJECT, stateStore } from "./stateStoreInstance";
+import { slugify } from "./workflowStore";
 import { graphBridge } from "./graphBridge";
 import { indexProjectAsync } from "./graphIndexer";
 import { KnowledgeGraph, graphFile } from "./knowledgeGraph";
@@ -27,6 +30,9 @@ export interface FlowDeps {
 }
 
 const text = (v: unknown, max: number): string => (typeof v === "string" ? v.slice(0, max) : "");
+
+/** State-store key for "the browser right after step <nodeId> of flow <slug>". */
+export const flowStateKey = (slug: string, nodeId: string): string => `flow-${`${slug}.${nodeId}`.replace(/[^\w.-]/gu, "-").slice(0, 80)}`;
 
 /** IPC for the Graph and Flows workspaces. Chrome only: nothing here is reachable over HTTP except the two graph tools. */
 export function registerFlowIpc(deps: FlowDeps): { dispose(): void } {
@@ -113,8 +119,15 @@ export function registerFlowIpc(deps: FlowDeps): { dispose(): void } {
     const mine = { id, ctl: new AbortController(), waiting: new Map<string, (ok: boolean) => void>() };
     run = mine;
     const pf = files();
+    const incognito = t.snapshot().tabs.find((x) => x.id === tabId)?.incognito === true;
+    const scope = pf?.root ?? NO_PROJECT;
+    const flowSlug = slugify(wf.name);
     const runner = createStepRunner({
       tabs: t, tabId, projectDir: pf?.root ?? null, graph: pf ? graphFor(pf) : null,
+      states: incognito ? undefined : { // incognito leaves nothing on disk
+        step: (nodeId, state) => stateStore().save(scope, flowStateKey(flowSlug, nodeId), state),
+        checkpoint: (cpId, state) => { if (pf) stateStore().save(pf.root, cpId, state); },
+      },
       dispatch: deps.dispatch, agentIds: deps.agentIds, env: process.env, fetch,
       approve: (request: Approval) => new Promise<boolean>((resolve) => {
         const approvalId = randomUUID();
@@ -126,6 +139,17 @@ export function registerFlowIpc(deps: FlowDeps): { dispose(): void } {
     void runWorkflow(wf, runner, { signal: mine.ctl.signal, onEvent: (e) => send("flow:event", { runId: id, ...e }) })
       .finally(() => { for (const resolve of mine.waiting.values()) resolve(false); if (run === mine) run = null; });
     return { runId: id };
+  });
+  /** Rewinds the active tab to the browser state right after a flow step (from that flow's last run). */
+  handle("flow:rewind", async (t, name: unknown, nodeId: unknown) => {
+    const tabId = t.snapshot().activeId;
+    const tab = t.snapshot().tabs.find((x) => x.id === tabId);
+    if (!tabId || !tab) throw new Error("Open a tab to rewind");
+    if (tab.incognito) throw new Error("Private tabs keep no rewind points");
+    const key = flowStateKey(slugify(text(name, 120)), text(nodeId, 40));
+    const state = stateStore().load(files()?.root ?? NO_PROJECT, key);
+    if (!state) throw new Error("No rewind point for that step yet. Run the flow once first");
+    return applyState((await t.ready(tabId)).view.webContents, state);
   });
   handle("flow:stop", () => { run?.ctl.abort(); for (const resolve of run?.waiting.values() ?? []) resolve(false); return true; });
   handle("flow:approve", (_t, runId: unknown, approvalId: unknown, ok: unknown) => {

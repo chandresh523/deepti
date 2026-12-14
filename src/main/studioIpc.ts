@@ -4,6 +4,9 @@ import * as path from "node:path";
 import { parsePresetId } from "../domain/governor";
 import { redactUrl } from "../domain/redact";
 import { buildEditPrompt, buildFixPrompt, planDispatch, type PickedElement, type ProjectRef } from "../domain/vibe";
+import { summarizeState } from "../domain/browserState";
+import { applyState, captureState } from "./browserState";
+import { stateStore } from "./stateStoreInstance";
 import { collectBugReport } from "./bugReport";
 import {
   AUTO_PREFIX, createCheckpoint, gitInfo, lastAiCheckpoint, listCheckpoints, previewRestore, restoreCheckpoint,
@@ -26,6 +29,13 @@ export interface StudioDeps {
 }
 
 const KEEP_SHOTS = 10;
+
+/** The tab showing the project's dev server: the active one if it is local, else the first local, never incognito. */
+export function projectTabId(manager: Pick<TabManager, "listTabs" | "getActiveId">): string | null {
+  const tabs = manager.listTabs().filter((t) => !t.incognito && t.state !== "HIBERNATED" && isLocalDevUrl(t.url));
+  const active = manager.getActiveId();
+  return tabs.find((t) => t.id === active)?.id ?? tabs[0]?.id ?? null;
+}
 const text = (v: unknown, max: number): string => (typeof v === "string" ? v.slice(0, max) : "");
 
 /** Saves a 1x PNG for the agent to look at. Private (0600) and trimmed to the latest few. */
@@ -108,10 +118,45 @@ export function registerStudioIpc(deps: StudioDeps): { dispose(): void; current(
     if (!current) throw new Error("Open a project first");
     return current;
   };
-  handle("time:list", async () => (current ? { git: await gitInfo(current), checkpoints: await listCheckpoints(current) } : { git: null, checkpoints: [] }));
-  handle("time:save", async (_t, label: unknown) => createCheckpoint(here(), text(label, 100) || "Checkpoint"));
+  const states = stateStore();
+  /** Saves the project tab's cookies/storage/URL next to a checkpoint. Best effort: code checkpoints never fail because of it. */
+  async function saveBrowserState(manager: TabManager, dir: string, checkpointId: string): Promise<string | null> {
+    const tabId = projectTabId(manager);
+    if (!tabId) return null;
+    try {
+      const { view } = await manager.ready(tabId);
+      const state = await captureState(view.webContents);
+      states.save(dir, checkpointId, state);
+      return summarizeState(state);
+    } catch {
+      return null;
+    }
+  }
+  async function checkpointWithState(manager: TabManager, dir: string, label: string) {
+    const cp = await createCheckpoint(dir, label);
+    const browserState = await saveBrowserState(manager, dir, cp.id);
+    return { ...cp, browserState };
+  }
+  handle("time:list", async () => {
+    if (!current) return { git: null, checkpoints: [] };
+    const dir = current;
+    const checkpoints = await listCheckpoints(dir);
+    states.prune(dir, new Set(checkpoints.map((c) => c.id)));
+    return { git: await gitInfo(dir), checkpoints: checkpoints.map((c) => ({ ...c, hasBrowserState: states.has(dir, c.id) })) };
+  });
+  handle("time:save", async (manager, label: unknown) => checkpointWithState(manager, here(), text(label, 100) || "Checkpoint"));
   handle("time:preview", (_t, id: unknown) => previewRestore(here(), text(id, 40)));
-  handle("time:restore", async (_t, id: unknown, confirmed: unknown) => restoreCheckpoint(here(), text(id, 40), { confirmed: confirmed === true }));
+  handle("time:restore", async (manager, id: unknown, confirmed: unknown, withBrowser: unknown) => {
+    const dir = here();
+    const cpId = text(id, 40);
+    const restored = await restoreCheckpoint(dir, cpId, { confirmed: confirmed === true });
+    if (withBrowser === false) return restored;
+    const state = states.load(dir, cpId);
+    const tabId = state ? projectTabId(manager) : null;
+    if (!state || !tabId) return { ...restored, browser: null };
+    const { view } = await manager.ready(tabId);
+    return { ...restored, browser: await applyState(view.webContents, state) };
+  });
   handle("time:undo-info", async () => {
     const cp = current ? await lastAiCheckpoint(current).catch(() => null) : null;
     return cp ? { checkpoint: cp, preview: await previewRestore(here(), cp.id) } : null;
@@ -124,11 +169,11 @@ export function registerStudioIpc(deps: StudioDeps): { dispose(): void; current(
 
   // ---- Vibe Mode ------------------------------------------------------------------------------------
   /** A restore point before the agent edits anything. Returns the note to show, or throws if it could not be made. */
-  async function safeguard(label: string): Promise<{ label: string | null; note: string }> {
+  async function safeguard(manager: TabManager | null, label: string): Promise<{ label: string | null; note: string }> {
     if (!current) return { label: null, note: "No project is open, so no restore point was saved." };
     const info = await gitInfo(current);
     if (!info.isRepo) return { label: null, note: `No restore point: ${info.reason ?? "not a git repository"}.` };
-    const cp = await createCheckpoint(current, `${AUTO_PREFIX}${label}`);
+    const cp = manager ? await checkpointWithState(manager, current, `${AUTO_PREFIX}${label}`) : await createCheckpoint(current, `${AUTO_PREFIX}${label}`);
     return { label: cp.label, note: `Restore point saved: ${cp.label}` };
   }
 
@@ -144,7 +189,7 @@ export function registerStudioIpc(deps: StudioDeps): { dispose(): void; current(
     const id = t.snapshot().activeId;
     const tab = t.snapshot().tabs.find((x) => x.id === id);
     if (!id || !tab || tab.isNewTab) throw new Error("Open the page you want fixed first");
-    const guard = await safeguard("fix what's broken");
+    const guard = await safeguard(t, "fix what's broken");
     const report = (await collectBugReport(t, id)).markdown;
     let screenshotPath: string | null = null;
     if (!tab.incognito) { // incognito leaves nothing on disk
@@ -177,12 +222,12 @@ export function registerStudioIpc(deps: StudioDeps): { dispose(): void; current(
     return { started: true };
   });
   handle("vibe:pick-cancel", () => { picker.cancel(); picked = null; return true; });
-  handle("vibe:edit", async (_t, instruction: unknown) => {
+  handle("vibe:edit", async (t, instruction: unknown) => {
     const what = text(instruction, 2000).trim();
     if (!what) throw new Error("Say what should change");
     if (!picked) throw new Error("Pick an element first");
     const target = picked;
-    const guard = await safeguard(what.slice(0, 60));
+    const guard = await safeguard(t, what.slice(0, 60));
     const prompt = buildEditPrompt({ instruction: what, url: target.url, element: target.element, project: projectRef(), checkpoint: guard.label });
     const sent = await dispatch(prompt);
     picked = null;
