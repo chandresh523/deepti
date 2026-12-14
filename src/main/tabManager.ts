@@ -26,6 +26,8 @@ import {
 } from "./tabTypes";
 import { setPaintHeatmap } from "./tabTools";
 import { networkLab } from "./networkMock";
+import { parseTargetLabels, riskyTarget, targetLabelScript } from "../domain/riskGate";
+import { clampWait, handoffReason, HUMAN_NEEDED_SCRIPT, parseHumanNeeded, type HandoffResult } from "../domain/handoff";
 
 export class TabManager extends EventEmitter {
   readonly window: BrowserWindow;
@@ -180,6 +182,7 @@ export class TabManager extends EventEmitter {
     const index = ids.indexOf(id);
     if (tab.osPid !== null) { this.governor.release(tab.osPid); tab.osPid = null; }
     await networkLab.forget(id);
+    this.handoffs.get(id)?.done("cancelled");
     if (tab.view) {
       if (tab.view.webContents.debugger.isAttached()) {
         tab.view.webContents.debugger.detach();
@@ -365,6 +368,85 @@ export class TabManager extends EventEmitter {
     return performClick(tab, view, backendNodeId, node.name);
   }
 
+  /**
+   * Gate for agent input that is not a ref click: asks the page which control the action would activate
+   * (labels), and if one is risky pauses for the same human-only approval as clickRef. `run` is kept and
+   * performed only if the person approves in the app's own UI.
+   */
+  async gate<T>(id: string, ref: string, labels: string[], run: () => Promise<T>): Promise<T | ClickResult> {
+    const { tab, view } = this.live(id);
+    const risky = riskyTarget(labels);
+    if (!risky) return run();
+    tab.state = "PAUSED_FOR_HUMAN";
+    tab.pending = { tabId: id, ref, label: risky, url: view.webContents.getURL(), backendNodeId: -1, resume: run };
+    createBugpack(tab, view, risky, "blocked");
+    this.emit("approval", this.getPending());
+    this.notify();
+    return { status: "paused_for_human", reason: `“${risky}” needs your approval in Deepti before it runs`, confidence: 0.9 };
+  }
+
+  // ---- Take the wheel: hand the live tab to the person, then back ------------------------------------
+  private handoffs = new Map<string, { reason: string; since: number; done: (status: HandoffResult["status"]) => void }>();
+
+  inHandoff(id: string): boolean { return this.handoffs.has(id); }
+
+  getHandoff(): { tabId: string; reason: string; since: number } | null {
+    for (const [tabId, h] of this.handoffs) return { tabId, reason: h.reason, since: h.since };
+    return null;
+  }
+
+  async humanNeeded(id: string): Promise<string | null> {
+    const { view } = this.live(id);
+    try {
+      const res = await view.webContents.debugger.sendCommand("Runtime.evaluate", { expression: HUMAN_NEEDED_SCRIPT, returnByValue: true }) as { result?: { value?: unknown } };
+      return parseHumanNeeded(res.result?.value);
+    } catch { return null; }
+  }
+
+  /**
+   * Shows the tab, tells the person why, and waits until they hand it back (or cancel, or time runs out).
+   * The agent's own input is refused meanwhile so it never fights the person for the page.
+   */
+  async requestHandoff(id: string, reason: unknown, waitMs: unknown): Promise<HandoffResult> {
+    await this.wake(id);
+    if (this.handoffs.has(id)) throw new Error("This tab is already handed to the person");
+    if (this.tab(id).background) throw new Error("Background tabs cannot be handed over");
+    const why = handoffReason(reason, await this.humanNeeded(id));
+    const started = Date.now();
+    const status = await new Promise<HandoffResult["status"]>((resolve) => {
+      const timer = setTimeout(() => finish("timeout"), clampWait(waitMs));
+      const finish = (s: HandoffResult["status"]) => { clearTimeout(timer); this.handoffs.delete(id); this.emit("handoff", this.getHandoff()); this.notify(); resolve(s); };
+      this.handoffs.set(id, { reason: why, since: started, done: finish });
+      if (this.activeId !== id) this.show(id);
+      this.emit("handoff", this.getHandoff());
+      this.notify();
+    });
+    const { view } = this.live(id);
+    return {
+      status, waitedMs: Date.now() - started, url: view.webContents.getURL(), title: view.webContents.getTitle(),
+      stillNeeded: status === "resumed" ? await this.humanNeeded(id) : null,
+    };
+  }
+
+  /** Human-only (chrome IPC): the person hands the tab back, or cancels. */
+  finishHandoff(id: string, resumed: boolean): boolean {
+    const h = this.handoffs.get(id);
+    if (!h) return false;
+    h.done(resumed ? "resumed" : "cancelled");
+    return true;
+  }
+
+  /** Labels of the control a click at (x, y) or a key on the focused element would activate. */
+  async targetLabels(id: string, mode: "point" | "focus", x = 0, y = 0): Promise<string[]> {
+    const { view } = this.live(id);
+    try {
+      const res = await view.webContents.debugger.sendCommand("Runtime.evaluate", { expression: targetLabelScript(mode, x, y), returnByValue: true }) as { result?: { value?: unknown } };
+      return parseTargetLabels(res.result?.value);
+    } catch {
+      return [];
+    }
+  }
+
   private eachView(fn: (contents: WebContents) => void): void {
     for (const tab of this.tabs.values()) if (tab.view && !tab.view.webContents.isDestroyed()) fn(tab.view.webContents);
   }
@@ -413,6 +495,7 @@ export class TabManager extends EventEmitter {
     tab.state = tab.cpuLimit > 1 ? "THROTTLED" : "ACTIVE";
     this.notify();
     if (!approved) return null;
+    if (pending.resume) { await pending.resume(); return { status: "clicked", confidence: 1 }; }
     return performClick(tab, tab.view, pending.backendNodeId, pending.label);
   }
 

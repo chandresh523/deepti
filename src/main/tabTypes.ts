@@ -12,14 +12,9 @@ export const NEW_TAB_URL = pathToFileURL(
   path.join(__dirname, "../../ui/newtab.html"),
 ).href;
 
-const DESTRUCTIVE = [
-  "delete", "remove", "purge", "destroy", "drop", "terminate", "revoke",
-  "billing", "transfer", "reset", "deploy production", "cancel subscription",
-];
-
+/** Kept for callers that only have a label; the word lists live in domain/riskGate.ts. */
 export function isDestructiveLabel(label: string): boolean {
-  const normalized = label.toLowerCase();
-  return DESTRUCTIVE.some((word) => normalized.includes(word));
+  return isRiskyLabel(label);
 }
 
 export interface Telemetry {
@@ -30,6 +25,7 @@ export interface Telemetry {
 }
 
 import type { OsApplyResult, PlatformCapabilities } from "./platformGovernor";
+import { isRiskyLabel } from "../domain/riskGate";
 
 export interface Tab {
   id: string;
@@ -58,7 +54,8 @@ export interface Tab {
   osLimits: OsApplyResult;
   telemetry: Telemetry;
   refs: Map<string, number>;
-  pending: (PendingApproval & { backendNodeId: number }) | null;
+  /** backendNodeId for a ref click; resume for any other gated action (coordinates, keys, submit). */
+  pending: (PendingApproval & { backendNodeId: number; resume?: () => Promise<unknown> }) | null;
   oomEmitted: boolean;
   /** Last agent view returned to the agent; baseline for `diff` requests. */
   lastServed: AgentView | null;

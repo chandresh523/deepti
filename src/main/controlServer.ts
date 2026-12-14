@@ -136,6 +136,9 @@ export function startControlServer(
 
 type Result = { status?: number; body: unknown } | undefined;
 
+/** Agent actions that drive the page. Refused while the person has the wheel. */
+const AGENT_INPUT = new Set(["click", "type", "key", "mouse", "scroll", "navigate", "back", "forward", "reload", "script", "chaos", "rewind", "net-mock", "net-record", "handoff"]);
+
 async function route(
   tabs: TabManager,
   scripts: ScriptRunner,
@@ -182,6 +185,9 @@ async function route(
   const action = match[2];
   const key = `${method} ${action}`;
   const ok = { body: { status: "ok" } };
+  if (method === "POST" && AGENT_INPUT.has(action) && tabs.inHandoff(id)) {
+    return { status: 409, body: { error: "The person has the wheel on this tab. Wait for browser_request_handoff to return" } };
+  }
 
   switch (key) {
     case "GET agent-view": {
@@ -228,6 +234,11 @@ async function route(
       const report = await runVisualQa((await tabs.ready(id)).view.webContents, tab && !tab.incognito && isLocalDevUrl(tab.url) ? flowBridge.files?.() ?? null : null);
       return { body: { ...report, markdown: issuesMarkdown(report.issues) } };
     }
+    case "POST handoff": {
+      const body = await readJson(req);
+      return { body: await tabs.requestHandoff(id, body.reason, body.waitMs) };
+    }
+    case "GET human-needed": return { body: { needed: await tabs.humanNeeded(id) } };
     case "GET net-status": return { body: networkLab.status(id) };
     case "POST net-record": {
       const body = await readJson(req);

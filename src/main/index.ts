@@ -167,6 +167,14 @@ async function createWindow(): Promise<void> {
     const p = pending as { tabId?: string; label?: string } | null;
     if (p) approvalPing(p.tabId ?? null, "Approval needed", p.label ? `Agent wants to click "${p.label}"` : "An agent action needs your approval");
   });
+  tabs.on("handoff", (h) => {
+    send("tabs:handoff", h);
+    const x = h as { tabId?: string; reason?: string } | null;
+    if (x) {
+      window?.show(); window?.focus();
+      approvalPing(x.tabId ?? null, "Your turn", x.reason ?? "The agent needs you for a moment");
+    }
+  });
   tabs.on("settled", (id) => send("tabs:settled", id));
 
   if (!ipcRegistered) {
@@ -264,6 +272,8 @@ function registerIpc(): void {
     return t.clickRef(id(tab), ref);
   });
   handle("tabs:approval-pending", (t) => t.getPending());
+  handle("tabs:handoff-get", (t) => t.getHandoff());
+  handle("tabs:handoff-finish", (t, tab: unknown, resumed: unknown) => t.finishHandoff(id(tab), resumed === true));
   handle("tabs:approve", (t, tab: unknown, approved: unknown) =>
     t.resolveApproval(id(tab), approved === true));
   handle("tabs:bugpack", (t, tab: unknown) => t.getLatestBugpack(id(tab)));

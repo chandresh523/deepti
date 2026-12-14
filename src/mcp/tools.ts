@@ -180,6 +180,19 @@ export const tools = [
     inputSchema: { type: "object", properties: { tabId: { type: "string" } }, additionalProperties: false },
   },
   {
+    name: "browser_request_handoff",
+    description: "Take the wheel: hand the live tab to the person when the page needs them (2FA or one-time code, CAPTCHA, passkey, password, an unclear sign-in step). Deepti brings the tab forward and shows your reason; this call returns when they hand it back (status resumed), cancel, or time runs out, with the session intact. Your other browser tools are refused on that tab meanwhile. Omit reason to let Deepti say what the page needs. Never ask the person to type a password or code into the chat instead.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tabId: { type: "string" },
+        reason: { type: "string", maxLength: 200, description: "What you need them to do, e.g. \"Enter the 2FA code from your phone\"." },
+        waitMs: { type: "integer", minimum: 5000, maximum: 280000, description: "How long to wait (default 120000)." },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
     name: "browser_visual_qa",
     description: "Perceptual UI QA of the tab as a person would see it: overlapping text/controls, text contrast below WCAG AA, sideways scroll and elements past the right edge, clipped text, broken images, clicks blocked by something on top, and pointer-cursor elements with no click listener. On the local dev page each issue is mapped to the component's source file and line. Use after UI edits; console and network checks miss all of these.",
     inputSchema: { type: "object", properties: { tabId: { type: "string" } }, additionalProperties: false },

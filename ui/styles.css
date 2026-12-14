@@ -304,3 +304,9 @@ button.solid { background: var(--ink); color: var(--paper); }
 
 /* Reduce motion (Settings): stops every animation and transition in the chrome. */
 html[data-reduce-motion="on"] *, html[data-reduce-motion="on"] *::before, html[data-reduce-motion="on"] *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+
+/* Take the wheel: the agent handed this tab to the person */
+.handoff { display: inline-flex; align-items: center; gap: 8px; padding: 0 8px; background: #ffd400; color: #111; font-weight: 600; }
+.handoff[hidden] { display: none; }
+.handoff button { font: inherit; padding: 0 8px; height: 18px; border: 1px solid #111; background: #111; color: #ffd400; cursor: pointer; }
+.handoff button.ghost { background: transparent; color: #111; }

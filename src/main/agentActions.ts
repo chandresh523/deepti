@@ -8,6 +8,7 @@ import {
 import { MouseCommand, mouse, takeFrames } from "./tabInput";
 import { analyzeDom, profileRendering } from "./tabDiagnostics";
 import { dumpHeapSnapshot, runChaosFuzz } from "./tabTools";
+import { ACTIVATING_KEYS } from "../domain/riskGate";
 
 async function elementRect(view: BrowserView, backendNodeId: number) {
   const session = view.webContents.debugger;
@@ -20,6 +21,8 @@ async function elementRect(view: BrowserView, backendNodeId: number) {
 }
 
 /** Agent input and diagnostics, kept out of TabManager (which owns tab lifecycle). */
+const isPause = (r: unknown): boolean => typeof r === "object" && r !== null && (r as { status?: unknown }).status === "paused_for_human";
+
 export class AgentActions {
   constructor(private readonly tabs: TabManager) {}
 
@@ -27,13 +30,18 @@ export class AgentActions {
     const { tab, view } = await this.tabs.ready(id);
     const hit = await lookupRef(tab, view, ref);
     if (!hit) return { status: "selector_not_found", reason: "Unknown ref; call browser_get_agent_view first" };
-    const result = await typeText(view, hit.backendNodeId, text, submit);
+    const result = await typeText(view, hit.backendNodeId, text, false);
     tab.extractor.markMutation();
-    return result;
+    if (!submit || (result.status !== "typed" && result.status !== "clicked")) return result;
+    // Enter submits the field's form: judge the form's submit button like a click on it.
+    const gated = await this.tabs.gate(id, `${ref} (Enter)`, await this.tabs.targetLabels(id, "focus"), () => pressKey(view, "Enter"));
+    return isPause(gated) ? gated as ActionResult : result;
   }
 
   async pressKey(id: string, key: string): Promise<ActionResult> {
-    return pressKey((await this.tabs.ready(id)).view, key);
+    const { view } = await this.tabs.ready(id);
+    if (!ACTIVATING_KEYS.has(key.toLowerCase())) return pressKey(view, key);
+    return await this.tabs.gate(id, `key ${key}`, await this.tabs.targetLabels(id, "focus"), () => pressKey(view, key)) as ActionResult;
   }
 
   /** `ref` (from the agent view) or `clip` limits the capture to one element or region. */
@@ -50,7 +58,12 @@ export class AgentActions {
 
   async chessBoard(id: string) { return readChessBoard((await this.tabs.ready(id)).view); }
 
-  async mouse(id: string, cmd: MouseCommand) { return mouse((await this.tabs.ready(id)).view, cmd); }
+  async mouse(id: string, cmd: MouseCommand) {
+    const { view } = await this.tabs.ready(id);
+    // A press is what activates a control; gate it on whatever is under the pointer.
+    if (cmd.action !== "click" && cmd.action !== "double_click" && cmd.action !== "down") return mouse(view, cmd);
+    return this.tabs.gate(id, `mouse ${Math.round(cmd.x)},${Math.round(cmd.y)}`, await this.tabs.targetLabels(id, "point", cmd.x, cmd.y), () => mouse(view, cmd));
+  }
 
   async scroll(id: string, dy: number): Promise<ActionResult> {
     return scrollPage((await this.tabs.ready(id)).view, dy);

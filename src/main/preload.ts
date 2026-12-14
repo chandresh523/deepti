@@ -178,6 +178,9 @@ contextBridge.exposeInMainWorld("agentBrowser", {
   onSettled: on("tabs:settled"),
   onOom: on("tabs:oom"),
   onApproval: on("tabs:approval"),
+  onHandoff: on("tabs:handoff"),
+  handoffGet: () => call("tabs:handoff-get"),
+  handoffFinish: (tabId: string, resumed: boolean) => call("tabs:handoff-finish", tabId, resumed),
   onCommand: on("ui:command"),
   onBridge: on("ui:bridge"),
 });

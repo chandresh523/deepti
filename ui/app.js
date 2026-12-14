@@ -216,7 +216,7 @@ let approvalTab = null;
 function askApproval(pending) {
   if (!pending || approval.open) return;
   approvalTab = pending.tabId;
-  $("#approval-copy").textContent = `An agent tried to click "${pending.label}" (${pending.ref}) on ${pending.url}. Nothing happens unless you approve.`;
+  $("#approval-copy").textContent = `An agent tried to activate "${pending.label}" (${pending.ref}) on ${pending.url}. Nothing happens unless you approve.`;
   approval.returnValue = "";
   void openModal(approval);
 }
@@ -227,6 +227,19 @@ onModalClose(approval, async (value) => {
 api.onApproval(askApproval);
 api.pendingApproval().then(askApproval);
 window.addEventListener("ab:review-approval", () => void api.pendingApproval().then(askApproval));
+
+// ---- take the wheel: the agent handed a tab to the person ------------------------
+let handoffTab = null;
+function showHandoff(h) {
+  handoffTab = h?.tabId ?? null;
+  $("#handoff").hidden = !h;
+  $("#handoff-why").textContent = h ? h.reason : "";
+  if (h && h.tabId !== state.activeId) void api.activateTab(h.tabId);
+}
+$("#handoff-done").addEventListener("click", () => { if (handoffTab) void guarded(() => api.handoffFinish(handoffTab, true)).then(() => say("Handed back to the agent")); });
+$("#handoff-cancel").addEventListener("click", () => { if (handoffTab) void guarded(() => api.handoffFinish(handoffTab, false)); });
+api.onHandoff(showHandoff);
+api.handoffGet().then(showHandoff);
 
 // ---- agent page scripts (always human-approved) -------------------------------
 const scriptDialog = $("#script-dialog");
