@@ -393,8 +393,10 @@ window.addEventListener("ab:open-source", (e) => {
     const r = await api.sourceLocate(selector);
     if (!r.location) { say(r.found ? "Could not find where that element comes from in your project" : "That element is not on the page any more"); return; }
     const { path, line, column, confidence, via } = r.location;
-    window.dispatchEvent(new CustomEvent("ab:open-file", { detail: { path, line, column } }));
-    say(confidence === "exact" ? `Opened ${path}:${line}` : `Best match: ${path}:${line} (${via === "match" ? "matched by text and classes" : "file known, line approximate"})`);
+    const ext = await api.companionOpen(path, line, column).catch(() => ({ opened: false }));
+    if (!ext.opened) window.dispatchEvent(new CustomEvent("ab:open-file", { detail: { path, line, column } }));
+    const where = ext.opened ? ` in ${ext.editor}` : "";
+    say(confidence === "exact" ? `Opened ${path}:${line}${where}` : `Best match: ${path}:${line}${where} (${via === "match" ? "matched by text and classes" : "file known, line approximate"})`);
   });
 });
 

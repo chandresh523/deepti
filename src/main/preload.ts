@@ -133,6 +133,10 @@ contextBridge.exposeInMainWorld("agentBrowser", {
   lspRequest: (kind: "completion" | "hover" | "definition", file: string, line: number, character: number) => call("lsp:request", kind, file, line, character),
   lspTrustLocal: () => call("lsp:trust-local"),
   sourceLocate: (selector: string) => call("source:locate", selector),
+  companionScan: () => call("companion:scan"),
+  companionAttach: (root: string, port?: number, editor?: string) => call("companion:attach", root, port, editor),
+  companionDetach: () => call("companion:detach"),
+  companionOpen: (rel: string, line: number, column: number) => call("companion:open", rel, line, column),
   verifyRun: (reload: boolean) => call("verify:run", reload),
   // Graph, Flows and Record → Agentize
   graphIndex: (refresh: boolean) => call("graph:index", refresh),

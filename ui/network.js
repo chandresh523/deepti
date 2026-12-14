@@ -81,3 +81,18 @@ export const verifyCommands = [
     say(`“${fail.flow}” ${where}${fail.failingRequests[0] ? ` · ${fail.failingRequests[0].method} ${fail.failingRequests[0].url} → ${fail.failingRequests[0].status ?? fail.failingRequests[0].failure}` : ""}`, 15000);
   }],
 ];
+
+// ---- IDE Companion: attach to the project already running in Cursor / VS Code / Neovim -------------------
+export const companionCommands = [
+  ["Companion: Attach to the project open in my editor", "", async () => {
+    const s = await guarded(() => api.companionScan());
+    if (!s) return;
+    const best = s.candidates[0];
+    if (!best) { say("No editor window or local dev server found. Open your project in Cursor, VS Code or Neovim and start its dev server"); return; }
+    const r = await guarded(() => api.companionAttach(best.root));
+    if (!r) return;
+    const others = s.candidates.slice(1, 4).map((c) => c.root.split("/").pop()).join(", ");
+    say(`${r.note}${r.url ? ` · ${r.url}` : " · no dev server running yet"}${others ? ` · also found: ${others}` : ""}`, 9000);
+  }],
+  ["Companion: Open source in Deepti's editor again", "", async () => { if (await guarded(() => api.companionDetach())) say("Source jumps open in Deepti's editor"); }],
+];

@@ -1,4 +1,6 @@
-import { dialog, type BrowserWindow } from "electron";
+import { dialog, shell, type BrowserWindow } from "electron";
+import { openInEditor, scan, type Scan } from "./ideCompanion";
+import { editorName, type EditorId } from "../domain/ideCompanion";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { parsePresetId } from "../domain/governor";
@@ -111,6 +113,40 @@ export function registerStudioIpc(deps: StudioDeps): { dispose(): void; current(
     if (terminal.running && terminal.cwd !== d) terminal.kill();
     terminal.setNextCwd(d);
     return { cwd: d, running: terminal.running };
+  });
+
+  // ---- IDE Companion: attach to what is already running in Cursor / VS Code / Neovim --------------------
+  let lastScan: Scan | null = null;
+  let companion: { root: string; editor: EditorId | null; nvimSocket: string | null } | null = null;
+  handle("companion:scan", async () => { lastScan = await scan(); return { ...lastScan, attached: companion }; });
+  handle("companion:attach", async (manager, root: unknown, port: unknown, editor: unknown) => {
+    const scanNow = lastScan ?? (lastScan = await scan());
+    const cand = scanNow.candidates.find((c) => c.root === root);
+    if (!cand) throw new Error("That project is no longer running. Scan again");
+    const info = projects.open(cand.root); // the person picked it from the scan: it becomes a known project
+    current = info.path;
+    terminal.setNextCwd(info.path);
+    const server = cand.servers.find((s) => s.port === port) ?? cand.servers[0] ?? null;
+    if (server) projects.adoptExternal(info.path, server.url, server.pid);
+    const chosen = (["cursor", "vscode", "windsurf", "zed", "nvim"] as const).find((e) => e === editor) ?? cand.editor;
+    companion = { root: info.path, editor: chosen ?? null, nvimSocket: scanNow.nvimSockets[cand.root] ?? null };
+    let tabId: string | null = null;
+    if (server) {
+      const open = manager.listTabs().find((t) => !t.incognito && !t.background && t.url.startsWith(server.url));
+      tabId = open ? open.id : (await manager.createTab(server.url)).id;
+      if (open) await manager.activate(open.id);
+    }
+    return { ...(await overview()), companion, url: server?.url ?? null, tabId, note: `Attached to ${path.basename(info.path)}${companion.editor ? `; source jumps open in ${editorName(companion.editor)}` : ""}` };
+  });
+  handle("companion:detach", () => { companion = null; return true; });
+  /** Click-to-Source in companion mode: open the line in the person's own editor. */
+  handle("companion:open", async (_t, rel: unknown, line: unknown, column: unknown) => {
+    if (!companion?.editor || !current || companion.root !== current) return { opened: false };
+    const relPath = text(rel, 1024);
+    const abs = path.resolve(current, relPath);
+    if (!abs.startsWith(`${current}${path.sep}`)) throw new Error("That file is outside the project");
+    const opened = await openInEditor(companion.editor, abs, Number(line) || 1, Number(column) || 1, companion.nvimSocket, (u) => shell.openExternal(u));
+    return { opened, editor: editorName(companion.editor) };
   });
 
   // ---- Git Time Machine -----------------------------------------------------------------------------

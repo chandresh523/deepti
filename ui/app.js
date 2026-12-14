@@ -12,7 +12,7 @@ import "./notify.js";
 import { initViewport } from "./viewport.js";
 import { initWorkspace, workspaceCommands } from "./workspace.js";
 import { initVibe, vibeCommands } from "./vibe.js";
-import { networkCommands, verifyCommands } from "./network.js";
+import { companionCommands, networkCommands, verifyCommands } from "./network.js";
 
 const $ = (selector) => document.querySelector(selector);
 const tabsEl = $("#tabs");
@@ -294,6 +294,7 @@ const COMMANDS = [
   ...vibeCommands,
   ...networkCommands,
   ...verifyCommands,
+  ...companionCommands,
 ];
 let matches = COMMANDS;
 let cursor = 0;

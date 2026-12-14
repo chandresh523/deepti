@@ -136,6 +136,15 @@ export class ProjectManager extends EventEmitter {
     };
   }
 
+  /** IDE Companion: the dev server is already running outside Deepti (started from the person's editor or terminal). */
+  adoptExternal(dir: string, url: string, pid: number | null): RunState {
+    const real = realDirectory(dir);
+    const state: RunState = { path: real, running: false, url, pid, exitCode: null, note: "Running outside Deepti (your editor or terminal)" };
+    this.last.set(real, state);
+    this.emit("state", state);
+    return state;
+  }
+
   state(dir: string): RunState {
     const run = this.running.get(dir);
     if (run) return { path: dir, running: true, url: run.url, pid: run.child.pid ?? null, exitCode: null, note: null };
