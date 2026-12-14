@@ -234,6 +234,13 @@ async function route(
       const report = await runVisualQa((await tabs.ready(id)).view.webContents, tab && !tab.incognito && isLocalDevUrl(tab.url) ? flowBridge.files?.() ?? null : null);
       return { body: { ...report, markdown: issuesMarkdown(report.issues) } };
     }
+    case "POST repro": {
+      const body = await readJson(req);
+      if (!flowBridge.exportRepro) throw new Error("Not ready yet");
+      const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.slice(0, 120) : undefined);
+      const r = await flowBridge.exportRepro(tabs, id, { title: str(body.title), flow: str(body.flow), fixture: str(body.fixture) });
+      return { body: { file: r.file, command: r.command, expect: r.bundle.expect, flowSteps: r.bundle.flow.nodes.length, fixture: r.bundle.fixture?.name ?? null } };
+    }
     case "POST handoff": {
       const body = await readJson(req);
       return { body: await tabs.requestHandoff(id, body.reason, body.waitMs) };

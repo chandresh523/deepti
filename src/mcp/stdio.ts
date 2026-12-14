@@ -209,6 +209,8 @@ async function callToolInner(
       return requestControl("POST", "/graph/note", { title: params.title, summary: params.summary, url: params.url, links: params.links, tags: params.tags });
     case "browser_request_handoff":
       return requestControl("POST", `${base}/handoff`, { reason: params.reason, waitMs: params.waitMs });
+    case "browser_export_repro":
+      return requestControl("POST", `${base}/repro`, { title: params.title, flow: params.flow, fixture: params.fixture });
     case "browser_visual_qa":
       return requestControl("GET", `${base}/visual-qa`);
     case "browser_network_record":

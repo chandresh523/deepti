@@ -193,6 +193,20 @@ export const tools = [
     },
   },
   {
+    name: "browser_export_repro",
+    description: "Repro PR Bundle: saves one JSON file that reproduces the bug on this tab anywhere: the replayable flow (a saved flow by name, or open-settle-check of this URL), API responses frozen as a fixture (the one being mocked, or the flow's), localStorage/sessionStorage (never cookies), a DOM snapshot, console and network failures, and the bug report. Saved under the project's .agent-browser/repros/. Attach it to a PR or issue; `npm run repro -- <file>` replays it in Chrome and exits 1 if the bug still reproduces.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tabId: { type: "string" },
+        title: { type: "string", maxLength: 120 },
+        flow: { type: "string", maxLength: 120, description: "Saved flow that reproduces the bug." },
+        fixture: { type: "string", maxLength: 80, description: "Network fixture to freeze the API with." },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
     name: "browser_visual_qa",
     description: "Perceptual UI QA of the tab as a person would see it: overlapping text/controls, text contrast below WCAG AA, sideways scroll and elements past the right edge, clipped text, broken images, clicks blocked by something on top, and pointer-cursor elements with no click listener. On the local dev page each issue is mapped to the component's source file and line. Use after UI edits; console and network checks miss all of these.",
     inputSchema: { type: "object", properties: { tabId: { type: "string" } }, additionalProperties: false },

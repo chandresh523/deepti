@@ -53,6 +53,14 @@ api.onWatchResult?.((r) => {
 });
 
 export const verifyCommands = [
+  ["Repro: Export a bug bundle for this tab", "", async () => {
+    const r = await guarded(() => api.reproExport({}));
+    if (r) { say(`Saved ${r.file}. Replay: ${r.command}`, 15000); try { await navigator.clipboard.writeText(r.file); } catch { /* clipboard is a convenience */ } }
+  }],
+  ["Repro: Open a bug bundle", "", async () => {
+    const r = await guarded(() => api.reproOpen());
+    if (r) say(`Replayed “${r.title}”: ${r.status === "pass" ? "no failure this time" : "it fails again"}`, 9000);
+  }],
   ["Visual QA: Check this page", "", async () => {
     const r = await guarded(() => api.qaRun());
     if (!r) return;

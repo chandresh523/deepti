@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { app, dialog } from "electron";
+import { exportRepro, openRepro } from "./reproExport";
 import * as path from "node:path";
 import { validateWorkflow, type Workflow } from "../domain/workflow";
 import { applyState } from "./browserState";
@@ -97,6 +99,28 @@ export function registerFlowIpc(deps: FlowDeps): { dispose(): void } {
   flowBridge.memory = appMemory;
   verifier.on("result", () => { void appMemory().catch(() => undefined); });
   handle("memory:get", () => appMemory());
+
+  // ---- Repro PR Bundles ------------------------------------------------------------------------------
+  const lastFailure = (slug: string) => {
+    const f = verifier.recent(50).find((r) => r.slug === slug && r.status === "fail");
+    return f?.failedStep ? { id: f.failedStep.id, error: f.failedStep.error } : null;
+  };
+  const doExport = (t: TabManager, tabId: string, opts: { title?: string; flow?: string; fixture?: string }) =>
+    exportRepro({ tabs: t, files: files(), flows: store(), fixtures: fixtures(), lastFailure, appVersion: app.getVersion() }, tabId, opts);
+  flowBridge.exportRepro = doExport;
+  handle("repro:export", async (t, opts: unknown) => {
+    const id = t.snapshot().activeId;
+    if (!id) throw new Error("Open the page with the bug first");
+    const o = (opts && typeof opts === "object" ? opts : {}) as Record<string, unknown>;
+    const r = await doExport(t, id, { title: text(o.title, 120) || undefined, flow: text(o.flow, 120) || undefined });
+    return { file: r.file, command: r.command, expect: r.bundle.expect };
+  });
+  handle("repro:open", async (t) => {
+    const pick = await dialog.showOpenDialog({ title: "Open a repro bundle", filters: [{ name: "Repro bundle", extensions: ["json"] }], properties: ["openFile"] });
+    if (pick.canceled || !pick.filePaths[0]) return null;
+    const r = await openRepro(t, pick.filePaths[0], files()?.root ?? null);
+    return { tabId: r.tabId, status: r.summary.status, title: r.bundle.title, expect: r.bundle.expect };
+  });
   handle("qa:run", async (t) => {
     const id = t.snapshot().activeId;
     if (!id) throw new Error("Open a page first");
@@ -267,7 +291,7 @@ export function registerFlowIpc(deps: FlowDeps): { dispose(): void } {
       void macro?.session.stop().catch(() => undefined);
       graphBridge.query = undefined; graphBridge.note = undefined;
       verifier.disable();
-      flowBridge.verifier = undefined; flowBridge.rewind = undefined; flowBridge.files = undefined; flowBridge.memory = undefined; fixtureBridge.store = undefined;
+      flowBridge.verifier = undefined; flowBridge.rewind = undefined; flowBridge.files = undefined; flowBridge.memory = undefined; flowBridge.exportRepro = undefined; fixtureBridge.store = undefined;
     },
   };
 }

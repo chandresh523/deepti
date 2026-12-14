@@ -17,7 +17,8 @@
     "postinstall": "node scripts/ensure-pty.mjs && node scripts/vendor-monaco.mjs",
     "rebuild:pty": "electron-rebuild -f -w node-pty",
     "dist:standard": "npm run build && electron-builder --mac dmg --arm64 -c.mac.identity=null -c.extraMetadata.edition=standard",
-    "dist:beta": "npm run build && electron-builder --mac dmg --arm64 -c.mac.identity=null -c.productName='Deepti (beta)' -c.appId=dev.agentbrowser.app.beta -c.extraMetadata.edition=beta -c.extraMetadata.name=deepti-beta -c.mac.artifactName='Deepti-beta-${version}-${arch}.${ext}' -c.directories.output=release-beta"
+    "dist:beta": "npm run build && electron-builder --mac dmg --arm64 -c.mac.identity=null -c.productName='Deepti (beta)' -c.appId=dev.agentbrowser.app.beta -c.extraMetadata.edition=beta -c.extraMetadata.name=deepti-beta -c.mac.artifactName='Deepti-beta-${version}-${arch}.${ext}' -c.directories.output=release-beta",
+    "repro": "node dist/cli/repro.js"
   },
   "devDependencies": {
     "@electron/rebuild": "^4.2.1",
@@ -60,5 +61,8 @@
   },
   "optionalDependencies": {
     "koffi": "^3.5.0"
+  },
+  "bin": {
+    "deepti-repro": "dist/cli/repro.js"
   }
 }
