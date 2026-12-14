@@ -9,7 +9,7 @@ export type NodeKind = "browser" | "agent" | "code" | "shell" | "http" | "graph"
 export const OPS: Record<NodeKind, Record<string, string[]>> = {
   browser: {
     navigate: ["url"], click: ["ref", "selector", "text", "heal"], type: ["ref", "selector", "text", "value", "submit", "heal"],
-    wait_settle: [], assert_clean: [], agent_view: [],
+    wait_settle: [], assert_clean: [], agent_view: [], visual_qa: ["maxErrors"],
   },
   agent: { dispatch: ["agent", "prompt"], self_heal: ["target", "agent"] },
   code: { create_checkpoint: ["label"], verify_edit: [] },

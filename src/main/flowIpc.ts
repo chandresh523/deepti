@@ -3,6 +3,9 @@ import * as path from "node:path";
 import { validateWorkflow, type Workflow } from "../domain/workflow";
 import { applyState } from "./browserState";
 import { BackgroundVerifier } from "./backgroundVerifier";
+import { runVisualQa } from "./visualQa";
+import { summarizeIssues } from "../domain/visualQa";
+import { isLocalDevUrl } from "./vibePicker";
 import { flowBridge } from "./flowBridge";
 import { NO_PROJECT, stateStore } from "./stateStoreInstance";
 import { slugify } from "./workflowStore";
@@ -59,8 +62,16 @@ export function registerFlowIpc(deps: FlowDeps): { dispose(): void } {
   // ---- Continuous background verification ------------------------------------------------------------
   const verifier = new BackgroundVerifier({ tabs: deps.tabs, files, flows: store, fixtures, graph: graphFor, send });
   flowBridge.verifier = verifier;
+  flowBridge.files = files;
   handle("watch:enable", (_t, on: unknown) => { if (on === false) { verifier.disable(); return verifier.status(); } verifier.enable(); return verifier.status(); });
   handle("watch:status", () => ({ ...verifier.status(), recent: verifier.recent(10) }));
+  handle("qa:run", async (t) => {
+    const id = t.snapshot().activeId;
+    if (!id) throw new Error("Open a page first");
+    const tab = t.snapshot().tabs.find((x) => x.id === id);
+    const report = await runVisualQa((await t.ready(id)).view.webContents, tab && isLocalDevUrl(tab.url) ? files() : null);
+    return { ...report, summary: summarizeIssues(report.issues) };
+  });
   handle("watch:run", async (_t, files: unknown) => verifier.flush(Array.isArray(files) ? files.filter((f): f is string => typeof f === "string").slice(0, 50) : undefined));
 
   // ---- Freeze & Mock Network ---------------------------------------------------------------------------
@@ -224,7 +235,7 @@ export function registerFlowIpc(deps: FlowDeps): { dispose(): void } {
       void macro?.session.stop().catch(() => undefined);
       graphBridge.query = undefined; graphBridge.note = undefined;
       verifier.disable();
-      flowBridge.verifier = undefined; flowBridge.rewind = undefined; fixtureBridge.store = undefined;
+      flowBridge.verifier = undefined; flowBridge.rewind = undefined; flowBridge.files = undefined; fixtureBridge.store = undefined;
     },
   };
 }

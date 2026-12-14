@@ -12,7 +12,7 @@ const NOISE = new Set(["index", "page", "route", "routes", "component", "compone
 
 /** Steps a background run may take on its own: reading and driving the page, never shell, HTTP, agent dispatch or writes. */
 const SAFE_OPS = new Set([
-  "browser.navigate", "browser.click", "browser.type", "browser.wait_settle", "browser.agent_view", "browser.assert_clean",
+  "browser.navigate", "browser.click", "browser.type", "browser.wait_settle", "browser.agent_view", "browser.assert_clean", "browser.visual_qa",
   "code.verify_edit", "graph.query",
 ]);
 
@@ -117,6 +117,8 @@ export interface VerificationResult {
   components: ComponentRef[];
   failingRequests: FailedRequest[];
   consoleErrors: string[];
+  /** Visual QA errors on the page the flow ended on. */
+  visual?: Array<{ kind: string; message: string; selector: string; source?: { path: string; line: number } | null }>;
 }
 
 /** The note the agent reads: what broke, where, and the exact payload, in a few lines. */
@@ -130,5 +132,6 @@ export function feedbackMarkdown(r: VerificationResult): string {
     lines.push(`- ${q.method} ${q.url} → ${q.status ?? q.failure ?? "failed"}${q.postData ? `\n  payload: ${q.postData}` : ""}`);
   }
   for (const c of r.consoleErrors.slice(0, 5)) lines.push(`- console: ${c}`);
+  for (const v of (r.visual ?? []).slice(0, 5)) lines.push(`- visual ${v.kind}: ${v.message}${v.source ? ` (${v.source.path}:${v.source.line})` : ""}`);
   return lines.join("\n");
 }

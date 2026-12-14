@@ -175,6 +175,11 @@ export const tools = [
     inputSchema: { type: "object", properties: { tabId: { type: "string" } }, additionalProperties: false },
   },
   {
+    name: "browser_visual_qa",
+    description: "Perceptual UI QA of the tab as a person would see it: overlapping text/controls, text contrast below WCAG AA, sideways scroll and elements past the right edge, clipped text, broken images, clicks blocked by something on top, and pointer-cursor elements with no click listener. On the local dev page each issue is mapped to the component's source file and line. Use after UI edits; console and network checks miss all of these.",
+    inputSchema: { type: "object", properties: { tabId: { type: "string" } }, additionalProperties: false },
+  },
+  {
     name: "verify_watch",
     description: "Continuous background verification. enable:true watches the open project: on every save, the saved flows the change can affect are replayed in a hidden tab (API mocked from the flow's fixture when there is one). Returns recent results; failures include the failing step, the routes and components involved and the failing request payloads. Call it with no arguments after you edit to read what broke; runNow:true runs immediately for files (or what is pending).",
     inputSchema: {

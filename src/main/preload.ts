@@ -147,6 +147,7 @@ contextBridge.exposeInMainWorld("agentBrowser", {
   flowStop: () => call("flow:stop"),
   flowRewind: (name: string, nodeId: string) => call("flow:rewind", name, nodeId),
   watchEnable: (on: boolean) => call("watch:enable", on),
+  qaRun: () => call("qa:run"),
   watchStatus: () => call("watch:status"),
   watchRun: () => call("watch:run"),
   onWatchStarted: on("watch:started"),

@@ -53,6 +53,13 @@ api.onWatchResult?.((r) => {
 });
 
 export const verifyCommands = [
+  ["Visual QA: Check this page", "", async () => {
+    const r = await guarded(() => api.qaRun());
+    if (!r) return;
+    const top = r.issues[0];
+    say(top ? `${r.summary}. First: ${top.message}${top.source ? ` (${top.source.path}:${top.source.line})` : ""}` : r.summary, top ? 15000 : 4000);
+    if (r.issues.length) console.table(r.issues.map((i) => ({ kind: i.kind, severity: i.severity, message: i.message, element: i.selector, source: i.source ? `${i.source.path}:${i.source.line}` : "" })));
+  }],
   ["Verify: Re-check flows on every save", "", async () => {
     const s = await guarded(() => api.watchEnable(true));
     if (s) say("Watching the project: affected flows re-run in a hidden tab after each save");

@@ -217,6 +217,13 @@ async function route(
       const body = await readJson(req);
       return { body: await verifierFor(tabs).verify(id, { reload: body.reload !== false, quietMs: body.quietMs as number | undefined, maxWaitMs: body.maxWaitMs as number | undefined }) };
     }
+    case "GET visual-qa": {
+      const tab = tabs.snapshot().tabs.find((t) => t.id === id);
+      const { runVisualQa } = await import("./visualQa");
+      const { issuesMarkdown } = await import("../domain/visualQa");
+      const report = await runVisualQa((await tabs.ready(id)).view.webContents, tab && !tab.incognito && isLocalDevUrl(tab.url) ? flowBridge.files?.() ?? null : null);
+      return { body: { ...report, markdown: issuesMarkdown(report.issues) } };
+    }
     case "GET net-status": return { body: networkLab.status(id) };
     case "POST net-record": {
       const body = await readJson(req);

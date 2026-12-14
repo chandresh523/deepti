@@ -8,6 +8,9 @@ import { createCheckpoint } from "./gitCheckpoints";
 import type { KnowledgeGraph } from "./knowledgeGraph";
 import type { TabManager } from "./tabManager";
 import { verifierFor } from "./verifier";
+import { runVisualQa } from "./visualQa";
+import { issuesMarkdown } from "../domain/visualQa";
+import { ProjectFiles } from "./projectFiles";
 import type { EngineDeps, StepResult } from "./workflowEngine";
 import { chooseTarget, describeHttp, runHttp, type TargetNode } from "./workflowSteps";
 
@@ -132,6 +135,14 @@ export function createStepRunner(c: RunnerContext): EngineDeps & { runStep: Engi
           case "browser.assert_clean": {
             const r = await verifier.verify(c.tabId, { reload: false, clsWindowMs: 800 });
             return r.verdict === "PASS" ? ok(r.summary) : fail(r.summary, { output: r.reasons.join("\n") });
+          }
+          case "browser.visual_qa": {
+            const { view } = await c.tabs.ready(c.tabId);
+            const report = await runVisualQa(view.webContents, c.projectDir ? new ProjectFiles(c.projectDir) : null);
+            const errors = report.issues.filter((i) => i.severity === "error").length;
+            const allowed = Math.max(0, Number(p.maxErrors ?? "0") || 0);
+            const text = issuesMarkdown(report.issues).slice(0, 8000);
+            return errors <= allowed ? ok(text) : fail(`${errors} visual error${errors === 1 ? "" : "s"} (allowed ${allowed})`, { output: text });
           }
           case "code.verify_edit": {
             const r = await verifier.verify(c.tabId, { reload: true });

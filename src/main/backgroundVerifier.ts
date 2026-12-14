@@ -11,6 +11,7 @@ import { networkLab, type FixtureStore } from "./networkMock";
 import type { ProjectFiles } from "./projectFiles";
 import type { TabManager } from "./tabManager";
 import { userDir } from "./userDir";
+import { runVisualQa } from "./visualQa";
 import { runWorkflow } from "./workflowEngine";
 import { createStepRunner } from "./workflowRunner";
 import type { WorkflowStore } from "./workflowStore";
@@ -199,11 +200,28 @@ export class BackgroundVerifier extends EventEmitter {
     const consoleErrors = tabs.getConsole(tabId).filter((c) => c.level === "error" || c.level === "exception").slice(-10).map((c) => c.text.slice(0, 400));
     const paths = new Set(failingRequests.map((q) => { try { return new URL(q.url).pathname; } catch { return ""; } }));
     const involved = routes.filter((r) => base.changedFiles.includes(r.file) || [...paths].some((p) => p && new RegExp(`^${r.path.replace(/[.+?^${}()|\\]/gu, "\\$&").replace(/:[A-Za-z_]\w*|\[[^\]]+\]/gu, "[^/]+")}/?$`, "u").test(p)));
-    const status = summary.status === "pass" ? "pass" : summary.status === "cancelled" ? "skipped" : "fail";
+    let status: VerificationResult["status"] = summary.status === "pass" ? "pass" : summary.status === "cancelled" ? "skipped" : "fail";
+    let failedStep = node ? { id: node.id, label: node.label || node.id, error: summary.nodes[node.id]?.error ?? summary.error ?? "failed", url: url ? redactUrl(url) : undefined } : undefined;
+    // Perceptual check of the page the flow ended on. Only errors that are new since this flow's last run fail it.
+    let visual: VerificationResult["visual"];
+    if (status === "pass") {
+      try {
+        const report = await runVisualQa((await tabs.ready(tabId)).view.webContents, pf);
+        visual = report.issues.filter((i) => i.severity === "error").slice(0, 10)
+          .map((i) => ({ kind: i.kind, message: i.message, selector: i.selector, source: i.source ? { path: i.source.path, line: i.source.line } : null }));
+        const before = this.results.find((r) => r.slug === base.slug && r.visual);
+        const known = new Set((before?.visual ?? []).map((v) => `${v.kind} ${v.selector}`));
+        const fresh = before ? visual.filter((v) => !known.has(`${v.kind} ${v.selector}`)) : [];
+        if (fresh.length) {
+          status = "fail";
+          failedStep = { id: "visual-qa", label: "Visual QA", error: fresh.map((v) => v.message).join("; ").slice(0, 600), url: url ? redactUrl(url) : undefined };
+        }
+      } catch { /* the flow passed; a page we could not measure is not a failure */ }
+    }
     return {
       ...base, status, reason: status === "skipped" ? "cancelled" : reason, ms: Date.now() - started, mocked,
-      routes: involved.slice(0, 10), failingRequests, consoleErrors,
-      ...(node ? { failedStep: { id: node.id, label: node.label || node.id, error: summary.nodes[node.id]?.error ?? summary.error ?? "failed", url: url ? redactUrl(url) : undefined } } : {}),
+      routes: involved.slice(0, 10), failingRequests, consoleErrors, ...(visual ? { visual } : {}),
+      ...(failedStep ? { failedStep } : {}),
     };
   }
 }

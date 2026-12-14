@@ -9,6 +9,7 @@ export const OPS = {
   "browser.type": { label: "Type", fields: [F("text", "Field label", { ph: "Email" }), F("selector", "CSS selector", { ph: "#email" }), F("value", "Text to type", { area: true }), F("submit", "Press Enter after", { choices: [["", "No"], ["true", "Yes"]] }), F("ref", "@ref (optional)"), F("heal", "If not found", { choices: [["", "Fail"], ["agent", "Ask the agent to find it"]] })] },
   "browser.wait_settle": { label: "Wait for page", fields: [] },
   "browser.assert_clean": { label: "Assert clean", fields: [], hint: "Fails on new console errors, failed requests or layout shift since the run began." },
+  "browser.visual_qa": { label: "Visual QA", fields: [F("maxErrors", "Errors allowed", { ph: "0" })], hint: "Fails on overlapping elements, unreadable contrast, sideways scroll, broken images or blocked clicks, each mapped to its source file." },
   "browser.agent_view": { label: "Read page (Agent View)", fields: [] },
   "agent.dispatch": { label: "Send to agent", fields: [F("agent", "Agent id (optional)", { ph: "claude" }), F("prompt", "Prompt", { area: true, ph: "Fix this: {{prev.output}}" })], hint: "Use {{prev.output}}, {{nodes.<id>.output}} or @bugpack." },
   "agent.self_heal": { label: "Self-heal with agent", fields: [F("target", "What to find", { ph: "the Buy button" })] },
