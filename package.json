@@ -2,6 +2,7 @@
   "name": "agent-browser",
   "version": "0.3.0",
   "description": "Local-first, agent-native developer browser",
+  "repository": { "type": "git", "url": "git+https://github.com/chandresh523/deepti.git" },
   "main": "dist/main/index.js",
   "type": "commonjs",
   "scripts": {
