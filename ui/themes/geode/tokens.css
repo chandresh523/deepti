@@ -1,0 +1,25 @@
+/* GEODE · tokens — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/tokens.css ---- */
+/* ---- GEODE · geodehabits.org — blush glass, a crystal that grows where you move ---- */
+html[data-theme="geode"] {
+  color-scheme: light;
+  --ground: #f8e8ee; --paper: #fdf5f8; --paper-2: #f2dde6; --surface: #ffffffd9;
+  --ink: #17161a; --char: #443f4a; --char-2: #5f5a66; --red: #6b46e0; --on-red: #ffffff;
+  --line: #17161a1f; --field: #ffffff99; --veil: #ffffff57; --veil-blur: blur(20px) saturate(1.7);
+  --tab-bg: #ffffff4d; --tab-ink: #17161a; --tab-hover: #ffffffa6; --tab-act-bg: #17161a; --tab-act-ink: #ffffff;
+  --bar-bg: #17161a; --bar-ink: #f8e8ee; --themes-edge: #f8e8ee;
+  --f-display: "AB Figtree", "Avenir Next", "SF Pro Display", system-ui, sans-serif;
+  --f-body: "AB Figtree", "Avenir Next", system-ui, sans-serif;
+  --f-mono: "AB JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 16px; --rs: 10px; --track: 0.04em;
+}
+
+html[data-theme="geode"][data-incognito="true"] {
+  color-scheme: dark;
+  --ground: #17161a; --paper: #1d1b22; --paper-2: #28242f; --surface: #2a2133d9;
+  --ink: #f6eef4; --char: #d8cfd8; --char-2: #b4aab6; --red: #ff8a5c; --on-red: #17161a;
+  --line: #ffffff26; --field: #ffffff12; --veil: #4a2c5638;
+  --tab-bg: #ffffff12; --tab-ink: #f6eef4; --tab-hover: #ffffff26; --tab-act-bg: #f6eef4; --tab-act-ink: #17161a;
+  --bar-bg: #0c0b0e; --bar-ink: #f6eef4;
+}

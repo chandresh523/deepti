@@ -117,6 +117,6 @@ let shown = null; let watch = null;
 
 export function initShield() {
   btn.addEventListener("click", (e) => { e.stopPropagation(); setOpen(!open); });
-  document.addEventListener("click", (e) => { if (open && !pop.contains(e.target) && !btn.contains(e.target)) setOpen(false); });
+  document.addEventListener("click", (e) => { if (open && !pop.contains(e.target) && !btn.contains(e.target)) setOpen(false); }, true);
   window.addEventListener("keydown", (e) => { if (open && e.key === "Escape") { setOpen(false); e.preventDefault(); } });
 }

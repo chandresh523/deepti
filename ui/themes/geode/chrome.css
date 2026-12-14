@@ -1,0 +1,33 @@
+/* GEODE · chrome — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/themes-b.css ---- */
+/* ---------- GEODE: floating glass pills, a gradient CTA, specular edges ---------- */
+html[data-theme="geode"] { --tab-r: 999px; --omni-r: 999px; --btn-r: 999px; }
+
+html[data-theme="geode"] .tabbar { align-items: center; }
+
+html[data-theme="geode"] .tab, html[data-theme="geode"] .tab.active { height: 30px; border-radius: 999px; border: var(--bw) solid var(--line); -webkit-backdrop-filter: blur(20px) saturate(1.7); backdrop-filter: blur(20px) saturate(1.7); --bs: inset 0 1px 0 rgba(255, 255, 255, 0.95); }
+
+html[data-theme="geode"] .tab.active::before { display: none; }
+
+html[data-theme="geode"] .tab:hover { transform: translateY(-1px); }
+
+html[data-theme="geode"] .tab-title { font-weight: 700; letter-spacing: -0.01em; }
+
+html[data-theme="geode"] .omnibox { -webkit-backdrop-filter: blur(20px) saturate(1.7); backdrop-filter: blur(20px) saturate(1.7); --bs: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 10px 24px -16px rgba(23, 22, 26, 0.45); }
+
+html[data-theme="geode"] .omnibox:focus-within { --bs: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 3px color-mix(in srgb, var(--red) 28%, transparent); }
+
+html[data-theme="geode"] .agent-button { background: linear-gradient(120deg, #c4431c, #b02e75 55%, #6b46e0); color: #fff; font-weight: 800; letter-spacing: -0.01em; }
+
+html[data-theme="geode"] .agent-button[aria-pressed="true"] { background: var(--ink); }
+
+html[data-theme="geode"] .ghost { border-radius: 999px; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+
+html[data-theme="geode"] .panel-top h2, html[data-theme="geode"] dialog h2, html[data-theme="geode"] .sp-head h2 { font-weight: 800; font-size: 30px; letter-spacing: -0.055em; line-height: 0.95; }
+
+html[data-theme="geode"] :is(.agent-panel, dialog, .shield-pop, .sp-card, .ref, .intro) { -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); }
+
+html[data-theme="geode"] :is(.sp-card, .ref, .intro, .raw, .steps li) { border-radius: 18px; --bs: inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+
+html[data-theme="geode"] .statusbar { background: color-mix(in srgb, var(--bar-bg) 92%, transparent); }

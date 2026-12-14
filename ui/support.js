@@ -13,18 +13,18 @@ export const onLicense = (fn) => { listeners.add(fn); fn(status); };
 function apply(next) {
   status = next;
   badge.hidden = !status.unlocked;
-  badge.textContent = status.kind === "dev" ? "★ SUPPORTER (DEV)" : "★ SUPPORTER";
+  badge.textContent = status.kind === "beta" ? "β BETA" : status.kind === "dev" ? "★ SUPPORTER (DEV)" : "★ SUPPORTER";
   paint();
   for (const fn of listeners) fn(status);
 }
 
 function paint() {
   $("#support-state").textContent = status.unlocked
-    ? `Unlocked${status.holder ? ` for ${status.holder}` : ""}. Thank you for your support.`
+    ? status.kind === "beta" ? "This is the beta: every theme is open, no key needed." : `Unlocked${status.holder ? ` for ${status.holder}` : ""}. Thank you for your support.`
     : "Not unlocked. A licence key unlocks supporter themes on this machine.";
   $("#support-donate").disabled = !status.donateUrl;
   $("#support-donate-note").textContent = status.donateUrl ? new URL(status.donateUrl).hostname : "Donate link not configured yet";
-  $("#support-clear").hidden = !status.unlocked;
+  $("#support-clear").hidden = !status.unlocked || status.kind === "beta";
   $("#support-activate").textContent = status.unlocked ? "Replace key" : "Unlock";
 }
 

@@ -1,0 +1,45 @@
+/* ATELIER · chrome — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/themes-b.css ---- */
+/* ATELIER · GEODE · LENTICULAR */
+
+/* ---------- ATELIER: no radii, no fills; hairlines, tracked caps, an underline for "you are here" ---------- */
+html[data-theme="atelier"] { --btn-case: uppercase; --btn-track: 0.28em; --omni-r: 0; }
+
+html[data-theme="atelier"] .chrome { border-bottom-color: var(--ink); }
+
+html[data-theme="atelier"] .tab { border: 0; height: 32px; }
+
+html[data-theme="atelier"] .tab.active { height: 32px; }
+
+html[data-theme="atelier"] .tab.active::before { top: auto; bottom: 0; height: 1px; background: var(--ink); }
+
+html[data-theme="atelier"] .tab-title { font: 400 10px/1 var(--f-body); letter-spacing: 0.22em; text-transform: uppercase; }
+
+html[data-theme="atelier"] .ghost { border-color: transparent; }
+
+html[data-theme="atelier"] .ghost:hover:not(:disabled) { background: transparent; border-color: var(--ink); }
+
+html[data-theme="atelier"] .omnibox { border: 0; border-bottom: 1px solid var(--ink); background: transparent; transition: border-width 200ms var(--ease); }
+
+html[data-theme="atelier"] .omnibox:focus-within { border-bottom-width: 2px; --bs: none; }
+
+html[data-theme="atelier"] #url { font-family: var(--f-body); font-weight: 300; letter-spacing: 0.04em; font-size: 12px; }
+
+html[data-theme="atelier"] .agent-button { font: 500 10px/1 var(--f-body); height: 32px; }
+
+html[data-theme="atelier"] .meter { background: transparent; }
+
+html[data-theme="atelier"] .panel-top h2, html[data-theme="atelier"] dialog h2, html[data-theme="atelier"] .sp-head h2 { font-weight: 300; font-size: 30px; letter-spacing: -0.01em; text-transform: uppercase; line-height: 1; }
+
+html[data-theme="atelier"] .eyebrow, html[data-theme="atelier"] .ptabs button { font-family: var(--f-body); letter-spacing: 0.24em; font-weight: 400; text-transform: uppercase; font-size: 9.5px; }
+
+html[data-theme="atelier"] .statusbar { font-family: var(--f-body); font-weight: 400; letter-spacing: 0.24em; text-transform: uppercase; font-size: 9px; border-top-color: var(--ink); }
+
+html[data-theme="atelier"] .st-state, html[data-theme="atelier"] .st-bridge.live { border-radius: 0; background: var(--ink); color: var(--paper); }
+
+html[data-theme="atelier"] dialog { padding: 40px; }
+
+html[data-theme="atelier"] :is(.sp-card, .ref, .intro, .raw, .steps li, dialog, .shield-pop) { border-color: var(--ink); }
+
+html[data-theme="atelier"] dialog::backdrop { background: color-mix(in srgb, var(--paper) 78%, transparent); }

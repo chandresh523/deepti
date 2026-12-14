@@ -12,20 +12,24 @@
 .gr-empty { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 4px; padding: 20px; }
 .gr-empty h3 { margin: 0; font: 700 16px var(--display); }
 .gr-empty p { margin: 0; max-width: 32ch; }
-.ge { stroke: var(--char-2); stroke-width: 1; opacity: 0.55; }
-.ge.hot { stroke: var(--red); stroke-width: 2; opacity: 1; }
-.ge.e-calls_api, .ge.e-fails_at { stroke-dasharray: 5 3; }
-.gn { cursor: default; }
-.gn rect, .gn circle, .gn polygon { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
-.gn.t-Symbol circle { fill: var(--ink); }
-.gn.t-ApiRoute polygon { fill: var(--red); }
-.gn.t-NetworkError polygon, .gn.t-DomWarning polygon { fill: var(--red); stroke-dasharray: 0; }
-.gn.t-ResearchNote circle { stroke-dasharray: 4 2; }
-.gn.t-EnvVar polygon { fill: var(--paper-2); }
-.gn.t-BrowserRoute rect { fill: var(--paper-2); }
-.gn text { font: 600 9px var(--mono); fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 3px; pointer-events: none; }
-.gn.sel rect, .gn.sel circle, .gn.sel polygon { stroke: var(--red); stroke-width: 4; }
-.gn.dim { opacity: 0.25; }
+.gr-stage { background: transparent; }
+.gr-svg { cursor: grab; } .gr-svg.pan { cursor: grabbing; }
+.ge { stroke: var(--ink); stroke-width: 1; opacity: 0.2; vector-effect: non-scaling-stroke; transition: opacity .18s; }
+.ge.hot { stroke: var(--red); stroke-width: 1.6; opacity: 0.95; }
+.ge.dim { opacity: 0.05; }
+.gn { cursor: pointer; transition: opacity .18s; }
+.gn-hit { fill: transparent; stroke: none; }
+.gn-dot { fill: var(--ink); stroke: none; opacity: 0.8; transition: fill .18s, opacity .18s; }
+.gn.t-Symbol .gn-dot { opacity: 0.42; }
+.gn.t-ApiRoute .gn-dot, .gn.t-BrowserRoute .gn-dot, .gn.t-ResearchNote .gn-dot { fill: var(--red); opacity: 0.9; }
+.gn.t-NetworkError .gn-dot, .gn.t-DomWarning .gn-dot { fill: var(--red); opacity: 1; }
+.gn.t-EnvVar .gn-dot { fill: none; stroke: var(--ink); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.gn:hover .gn-dot, .gn.drag .gn-dot { opacity: 1; fill: var(--red); }
+.gn.sel .gn-dot { fill: var(--red); opacity: 1; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.gn.dim { opacity: 0.18; }
+.gn:focus-visible { outline: none; } .gn:focus-visible .gn-dot { stroke: var(--red); stroke-width: 2; }
+.gl { font: 600 10px var(--mono); fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 3px; pointer-events: none; opacity: 0; transition: opacity .18s; }
+.gl.on { opacity: 0.85; } .gl.on.dim { opacity: 0; }
 .gr-detail { overflow: auto; max-height: 34vh; border: 2px solid var(--ink); background: var(--surface); padding: 8px; }
 .gr-detail:empty { display: none; }
 .gr-head { display: flex; gap: 8px; align-items: baseline; }
@@ -40,3 +44,7 @@
 .gr-link span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gr-link em { font-style: normal; opacity: 0.6; }
 .gr-link:hover { background: var(--paper-2); }
+.gr-zoom { position: absolute; right: 10px; bottom: 10px; display: grid; gap: 4px; }
+.gr-zbtn { all: unset; box-sizing: border-box; width: 28px; height: 28px; display: grid; place-items: center; font: 600 15px var(--mono); color: var(--ink); cursor: pointer; border-radius: 8px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.gr-zbtn:hover { background: color-mix(in srgb, var(--ink) 18%, transparent); }
+.gr-zbtn:focus-visible { outline: 2px solid var(--red); }

@@ -1,4 +1,4 @@
--- Agent Browser worldwide leaderboard (Cloudflare D1).  wrangler d1 execute agent-browser-leaderboard --file=schema.sql
+-- Deepti worldwide leaderboard (Cloudflare D1).  wrangler d1 execute agent-browser-leaderboard --file=schema.sql
 CREATE TABLE IF NOT EXISTS scores (
   id          TEXT PRIMARY KEY,          -- the run seed id: one score per issued seed
   game        TEXT NOT NULL,

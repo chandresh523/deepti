@@ -1,7 +1,7 @@
 import { app, Menu, MenuItemConstructorOptions } from "electron";
 import type { TabManager } from "./tabManager";
 
-export type UiCommand = "focus-url" | "toggle-panel" | "palette" | "panel-console" | "toggle-terminal" | "toggle-page-theme";
+export type UiCommand = "focus-url" | "toggle-panel" | "palette" | "panel-console" | "toggle-terminal" | "toggle-page-theme" | "settings";
 
 /** Application menu: accelerators work even while the page view has focus. */
 export function buildMenu(
@@ -18,6 +18,8 @@ export function buildMenu(
       label: app.name,
       submenu: [
         { role: "about" },
+        { type: "separator" },
+        { label: "Settings…", accelerator: "CmdOrCtrl+,", click: () => ui("settings") },
         { type: "separator" },
         { role: "hide" },
         { role: "hideOthers" },

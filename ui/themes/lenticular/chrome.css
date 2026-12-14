@@ -1,0 +1,33 @@
+/* LENTICULAR · chrome — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/themes-b.css ---- */
+/* ---------- LENTICULAR: stripes appear under the pointer (the lens), everything else is B/W ---------- */
+html[data-theme="lenticular"] { --tab-r: 2px; --btn-r: 2px; }
+
+html[data-theme="lenticular"] body { letter-spacing: -0.01em; }
+
+html[data-theme="lenticular"] .tab:hover:not(.active), html[data-theme="lenticular"] .ghost:hover:not(:disabled), html[data-theme="lenticular"] .ref:hover {
+  background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink) 9%, transparent) 0 2px, transparent 2px 4px);
+}
+
+html[data-theme="lenticular"] .tab.active { background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--tab-act-ink) 14%, transparent) 0 1px, transparent 1px 3px); }
+
+html[data-theme="lenticular"] .tab-title { font-weight: 700; letter-spacing: -0.02em; }
+
+html[data-theme="lenticular"] .tab.active::before { display: none; }
+
+html[data-theme="lenticular"] .agent-button { font-weight: 700; letter-spacing: -0.02em; border-radius: 2px; }
+
+html[data-theme="lenticular"] .omnibox { border-color: var(--ink); }
+
+html[data-theme="lenticular"] .panel-top h2, html[data-theme="lenticular"] dialog h2, html[data-theme="lenticular"] .sp-head h2 { font-weight: 700; font-size: 30px; letter-spacing: -0.04em; line-height: 0.9; }
+
+html[data-theme="lenticular"] .eyebrow { font-family: var(--f-body); font-weight: 600; letter-spacing: 0; text-transform: uppercase; }
+
+html[data-theme="lenticular"] .statusbar { font-family: var(--f-body); font-weight: 600; letter-spacing: 0; text-transform: uppercase; }
+
+html[data-theme="lenticular"] :is(.sp-card, .ref, .intro, .raw, .steps li, .shield-pop) { border-radius: 5px; }
+
+html[data-theme="lenticular"] dialog { border-radius: 10px; }
+
+html[data-theme="lenticular"] dialog::backdrop { background: #00000080; }

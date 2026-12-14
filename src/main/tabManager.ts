@@ -12,7 +12,7 @@ import type {
 } from "../domain/types";
 import { bindTabEvents } from "./tabBindings";
 import { isPageThemeOn, setPageThemeEnabled, syncPageTheme } from "./pageTheme";
-import { setUiThemeName, syncUiTheme } from "./uiTheme";
+import { getUiThemeName, setUiThemeName, syncUiTheme } from "./uiTheme";
 import { createPlatformGovernor, PlatformGovernor } from "./platformGovernor";
 import { newTab, readScroll, restoreScrollOnLoad, syncOsLimits } from "./tabLimits";
 import { AgentActions } from "./agentActions";
@@ -32,6 +32,10 @@ export class TabManager extends EventEmitter {
   private tabs = new Map<string, Tab>();
   private activeId: string | null = null;
   private sequence = 0;
+  /** Where a typed search goes (the person's chosen engine). */
+  private searchUrl: string | undefined;
+
+  setSearchUrl(url: string): void { this.searchUrl = url; }
   private readonly viewLayout: ViewLayout;
   private readonly governor: PlatformGovernor = createPlatformGovernor();
   private pollTimer: NodeJS.Timeout;
@@ -115,7 +119,7 @@ export class TabManager extends EventEmitter {
     const id = `tab-${++this.sequence}`;
     const tab = newTab(id, this.governor.capabilities, this.privacy.assign(id, opts));
     this.tabs.set(id, tab);
-    const target = normalizeBrowserUrl(url);
+    const target = normalizeBrowserUrl(url, this.searchUrl);
     await this.mountView(tab, target === "about:blank" ? NEW_TAB_URL : target);
     this.show(id);
     return this.describe(id);
@@ -133,6 +137,8 @@ export class TabManager extends EventEmitter {
       },
     });
     tab.view = view;
+    this.paintGround(view, url);
+    view.webContents.on("did-start-navigation", (details) => { if (details.isMainFrame) this.paintGround(view, details.url); });
     this.privacy.bind(tab, view.webContents);
     bindTabEvents(tab, view.webContents, {
       notify: () => this.notify(),
@@ -226,7 +232,7 @@ export class TabManager extends EventEmitter {
   async navigate(id: string, url: string): Promise<TabDescriptor> {
     await this.wake(id);
     const { tab, view } = this.live(id);
-    const target = normalizeBrowserUrl(url);
+    const target = normalizeBrowserUrl(url, this.searchUrl);
     tab.errorUrl = null;
     await view.webContents.loadURL(
       target === "about:blank" ? NEW_TAB_URL : target,
@@ -364,14 +370,29 @@ export class TabManager extends EventEmitter {
     return { contents, slot: { x: r.x, y: r.y, w: r.width, h: r.height } };
   }
 
+  /**
+   * Glass: only the New Tab page is see-through, so the transparent window
+   * shows through. Every website gets an opaque ground: any area it does not paint itself (a video player, a letterbox)
+   * must not show the desktop.
+   */
+  private paintGround(view: BrowserView, url?: string): void {
+    try {
+      const target = url ?? view.webContents.getURL();
+      const seeThrough = getUiThemeName() === "glass" && (target.startsWith(NEW_TAB_URL) || target === "");
+      view.setBackgroundColor(seeThrough ? "#00000000" : "#ffffffff");
+    } catch { /* view already gone */ }
+  }
+
   setUiTheme(name: unknown): string {
     const applied = setUiThemeName(name);
+    for (const tab of this.tabs.values()) if (tab.view) this.paintGround(tab.view);
     this.eachView((c) => { void syncUiTheme(c); void syncPageTheme(c); });
     return applied;
   }
 
   setPageTheme(on: boolean): boolean {
     setPageThemeEnabled(on);
+    for (const tab of this.tabs.values()) if (tab.view) this.paintGround(tab.view);
     this.eachView((c) => void syncPageTheme(c));
     return isPageThemeOn();
   }

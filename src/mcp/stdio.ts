@@ -15,7 +15,7 @@ function readToken(): string {
   try {
     return fs.readFileSync(bridge.tokenPath, "utf8").trim();
   } catch {
-    throw new Error(`Agent Browser is not running (no control token at ${bridge.tokenPath})`);
+    throw new Error(`Deepti is not running (no control token at ${bridge.tokenPath})`);
   }
 }
 
@@ -39,7 +39,7 @@ async function requestControl(
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new Error(`Agent Browser is not reachable at ${controlBase}`);
+    throw new Error(`Deepti is not reachable at ${controlBase}`);
   }
   const json = await result.json().catch(() => ({})) as { error?: string };
   if (!result.ok) {

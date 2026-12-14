@@ -1,0 +1,7 @@
+/* GLASS · newtab — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/newtab-x.css ---- */
+/* Glass: the page is a see-through view over the window's glass sheet. No ground, no panel boxes: text on glass. */
+html[data-theme="glass"], html[data-theme="glass"] body { background: transparent; }
+
+html[data-theme="glass"] :is(.panel, .hero, .search form, .links a) { background: transparent; border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }

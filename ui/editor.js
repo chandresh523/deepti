@@ -101,6 +101,12 @@ function boot() {
       model: null, automaticLayout: true, minimap: { enabled: false }, fontSize: 13, fontFamily: getComputedStyle(document.documentElement).getPropertyValue("--mono") || "monospace",
       scrollBeyondLastLine: false, renderWhitespace: "selection", smoothScrolling: true, padding: { top: 8 }, tabSize: 2, bracketPairColorization: { enabled: true },
     });
+    const applyPrefs = () => {
+      const e = window.AbPrefs?.settings?.editor;
+      if (!e) return;
+      editor.updateOptions({ fontSize: e.fontSize, tabSize: e.tabSize, wordWrap: e.wordWrap ? "on" : "off", minimap: { enabled: e.minimap }, lineNumbers: e.lineNumbers ? "on" : "off" });
+    };
+    applyPrefs(); window.addEventListener("ab-prefs", applyPrefs); // Settings: font size, tabs, wrap, minimap, line numbers
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => void save());
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyP, () => quick?.show());
     editor.onDidChangeCursorPosition(paintStatus);

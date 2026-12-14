@@ -14,9 +14,8 @@ if (isNewTab) {
     top: (game: string, mode: string) => call("game:top", game, mode),
     setHandle: (handle: string) => call("game:set-handle", handle),
   });
-  // The Glass theme on the New Tab page: the same wallpaper and window geometry the chrome gets (main re-checks the sender URL).
+  // The Glass theme on the New Tab page: the same window geometry the chrome gets (main re-checks the sender URL).
   contextBridge.exposeInMainWorld("abGlass", {
-    wallpaper: () => call("glass:wallpaper"),
     geo: () => call("glass:geo"),
     onGeo: (callback: (g: unknown) => void) => { ipcRenderer.on("glass:geo", (_e, g) => callback(g)); },
   });

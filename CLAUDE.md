@@ -1,4 +1,4 @@
-# Agent Browser
+# Deepti
 
 When the user asks you to do something in "the browser", "this tab", or on a site they are looking at (LinkedIn, GitHub, etc.), use the `agent-browser` MCP tools (`browser_list_tabs`, `browser_get_agent_view`, `browser_find_elements`, `browser_click_ref`, `browser_type`, `browser_press_key`, `browser_scroll`, `browser_navigate`). That is the user's own signed-in browser window. Do NOT use Playwright or open a separate browser for these requests.
 

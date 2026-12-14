@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { describe, expect, it } from "vitest";
-import { allowedTheme, cleanDonateUrl, isPremiumTheme, LicenseManager, parseLicenseKey, PREMIUM_THEMES } from "../src/main/licensing";
+import { allowedTheme, cleanDonateUrl, isPremiumTheme, LicenseManager, lockedThemes, parseLicenseKey, PREMIUM_THEMES, readEdition } from "../src/main/licensing";
 
 const pair = generateKeyPairSync("ed25519");
 const PUB = pair.publicKey.export({ type: "spki", format: "der" }).toString("base64");
@@ -108,5 +108,30 @@ describe("collector pack gating", () => {
   });
   it("status exposes the premium list so the UI can lock the right entries", () => {
     expect(new LicenseManager(scratch(), { publicKey: PUB, allowDev: false }).status().premiumThemes).toEqual([...PREMIUM_THEMES]);
+  });
+
+  describe("editions", () => {
+    it("reads only known editions", () => {
+      expect(readEdition("standard")).toBe("standard");
+      expect(readEdition("beta")).toBe("beta");
+      expect(readEdition("pro")).toBeUndefined();
+      expect(readEdition(undefined)).toBeUndefined();
+    });
+    it("standard keeps only Glass, Manga and Claw open; beta opens every theme", () => {
+      const all = ["glass", "manga", "claw", "dada", ...PREMIUM_THEMES];
+      const std = new LicenseManager(scratch(), { publicKey: PUB, allowDev: false, edition: "standard" });
+      expect(std.unlocked).toBe(false);
+      expect(all.filter((id) => std.status().premiumThemes.includes(id))).toEqual(["dada", ...PREMIUM_THEMES]);
+      for (const id of ["glass", "manga", "claw"]) expect(allowedTheme(id, std.unlocked, std.locked)).toBe(id);
+      for (const id of ["dada", ...PREMIUM_THEMES]) expect(allowedTheme(id, std.unlocked, std.locked)).toBe("glass");
+      const beta = new LicenseManager(scratch(), { publicKey: PUB, allowDev: false, edition: "beta" });
+      expect(beta.unlocked).toBe(true);
+      expect(beta.status()).toMatchObject({ unlocked: true, kind: "beta", error: null });
+      for (const id of all) expect(allowedTheme(id, beta.unlocked, beta.locked)).toBe(id);
+    });
+    it("without an edition the original split stays (Dada free, Collector Pack locked)", () => {
+      expect(lockedThemes()).toEqual([...PREMIUM_THEMES]);
+      expect(new LicenseManager(scratch(), { publicKey: PUB, allowDev: false }).unlocked).toBe(false);
+    });
   });
 });

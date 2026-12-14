@@ -2,7 +2,7 @@ import { execFile, spawn, type ChildProcess, type SpawnOptions } from "node:chil
 import { EventEmitter } from "node:events";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { detectRuntime, parseLocalUrl, stripAnsi, type RuntimePlan } from "./projectRuntime";
+import { bestLocalUrl, detectRuntime, stripAnsi, type RuntimePlan } from "./projectRuntime";
 
 const MAX_RECENT = 12;
 const MAX_LOG_LINES = 1500;
@@ -33,6 +33,7 @@ export interface RunState {
 interface Running {
   child: ChildProcess;
   url: string | null;
+  urlScore: number;
   lines: string[];
   partial: { out: string; err: string };
   stopping: boolean;
@@ -165,7 +166,7 @@ export class ProjectManager extends EventEmitter {
       shell: win,
       windowsHide: true,
     });
-    const run: Running = { child, url: null, lines: [], partial: { out: "", err: "" }, stopping: false, killTimer: null };
+    const run: Running = { child, url: null, urlScore: -Infinity, lines: [], partial: { out: "", err: "" }, stopping: false, killTimer: null };
     this.running.set(real, run);
     this.finishedLogs.delete(real);
     this.push(real, run, `$ ${plan.label}`);
@@ -193,7 +194,7 @@ export class ProjectManager extends EventEmitter {
     run.partial[stream] = (parts.pop() ?? "").slice(-MAX_LINE);
     for (const raw of parts) this.push(dir, run, raw);
     // Servers often print their address without a trailing newline (prompts, progress): look at the tail too.
-    if (!run.url) this.detect(dir, run, run.partial[stream]);
+    this.detect(dir, run, run.partial[stream]);
   }
 
   private push(dir: string, run: Running, raw: string): void {
@@ -202,14 +203,15 @@ export class ProjectManager extends EventEmitter {
     run.lines.push(line);
     if (run.lines.length > MAX_LOG_LINES) run.lines.splice(0, run.lines.length - MAX_LOG_LINES);
     this.emit("log", { path: dir, line });
-    if (!run.url) this.detect(dir, run, line);
+    this.detect(dir, run, line);
   }
 
   private detect(dir: string, run: Running, text: string): void {
-    const url = parseLocalUrl(text);
-    if (!url) return;
-    run.url = url;
-    this.announce(dir);
+    const found = bestLocalUrl(text);
+    if (!found || (run.url && found.score <= run.urlScore)) return; // keep the first address unless a better one shows up
+    const changed = found.url !== run.url;
+    run.url = found.url; run.urlScore = found.score;
+    if (changed) this.announce(dir);
   }
 
   private announce(dir: string): void {

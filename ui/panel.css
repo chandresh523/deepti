@@ -24,7 +24,7 @@
 .ptabs button.on::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--red); }
 .ptabs em { font-style: normal; font-family: var(--mono); font-size: 9px; min-width: 16px; padding: 1px 4px; background: var(--char-2); color: var(--paper); text-align: center; }
 .ptabs em:empty { display: none; }
-.ptabs em.err { background: var(--red); color: var(--paper); }
+.ptabs em.err { background: var(--red); color: var(--on-red, var(--paper)); }
 
 .panes { min-height: 0; overflow: hidden; display: grid; background: var(--tone-fine), var(--paper); color: var(--ink); border-top: 4px solid var(--ink); }
 .pane { min-height: 0; display: flex; flex-direction: column; padding: 12px 14px 14px; gap: 10px; overflow: auto; }
@@ -41,7 +41,7 @@
 .row button, .pane > button { height: 28px; padding: 0 11px; border: 2px solid var(--ink); border-radius: 0; background: var(--paper); font-size: 12px; font-weight: 800; box-shadow: 2px 2px 0 var(--ink); }
 .row button:hover { background: var(--ink); color: var(--paper); }
 .row button:active { transform: translate(2px, 2px); box-shadow: none; }
-.row button.solid { background: var(--red); border-color: var(--ink); color: var(--paper); }
+.row button.solid { background: var(--red); border-color: var(--ink); color: var(--on-red, var(--paper)); }
 .meta { font-family: var(--mono); font-size: 10px; color: var(--char); font-weight: 700; letter-spacing: 0.03em; }
 .empty { color: var(--char); padding: 26px 0; text-align: center; font-style: italic; font-weight: 600; background: var(--hatch); border: 2px dashed var(--ink); }
 
@@ -89,9 +89,9 @@ dialog h2 { margin: 6px 0 8px; font-family: var(--display); font-size: 28px; fon
 dialog p, dialog li { color: var(--char); line-height: 1.55; margin: 0; word-break: break-word; font-weight: 600; }
 dialog ul { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 6px; }
 dialog li b { color: var(--ink); }
-.dialog-danger { display: inline-block; font-family: var(--display); font-size: 12px; font-weight: 900; letter-spacing: 0.12em; background: var(--red); color: var(--paper); padding: 4px 10px; transform: rotate(-2deg); border: 3px solid var(--ink); }
+.dialog-danger { display: inline-block; font-family: var(--display); font-size: 12px; font-weight: 900; letter-spacing: 0.12em; background: var(--red); color: var(--on-red, var(--paper)); padding: 4px 10px; transform: rotate(-2deg); border: 3px solid var(--ink); }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
-.dialog-actions .danger { background: var(--red); color: var(--paper); }
+.dialog-actions .danger { background: var(--red); color: var(--on-red, var(--paper)); }
 #approval-dialog::before { content: "!!"; position: absolute; right: -14px; top: -26px; font-family: var(--display); font-weight: 900; font-style: italic; font-size: 54px; color: var(--red); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; transform: rotate(8deg); }
 
 #palette { width: 520px; padding: 0; top: 14vh; margin-top: 0; }
@@ -116,10 +116,10 @@ dialog li b { color: var(--ink); }
 .live.on { background: var(--ink); color: var(--paper); }
 .live.on i { background: var(--red); border-color: var(--paper); animation: blink 1s steps(2) infinite; }
 
-.cmd button.solid { padding: 6px 12px; background: var(--red); color: var(--paper); height: auto; }
+.cmd button.solid { padding: 6px 12px; background: var(--red); color: var(--on-red, var(--paper)); height: auto; }
 
 .hint.warn { color: var(--red); font-weight: 700; }
-.row button[aria-pressed="true"] { background: var(--red); color: var(--paper); }
+.row button[aria-pressed="true"] { background: var(--red); color: var(--on-red, var(--paper)); }
 
 .toggle-row { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; padding: 8px 10px; border: 2px dashed var(--ink); font-size: 12px; font-weight: 600; }
 .toggle-row input { margin-top: 2px; accent-color: var(--red); }

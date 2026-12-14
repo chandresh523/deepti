@@ -1,8 +1,8 @@
 import { api, say } from "./state.js";
 
 const button = document.querySelector("#theme-toggle");
-const KEY = "ab-page-theme";
-let on = localStorage.getItem(KEY) !== "off";
+const KEY = "ab-page-skin"; // v2: the skin is opt-in; the old "ab-page-theme" key (default on) is ignored
+let on = localStorage.getItem(KEY) === "on";
 
 function paint() {
   button.setAttribute("aria-pressed", String(on));

@@ -33,10 +33,12 @@ function paintTop() {
 function paint() {
   paintTop();
   const ctx = {
-    wf: S.wf, status: S.status, selected: S.selected, linkFrom: S.linkFrom, locked: S.running,
+    wf: S.wf, status: S.status, selected: S.selected, linkFrom: S.linkFrom, locked: S.running, reveal: S.reveal,
     onSelect: (id) => { S.selected = id; paint(); },
     onMoved: () => mark(),
     onDelete: (id) => removeNode(id),
+    onConnect: (from, to) => { if (S.running || from === to) return; if (!S.wf.edges.some((e) => e.from === from && e.to === to)) toggleEdge(from, to); paint(); },
+    onEdgeDelete: (from, to) => { if (S.running) return; toggleEdge(from, to); paint(); },
     onLink: (id) => {
       if (S.running) return;
       if (!S.linkFrom) { S.linkFrom = id; S.selected = id; say("Now click the step that should run next"); paint(); return; }
@@ -45,6 +47,7 @@ function paint() {
       paint();
     },
   };
+  S.reveal = false;
   ui.empty.hidden = S.wf.nodes.length > 0;
   if (S.view === "canvas") renderCanvas(ui.body, ctx); else renderList(ui.body, ctx, S.view === "timeline");
   paintInspector();
@@ -86,13 +89,13 @@ function addStep(key) {
   if (S.wf.nodes.length >= 60) { say("A flow can have up to 60 steps"); return; }
   S.wf.nodes.push(n);
   if (last) S.wf.edges.push({ from: last.id, to: n.id });
-  S.selected = n.id; mark(); paint();
+  S.selected = n.id; S.reveal = true; mark(); paint();
 }
 
 function paintInspector() {
   const n = S.selected ? node(S.selected) : null;
   ui.inspector.replaceChildren();
-  if (!n) { ui.inspector.append(el("p", "ed-fine", "Select a step to edit it. Drag cards to arrange them; use → on a card to connect it to the step that runs next.")); return; }
+  if (!n) { ui.inspector.append(el("p", "ed-fine", "Select a step to edit it. Drag cards to arrange them, drag the dot on a card's right edge onto another card to connect them, hover a connection and press ✕ to remove it. Drag the board to pan, pinch or ⌘-scroll to zoom.")); return; }
   const def = OPS[opKey(n)];
   const lock = S.running;
   const head = el("div", "fl-i-head"); head.append(el("b", "", opLabel(n)), el("em", "", n.kind), el("i", "", n.id));

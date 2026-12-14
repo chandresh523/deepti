@@ -16,6 +16,8 @@
 .support-error { min-height: 1.2em; margin: 4px 0; color: var(--red); font: 700 12px var(--sans); }
 #support-dialog button:disabled { opacity: 0.45; }
 
-
 /* Supporter themes plug in here: add a [data-theme="name"] block, a .sw-name swatch, an entry in ui/themes.js with premium: true,
    and its name in PREMIUM_THEMES (src/main/licensing.ts). None ship today. */
+
+.theme-opt.locked, .theme-opt:disabled { cursor: not-allowed; pointer-events: none; }
+.theme-opt.locked .tick { font: 800 9px/1 var(--mono); letter-spacing: 0.1em; }

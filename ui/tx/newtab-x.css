@@ -23,23 +23,3 @@ html[data-fam="x"] button:hover { filter: brightness(1.12); background: var(--re
 html[data-fam="x"] .links a { border: 1px solid var(--line); border-radius: var(--rs); background: color-mix(in srgb, var(--surface) 84%, transparent); color: var(--ink); box-shadow: none; font: 600 12px var(--f-mono); background-image: none; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 html[data-fam="x"] .links a:hover { background: var(--red); color: var(--on-red); transform: translateY(-2px); box-shadow: none; }
 html[data-fam="x"] .incog-note { border-radius: var(--rs); }
-
-html[data-theme="oryzo"] .panel { border-style: dotted; }
-html[data-theme="oryzo"] h1 { text-transform: uppercase; letter-spacing: -0.03em; }
-html[data-theme="abduction"] h1 { font-weight: 300; letter-spacing: 0.02em; text-transform: uppercase; font-size: clamp(40px, 6.4vw, 96px); }
-html[data-theme="aday"] h1 { font-weight: 400; text-transform: uppercase; letter-spacing: 0.1em; font-size: clamp(40px, 6.6vw, 100px); }
-html[data-theme="atelier"] h1 { font-weight: 300; letter-spacing: -0.02em; text-transform: uppercase; }
-html[data-theme="atelier"] .panel, html[data-theme="atelier"] form, html[data-theme="atelier"] .links a { border-radius: 0; }
-html[data-theme="atelier"] .panel { border-color: var(--ink); }
-html[data-theme="geode"] h1 { font-weight: 800; letter-spacing: -0.06em; }
-html[data-theme="geode"] h1 span { background: linear-gradient(100deg, #F26A3D, #E2559A 55%, #7B5CF0); -webkit-background-clip: text; background-clip: text; color: transparent; }
-html[data-theme="geode"] button { background: linear-gradient(120deg, #c4431c, #b02e75 55%, #6b46e0); color: #fff; }
-html[data-theme="lenticular"] h1 { font-weight: 700; letter-spacing: -0.06em; line-height: 0.82; }
-html[data-theme="spec"] .panel { border-style: dashed; border-color: var(--red); }
-html[data-theme="spec"] .panel:hover { outline: 1px solid var(--redline); outline-offset: 3px; }
-html[data-theme="glyph"] h1 { font: 900 clamp(54px, 9vw, 140px)/0.88 var(--f-display); text-transform: uppercase; letter-spacing: -0.02em; }
-html[data-theme="glyph"] h1 b { font: 400 1.1em/0.8 var(--f-serif); text-transform: lowercase; color: var(--red); letter-spacing: -0.01em; }
-html[data-theme="atlas"] h1 { font-weight: 500; text-transform: uppercase; letter-spacing: -0.04em; line-height: 0.9; }
-html[data-theme="atlas"] .panel, html[data-theme="atlas"] .links a, html[data-theme="atlas"] form { border-radius: 2px; }
-/* the scene already draws these 24 columns on its canvas; this CSS copy is only the no-canvas fallback */
-html[data-theme="atlas"]:not(:has(#ab-scene)) body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: repeating-linear-gradient(90deg, #eee8e80d 0 1px, transparent 1px calc(100% / 24)); }

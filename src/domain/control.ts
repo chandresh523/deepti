@@ -2,8 +2,10 @@ import * as os from "node:os";
 import * as path from "node:path";
 
 export const CONTROL_HOST = "127.0.0.1";
-export const CONTROL_PORT = 3210;
-export const TOKEN_DIR = path.join(os.homedir(), ".agent-browser");
+/** Test runs set AB_CONTROL_PORT / AB_CONTROL_TOKEN_DIR so they can run beside a real Deepti without touching its port or token. */
+const envPort = Number(process.env.AB_CONTROL_PORT);
+export const CONTROL_PORT = Number.isInteger(envPort) && envPort >= 1024 && envPort <= 65535 ? envPort : 3210;
+export const TOKEN_DIR = process.env.AB_CONTROL_TOKEN_DIR?.startsWith("/") ? process.env.AB_CONTROL_TOKEN_DIR : path.join(os.homedir(), ".agent-browser");
 export const TOKEN_PATH = path.join(TOKEN_DIR, "control-token");
 
 export interface BridgeConfig { baseUrl: string; tokenPath: string }

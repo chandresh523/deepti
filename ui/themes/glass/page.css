@@ -1,0 +1,177 @@
+/* GLASS · page — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/glass.css ---- */
+/* GLASS chrome. The lenses themselves are drawn by the WebGL scene (#ab-glass); this sheet makes the DOM transparent where a lens sits,
+   gives controls a raised "bead of glass" edge, and supplies a plain frosted fallback when WebGL is unavailable (html[data-glass="css"]). */
+/* The window is transparent: the desktop shows through, so html/body never paint a ground (the base html rule would otherwise fill with --ground). */
+html[data-theme="glass"], html[data-theme="glass"][data-scheme="dark"], html[data-theme="glass"][data-incognito="true"], html[data-theme="glass"] body { background: transparent; }
+
+html[data-theme="glass"] .hero { background: transparent; }
+
+html[data-theme="glass"] ::selection { background: color-mix(in srgb, var(--red) 35%, transparent); color: inherit; }
+
+/* no WebGL: a plain frosted pane, still themed by the system scheme */
+html[data-glass="css"][data-theme="glass"] body { background: linear-gradient(135deg, #cfe0ff, #f3d9ff 60%, #ffe0cf); }
+
+html[data-glass="css"][data-theme="glass"][data-scheme="dark"] body { background: linear-gradient(135deg, #10131c, #1c1740 60%, #2a1630); }
+
+html[data-glass="css"][data-theme="glass"] :is(.chrome, .rail, .statusbar, .panel, .pane, .agent-panel, .theme-menu) { -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); }
+
+@media (prefers-reduced-transparency: reduce) { html[data-theme="glass"] :is(.chrome, .rail, .statusbar, .panel, .pane, .agent-panel, .theme-menu) { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+}
+
+/* Text on a solid ink / accent fill. Elsewhere --paper is that text colour, but in Glass --paper is a 6% white pane fill. */
+html[data-theme="glass"] :is(.ed-btn:hover, .ed-prob:hover, .ed-row.on, .ed-x:hover, .ed-qo-list li.on, .src-link:hover, .fl-run, .fl-seg button[aria-pressed="true"], .fl-add:hover, .fl-add:focus-visible, .fl-kind, .gr-chip[aria-pressed="true"], .row button:hover, .intro b, .ref code, .ref button:hover, #palette-list li.on, .cmd code, .live.on, .sp-chip, .sp-btn.solid, .sp-recent-open:hover, .sp-recent-open:focus-visible, .sp-logs, .sp-sec-logs, .mode-seg button[aria-pressed="true"], .vibe-btn:hover:not(:disabled), .vibe-btn[aria-pressed="true"], .vibe-seg button[aria-pressed="true"], .vibe-target, .term-bar b, .term-hint code, .st-badge, .tab-incog, .shield-engine, .shield-why.popup, .shield-toggle:hover:not(:disabled), .shield-toggle-state, .shield-reset:hover:not(:disabled), .script-code, .finding em, button.solid, .agent-button[aria-pressed="true"], .ghost:hover:not(:disabled), .agent-pill, .agent-pill button.x) { color: var(--on-ink); }
+
+html[data-theme="glass"] :is(.fl-rec.on, .fl-node.s-fail, .ptabs em.err, .row button.solid, .row button[aria-pressed="true"], .cmd button.solid, .term-bar button.solid, .tab-close:hover, .ghost[aria-pressed="true"], .dialog-actions .danger, .dialog-danger, .st-state, .st-bridge.live) { color: var(--on-red); }
+
+html[data-theme="glass"] .st-msg, html[data-theme="glass"] .st-mute:hover { color: var(--ink); }
+
+/* Studio workspaces (Code, Graph, Flows) and the terminal dock: one lens each, the contents are ink on top */
+html[data-theme="glass"] .sp-head h2 { font: 600 26px/1.1 var(--f-display); font-style: normal; letter-spacing: -.02em; }
+
+html[data-theme="glass"] .eyebrow, html[data-theme="glass"] .sp-head .eyebrow { color: var(--char-2); opacity: 1; letter-spacing: .14em; }
+
+html[data-theme="glass"] :is(.ed, .gr, .fl, .ed-side, .ed-bar, .gr-bar, .term-bar) { background: transparent; color: var(--ink); }
+
+html[data-theme="glass"] :is(.ed-side, .ed-bar, .gr-bar, .term-bar) { border-color: var(--line); }
+
+html[data-theme="glass"] :is(button, a, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+html[data-theme="glass"] :is(button, .ghost)[disabled], html[data-theme="glass"] .ghost[aria-disabled="true"] { opacity: .45; }
+
+html[data-theme="glass"] .statusbar, html[data-theme="glass"] .st-msg, html[data-theme="glass"] .st-mute { color: var(--ink); text-shadow: 0 1px 0 #ffffff33; }
+
+html[data-theme="glass"][data-scheme="dark"] .statusbar, html[data-theme="glass"][data-incognito="true"] .statusbar { text-shadow: 0 1px 2px #0006; }
+
+/* the pointer: a droplet */
+#ab-cursor[data-theme="glass"] { --cc: var(--ink); --cd: var(--red); --cw: 30px; }
+
+#ab-cursor[data-theme="glass"] .c-ring::before { border: 1px solid #ffffffcc; background: radial-gradient(circle at 32% 28%, #ffffffcc, #ffffff22 40%, transparent 70%); --bs: inset 0 0 8px #ffffff66, 0 2px 8px #0003; border-radius: 50%; -webkit-backdrop-filter: blur(1.5px) saturate(1.4); backdrop-filter: blur(1.5px) saturate(1.4); }
+
+#ab-cursor[data-theme="glass"][data-state="link"] { --cw: 46px; }
+
+#ab-cursor[data-theme="glass"] .c-dot { display: none; }
+
+/* ---- SEAMLESS. One sheet of glass (the WebGL lens in #ab-glass) under everything: no section has a fill, a border, a shadow or its own radius.
+   Controls are ink on glass; state is a thin accent underline, hover is a barely-there wash. Floating surfaces (menus, dialogs, the agent panel) are the one
+   exception: they sit above the sheet and need a body to stay legible. ---- */
+html[data-theme="glass"][data-glass]:root { --pop: #f4f4f4eb; --wash: color-mix(in srgb, var(--ink) 8%, transparent); }
+
+html[data-theme="glass"][data-scheme="dark"][data-glass]:root, html[data-theme="glass"][data-incognito="true"][data-glass]:root { --pop: #121212ec; }
+
+html[data-theme="glass"][data-glass]:root :is(.chrome, .strip, .rail, .statusbar, .studio-pane, .terminal-dock, .panel, .pane, .sp-head, .ed, .gr, .fl, .ed-side, .ed-bar, .gr-bar, .term-bar, .hero, .workspace > section, .viewport-slot, .stage, .meter) {
+  background: transparent; border: 0; border-radius: 0; margin: 0; --bs: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--ink);
+}
+
+html[data-theme="glass"][data-glass]:root :is(.agent-panel, .theme-menu, .tools-menu, .shield-pop, dialog) {
+  background: var(--pop); border: 1px solid var(--line); border-radius: 18px; --bs: none; color: var(--ink);
+  box-shadow: 0 18px 48px #0000002e; -webkit-backdrop-filter: blur(28px) saturate(1.5); backdrop-filter: blur(28px) saturate(1.5);
+}
+
+html[data-theme="glass"][data-glass]:root :is(.ghost, .tab, .themes-btn, .mode-seg, .agent-button, .search button, .links a, .vibe-btn, .chip, .st-chip, .rail button, .row button, .term-bar button, .ed-btn, .sp-btn, .fl-add, .fl-seg button, .mode-seg button, .vibe-seg button, .gr-chip, .shield-toggle, .shield-reset) {
+  background: transparent; border: 0; border-radius: 10px; --bs: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--ink); transform: none;
+  transition: background-color .16s ease, box-shadow .16s ease;
+}
+
+html[data-theme="glass"][data-glass]:root :is(.ghost, .tab, .themes-btn, .agent-button, .search button, .links a, .vibe-btn, .chip, .st-chip, .rail button, .row button, .term-bar button, .ed-btn, .sp-btn, .fl-add, .fl-seg button, .mode-seg button, .vibe-seg button, .gr-chip, .shield-toggle, .shield-reset):hover:not(:disabled) { background: var(--wash); color: var(--ink); transform: none; }
+
+html[data-theme="glass"][data-glass]:root :is(.tab.active, [aria-pressed="true"], [aria-selected="true"], .rail .active, .rail [aria-current], .row button.solid, button.solid, .fl-run) { background: transparent; color: var(--ink); box-shadow: inset 0 -2px 0 var(--red); }
+
+html[data-theme="glass"][data-glass]:root :is(.tab, .tab.active) { border-radius: 10px; }
+
+html[data-theme="glass"][data-glass]:root :is(.st-state, .tab-incog, .st-badge, .agent-pill, .sp-chip, .fl-kind, .shield-engine, .st-bridge.live) { background: transparent; border: 0; box-shadow: none; color: var(--red); }
+
+html[data-theme="glass"][data-glass]:root :is(.omnibox, .search form, input[type="text"], input:not([type]), input[type="search"], select, textarea, .field) {
+  background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; --bs: none; box-shadow: none; color: var(--ink);
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+
+html[data-theme="glass"][data-glass]:root :is(.omnibox:focus-within, input:focus, select:focus, textarea:focus, .field:focus-within) { border-bottom-color: var(--red); box-shadow: 0 1px 0 var(--red); outline: none; }
+
+html[data-theme="glass"][data-glass]:root :is(.mode-seg) { border: 0; }
+
+html[data-theme="glass"][data-glass]:root #mode-seg button { color: color-mix(in srgb, var(--ink) 55%, transparent); background: transparent; }
+
+html[data-theme="glass"][data-glass]:root #mode-seg button[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--red); }
+
+/* The older "text on a solid fill" colour rules (--on-ink / --on-red) no longer apply: nothing in Glass has a fill, so keep ink readable. */
+html[data-theme="glass"][data-glass]:root :is(.tab, .tab *, .ghost, .themes-btn, .agent-button, .search button, .links a, .vibe-btn, .chip, .st-chip, .rail button, .row button, .term-bar button, .ed-btn, .sp-btn, .fl-add, .fl-seg button, .vibe-seg button, .gr-chip, .shield-toggle, .shield-reset, #wake-tab, .dialog-actions button):not(.tab-incog) { color: var(--ink) !important; }
+
+html[data-theme="glass"][data-glass]:root :is(.st-state, .tab-incog, .st-badge, .agent-pill, .sp-chip, .fl-kind, .shield-engine, .st-bridge.live, .dialog-danger, .dialog-actions .danger) { background: transparent !important; color: var(--red) !important; }
+
+html[data-theme="glass"][data-glass]:root .theme-opt { background: transparent; border: 0; border-radius: 12px; box-shadow: none; }
+
+html[data-theme="glass"][data-glass]:root .theme-opt:hover, html[data-theme="glass"][data-glass]:root .theme-opt:focus-visible { background: var(--wash); }
+
+html[data-theme="glass"][data-glass]:root .theme-opt[aria-checked="true"] { box-shadow: inset 3px 0 0 var(--red); }
+
+html[data-theme="glass"][data-glass]:root .theme-opt .sw { border: 1px solid var(--line); border-radius: 8px; }
+
+/* ---- Visibility: a soft halo behind all text keeps it readable over any wallpaper (inherits from body). ---- */
+html[data-theme="glass"][data-glass]:root { --halo-a: #ffffffb3; --halo-b: #ffffff80; }
+
+html[data-theme="glass"][data-glass]:root[data-scheme="dark"], html[data-theme="glass"][data-glass]:root[data-incognito="true"] { --halo-a: #0000008c; --halo-b: #00000066; }
+
+html[data-theme="glass"] body { text-shadow: 0 0 12px var(--halo-a), 0 1px 2px var(--halo-b); }
+
+/* ---- Agent panel: no cards, no boxes (Studio keeps its own cards). Sections are separated by a hairline, controls are text, code is plain mono. ---- */
+html[data-theme="glass"][data-glass]:root  .agent-panel :is(.sp-card, .intro, .live, details.af, .toggle-row, .steps li, .ref, .cmd, .panes, #panes, .sp-logs, pre, .row, .field, fieldset, .log, .finding, .ptabs) {
+  background: transparent; border: 0; border-radius: 0; box-shadow: none; --bs: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--ink);
+}
+
+html[data-theme="glass"][data-glass]:root  .agent-panel :is(.sp-card, .intro, .live, details.af, .toggle-row, .steps li, .ref, .cmd) { border-bottom: 1px solid var(--line); }
+
+html[data-theme="glass"][data-glass]:root  .agent-panel :is(code, pre code, .cmd code, .ref code) { background: transparent; color: var(--ink); border: 0; padding: 0; box-shadow: none; }
+
+html[data-theme="glass"][data-glass]:root  .agent-panel :is(.cmd code, .ref code, pre) { border-left: 2px solid var(--line); padding-left: 10px; }
+
+html[data-theme="glass"][data-glass]:root  .agent-panel :is(button, summary, .tab-btn, .ptab, [role="tab"]) {
+  background: transparent; border: 0; border-radius: 10px; box-shadow: none; --bs: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--ink);
+}
+
+html[data-theme="glass"][data-glass]:root  .agent-panel :is(button, summary):hover:not(:disabled) { background: var(--wash); }
+
+html[data-theme="glass"][data-glass]:root  .agent-panel :is(button.on, button.solid, [role="tab"][aria-selected="true"], .ptab.on, button[aria-pressed="true"]) { background: transparent; box-shadow: inset 0 -2px 0 var(--red); color: var(--ink); }
+
+html[data-theme="glass"][data-glass]:root  .agent-panel b:is(:not(:where(h1, h2, h3, h4) b)) { background: transparent; color: var(--red); box-shadow: none; }
+
+html[data-theme="glass"][data-glass]:root .steps li { padding: 10px 0 10px 34px; }
+
+html[data-theme="glass"][data-glass]:root .steps li::before { background: transparent; color: var(--red); left: 0; top: 9px; bottom: auto; width: 26px; font: 700 15px var(--f-mono); font-style: normal; place-items: start; box-shadow: none; }
+
+html[data-theme="glass"][data-glass]:root .splitter { width: 1px; background: var(--line); margin: 0 4px; }
+
+html[data-theme="glass"][data-glass]:root .splitter::after { display: none; }
+
+html[data-theme="glass"][data-glass]:root .splitter:hover, html[data-theme="glass"][data-glass]:root .splitter:focus-visible, html[data-theme="glass"][data-glass]:root .stage.resizing .splitter { background: var(--red); width: 2px; }
+
+html[data-theme="glass"][data-glass]:root .panel-top { border: 0; border-bottom: 1px solid var(--line); background: transparent; }
+
+html[data-theme="glass"][data-glass]:root .panel-top::before { display: none; }
+
+html[data-theme="glass"][data-glass]:root .agent-panel { background: color-mix(in srgb, var(--pop) 88%, transparent); }
+
+/* The old "text on a solid fill" colours (--on-ink) would leave these dark on the glass: force readable ink. */
+html[data-theme="glass"][data-glass]:root .agent-panel :is(code, pre, button, summary, label, li, p, span) { color: var(--ink) !important; }
+
+html[data-theme="glass"][data-glass]:root .agent-panel :is(.intro b, .steps li::before, .live .dot, .st-state) { color: var(--red) !important; }
+
+html[data-theme="glass"][data-glass]:root .agent-panel :is(button:disabled, .hint, small) { opacity: .6; }
+
+/* ---- Terminal: see-through text on a frosted backing (the canvas draws ink text; the backing keeps it legible over any wallpaper). ---- */
+html[data-theme="glass"][data-glass]:root .terminal-dock { background: transparent; border-top: 0; box-shadow: none; }
+
+html[data-theme="glass"][data-glass]:root .term-host { background: color-mix(in srgb, var(--pop) 58%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1); border-radius: 12px; margin: 0 8px 8px; padding: 8px 10px; }
+
+html[data-theme="glass"][data-glass]:root .term-bar { background: transparent; border-bottom: 1px solid var(--line); }
+
+/* Inverse "ink block" chips and logs would turn light-on-light here: make them ink-on-wash. */
+html[data-theme="glass"][data-glass]:root :is(.term-bar b, .term-hint code, .sp-logs, .sp-logs *, .st-log, kbd) { background: var(--wash); color: var(--ink) !important; border-color: var(--line); box-shadow: none; }
+
+html[data-theme="glass"][data-glass]:root .sp-logs { border: 0; border-left: 2px solid var(--line); border-radius: 0; font-weight: 600; }
+
+/* Contrast leftovers found by the audit: labels and segmented buttons that kept an "on fill" colour. */
+html[data-theme="glass"][data-glass]:root :is(.sp-sub, .eyebrow, #mode-seg button, .vibe-btn, .st-bridge, .st-chip, .st-state) { color: var(--ink) !important; }
+
+html[data-theme="glass"][data-glass]:root :is(.sp-sub, .eyebrow, .st-bridge) { opacity: .72; }

@@ -1,0 +1,146 @@
+/* GLASS · HUD — floating glass capsules, matte content panes, optical details. Glass only: every rule is scoped to html[data-theme="glass"].
+   Layers: (1) the frosted window (native vibrancy + the thin WebGL sheet), (2) glass capsules for chrome and popovers, (3) matte panes for code, terminal, graph.
+   Never more than two translucent layers stack. Sizes are concentric: inner radius = capsule radius - padding. */
+
+/* ---- tokens ---- */
+html[data-theme="glass"][data-glass]:root:root {
+  --pill-r: 22px; --pill-pad: 4px; --pill-r-in: 18px;           /* 22 - 4 = 18 */
+  --spring: cubic-bezier(.22, 1, .36, 1);
+  --glass-text: rgba(10, 13, 22, .92);
+  --frost: .5; /* Settings > Glass frost, 0-1 */
+  --pill-bg: rgba(255, 255, 255, calc(.08 + var(--frost) * .32)); --pill-bg-hi: rgba(255, 255, 255, calc(.2 + var(--frost) * .4));
+  --pill-edge: rgba(255, 255, 255, .22);
+  --rim: inset 0 1px 0 rgba(255, 255, 255, .62), inset 1px 0 0 rgba(255, 255, 255, .3), inset 0 -1px 0 rgba(110, 150, 255, .16);
+  --depth: 0 1px 2px rgba(20, 28, 60, .16), 0 14px 34px -12px rgba(20, 28, 60, .32);
+  --matte: rgba(246, 247, 251, .95); --matte-ink: #0e1220; --obsidian: #eef0f6; --solid-glass: #e9ecf4;
+  --hair: rgba(10, 13, 22, .08);
+  --on-red: #f7f9ff; --on-ink: #f7f9ff;
+}
+html[data-theme="glass"][data-glass]:root:root[data-scheme="dark"], html[data-theme="glass"][data-glass]:root:root[data-incognito="true"] {
+  --glass-text: rgba(244, 247, 255, .92);
+  --pill-bg: rgba(22, 27, 40, calc(.16 + var(--frost) * .4)); --pill-bg-hi: rgba(52, 60, 82, calc(.3 + var(--frost) * .5));
+  --pill-edge: rgba(255, 255, 255, .08);
+  --rim: inset 0 1px 0 rgba(255, 255, 255, .3), inset 1px 0 0 rgba(255, 255, 255, .14), inset 0 -1px 0 rgba(110, 150, 255, .14);
+  --depth: 0 1px 2px rgba(0, 0, 0, .4), 0 16px 38px -12px rgba(0, 0, 0, .55);
+  --matte: rgba(11, 14, 20, .95); --matte-ink: #e8ecf6; --obsidian: #07080b; --solid-glass: #151924;
+  --hair: rgba(255, 255, 255, .06);
+  --on-red: #06101f; --on-ink: #06101f;
+}
+
+/* ---- the capsules ---- */
+html[data-theme="glass"][data-glass]:root:root :is(.tabs, .nav, .tools, .omnibox, .meter, .mode-seg, .themes-btn, .rail, .statusbar, .agent-button, #new-tab, #new-incognito, .vibe-row) {
+  background: var(--pill-bg); border: 1px solid var(--pill-edge); border-radius: var(--pill-r);
+  box-shadow: var(--rim), var(--depth);
+  -webkit-backdrop-filter: blur(16px) saturate(190%) brightness(1.05); backdrop-filter: blur(16px) saturate(190%) brightness(1.05);
+  color: var(--glass-text); text-shadow: none;
+}
+html[data-theme="glass"][data-glass]:root:root .chrome { padding: 0 8px; }
+html[data-theme="glass"][data-glass]:root:root .tabbar { height: 48px; align-items: center; gap: 8px; padding: 0 4px 0 84px; }
+html[data-theme="glass"][data-glass]:root:root .tabs { padding: var(--pill-pad); gap: 2px; height: 38px; align-items: center; }
+html[data-theme="glass"][data-glass]:root:root .tab { height: 30px; border-radius: var(--pill-r-in); padding: 0 10px; border: 0; box-shadow: none; background: transparent; transform: none; transition: background-color .25s var(--spring), transform .25s var(--spring); }
+html[data-theme="glass"][data-glass]:root:root .tab:hover { background: color-mix(in srgb, var(--glass-text) 9%, transparent); transform: none; }
+html[data-theme="glass"][data-glass]:root:root .tab.active { height: 30px; background: var(--pill-bg-hi); box-shadow: var(--rim), 0 1px 3px rgba(0, 0, 0, .18); color: var(--glass-text); }
+html[data-theme="glass"][data-glass]:root:root .tab.active::before { display: none; }
+html[data-theme="glass"][data-glass]:root:root .tab-title { font: 600 12px/1 var(--f-body); letter-spacing: -.01em; }
+html[data-theme="glass"][data-glass]:root:root :is(#new-tab, #new-incognito) { width: 38px; height: 38px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+html[data-theme="glass"][data-glass]:root:root .themes-btn { height: 38px; padding: 0 16px; font: 600 12px var(--f-body); letter-spacing: -.01em; text-transform: none; }
+html[data-theme="glass"][data-glass]:root:root .mode-seg { height: 38px; padding: var(--pill-pad); display: flex; align-items: center; gap: 2px; }
+html[data-theme="glass"][data-glass]:root:root .mode-seg button { height: 30px; border-radius: var(--pill-r-in); padding: 0 12px; font: 600 11px var(--f-body); letter-spacing: 0; box-shadow: none; }
+html[data-theme="glass"][data-glass]:root:root .mode-seg button[aria-pressed="true"] { background: var(--pill-bg-hi); box-shadow: var(--rim); }
+
+html[data-theme="glass"][data-glass]:root:root .toolbar { padding: 4px 4px 8px; gap: 10px; align-items: center; }
+html[data-theme="glass"][data-glass]:root:root :is(.nav, .tools) { height: 40px; padding: var(--pill-pad); gap: 2px; align-items: center; }
+html[data-theme="glass"][data-glass]:root:root :is(.nav, .tools) .ghost { width: 32px; height: 32px; padding: 0; border-radius: var(--pill-r-in) ; display: grid; place-items: center; box-shadow: none; }
+html[data-theme="glass"][data-glass]:root:root :is(.nav, .tools) .ghost .ic { width: 17px; height: 17px; stroke-width: 1.75; }
+html[data-theme="glass"][data-glass]:root:root .tools .shield-btn { width: auto; padding: 0 10px 0 8px; gap: 6px; display: flex; align-items: center; font: 600 11px var(--f-body); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+html[data-theme="glass"][data-glass]:root:root .tools .help-mark { font: 600 13px var(--f-body); }
+html[data-theme="glass"][data-glass]:root:root .omnibox { height: 40px; padding: 0 16px; border-radius: 20px; gap: 10px; border-bottom: 1px solid var(--pill-edge); }
+html[data-theme="glass"][data-glass]:root:root .omnibox input { background: transparent; border: 0; box-shadow: none; font: 500 13px var(--f-body); letter-spacing: -.005em; color: var(--glass-text); }
+html[data-theme="glass"][data-glass]:root:root .omnibox input::placeholder { color: color-mix(in srgb, var(--glass-text) 55%, transparent); }
+html[data-theme="glass"][data-glass]:root:root .omnibox:focus-within { box-shadow: var(--rim), var(--depth), 0 0 0 2px color-mix(in srgb, var(--red) 70%, transparent); }
+html[data-theme="glass"][data-glass]:root:root .omnibox .load-bar { border-radius: 2px; }
+html[data-theme="glass"][data-glass]:root:root .meter { width: auto; min-width: 176px; height: 40px; padding: 6px 18px 7px; gap: 4px; box-sizing: border-box; }
+html[data-theme="glass"][data-glass]:root:root .meter-label { font: 600 11px var(--f-body); font-variant-numeric: tabular-nums; text-transform: none; letter-spacing: 0; gap: 16px; white-space: nowrap; }
+html[data-theme="glass"][data-glass]:root:root .meter-label i { font: 500 10px var(--f-body); text-transform: none; letter-spacing: 0; opacity: .7; }
+html[data-theme="glass"][data-glass]:root:root .meter-track { height: 4px; border-radius: 2px; gap: 1px; }
+html[data-theme="glass"][data-glass]:root:root .agent-button { height: 40px; padding: 0 16px 0 12px; gap: 8px; font: 600 12px var(--f-body); letter-spacing: -.01em; text-transform: none; display: flex; align-items: center; background: color-mix(in srgb, var(--red) 24%, var(--pill-bg)); }
+html[data-theme="glass"][data-glass]:root:root .agent-button[aria-pressed="true"] { background: color-mix(in srgb, var(--red) 46%, var(--pill-bg)); }
+
+/* the workspace rail: a floating capsule, not a full-height bar */
+html[data-theme="glass"][data-glass]:root:root .stage { gap: 8px; padding: 0 8px 0 8px; }
+html[data-theme="glass"][data-glass]:root:root .rail { width: 60px; align-self: flex-start; margin-top: 4px; padding: var(--pill-pad) 4px; gap: 2px; border-right: 1px solid var(--pill-edge); }
+html[data-theme="glass"][data-glass]:root:root .rail button { border-radius: var(--pill-r-in); padding: 8px 0 6px; border: 0; font: 600 9.5px var(--f-body); text-transform: none; letter-spacing: 0; opacity: .85; transition: background-color .25s var(--spring), transform .25s var(--spring); }
+html[data-theme="glass"][data-glass]:root:root .rail button .ic { width: 19px; height: 19px; stroke-width: 1.75; }
+html[data-theme="glass"][data-glass]:root:root .rail button[aria-pressed="true"] { background: var(--pill-bg-hi); box-shadow: var(--rim); opacity: 1; }
+html[data-theme="glass"][data-glass]:root:root .viewport-slot { margin: 4px 0 0; background: transparent; }
+
+/* the status bar: a slim capsule at the bottom */
+html[data-theme="glass"][data-glass]:root:root .statusbar { margin: 0 12px 8px; height: 30px; border-radius: 16px; padding: 0 14px; font: 500 11px var(--f-body); letter-spacing: 0; text-transform: none; color: var(--glass-text); border-top: 1px solid var(--pill-edge); }
+html[data-theme="glass"][data-glass]:root:root .statusbar * { font-family: var(--f-body); text-transform: none; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+html[data-theme="glass"][data-glass]:root:root :is(.st-state, .st-badge, .agent-pill, .st-bridge.live) { background: color-mix(in srgb, var(--red) 16%, transparent) !important; border-radius: 10px; padding: 2px 8px; color: var(--glass-text) !important; }
+
+/* ---- matte content panes: code, terminal and graph never sit on raw transparency ---- */
+html[data-theme="glass"][data-glass]:root:root :is(.ed, .gr, .fl) { background: var(--matte); color: var(--matte-ink); border-radius: 16px; margin: 4px 0 8px; box-shadow: var(--rim), var(--depth); border: 1px solid var(--pill-edge); overflow: hidden; }
+html[data-theme="glass"][data-glass]:root:root .gr { background: var(--obsidian); }
+html[data-theme="glass"][data-glass]:root:root .term-host { background: var(--matte); -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid var(--pill-edge); box-shadow: var(--rim), var(--depth); border-radius: 16px; margin: 0 8px 8px; }
+html[data-theme="glass"][data-glass]:root:root :is(.ed, .term-host, .gr, .fl) { color-scheme: inherit; }
+html[data-theme="glass"][data-glass]:root:root .terminal-dock { background: transparent; }
+html[data-theme="glass"][data-glass]:root:root .term-bar { background: transparent; border: 0; padding: 4px 8px; }
+html[data-theme="glass"][data-glass]:root:root :is(.ed-side, .ed-bar, .gr-bar) { border-color: var(--hair); }
+html[data-theme="glass"][data-glass]:root:root .splitter { background: var(--hair); }
+
+/* ---- popovers and dialogs: the one place real glass lifts above the content (2 layers max) ---- */
+html[data-theme="glass"][data-glass]:root:root :is(.agent-panel, .theme-menu, .tools-menu, .shield-pop, dialog) {
+  background: color-mix(in srgb, var(--solid-glass) calc(22% + var(--frost) * 64%), transparent); border: 1px solid var(--pill-edge); border-radius: 24px;
+  box-shadow: var(--rim), var(--depth), 0 40px 80px -30px rgba(0, 0, 0, .45);
+  -webkit-backdrop-filter: blur(36px) saturate(190%) brightness(1.05); backdrop-filter: blur(36px) saturate(190%) brightness(1.05);
+  color: var(--glass-text);
+}
+html[data-theme="glass"][data-glass]:root:root :is(dialog, .agent-panel)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: .035; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+html[data-theme="glass"][data-glass]:root:root dialog::backdrop { background: rgba(8, 10, 16, .28); }
+html[data-theme="glass"][data-glass]:root:root #settings-dialog { border-radius: 26px; background: color-mix(in srgb, var(--solid-glass) calc(22% + var(--frost) * 64%), transparent); }
+html[data-theme="glass"][data-glass]:root:root .set-nav button { border-radius: var(--pill-r-in); }
+html[data-theme="glass"][data-glass]:root:root .set-shell { padding: 6px; }
+html[data-theme="glass"][data-glass]:root:root :is(.theme-opt, .set-theme) { border-radius: 16px; }
+
+/* ---- type and numbers ---- */
+html[data-theme="glass"][data-glass]:root:root :is(.sp-head h2, .panel-top h2, .agent-panel h2, .agent-panel h3, #set-title, .set-content h2) { letter-spacing: -.02em; }
+html[data-theme="glass"][data-glass]:root:root :is(.eyebrow, .sp-sub, .set-group) { font-family: var(--f-body); text-transform: none; letter-spacing: 0; font-size: 11px; font-weight: 600; }
+html[data-theme="glass"][data-glass]:root:root :is(.meter, .statusbar, .st-chip, .ed-status, .ed-ln, .gr-count, .fl-node .fl-ms, .term-bar, [data-num], .cm-lineNumbers, #meter-ram, #shield-count) { font-variant-numeric: tabular-nums; }
+
+/* ---- interaction: spring release, press, pointer sheen ---- */
+html[data-theme="glass"][data-glass]:root:root :is(.ghost, .tab, .rail button, .agent-button, .themes-btn, .mode-seg button, #new-tab, #new-incognito, .vibe-btn, .set-btn, .set-nav button) {
+  transition: background-color .25s var(--spring), transform .25s var(--spring), box-shadow .25s var(--spring); position: relative; }
+html[data-theme="glass"][data-glass]:root:root :is(.ghost, .tab, .rail button, .agent-button, .themes-btn, .mode-seg button, #new-tab, #new-incognito, .vibe-btn, .set-btn):hover {
+  background-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .3), transparent 62%); }
+html[data-theme="glass"][data-glass]:root:root :is(.ghost, .tab, .rail button, .agent-button, .themes-btn, .mode-seg button, #new-tab, #new-incognito, .vibe-btn, .set-btn):active { transform: scale(.97); }
+html[data-theme="glass"][data-glass]:root:root .agent-panel { transition: transform .35s var(--spring), opacity .25s ease; }
+
+/* focus dimming: when a dialog or the palette is open the workspace recedes (filter only: the page-view slot must not move) */
+html[data-theme="glass"][data-glass]:root:root:has(dialog[open]) :is(.chrome, .stage, .statusbar) { filter: brightness(.82); transition: filter .35s var(--spring); }
+
+/* ---- calm indicators: slow breathing, not blinking ---- */
+@keyframes glass-breathe { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+html[data-theme="glass"][data-glass]:root:root :is(.st-bridge.live, .live .dot, .tab-dot.paused, .tab-dot.paused_for_human) { animation: glass-breathe 3s ease-in-out infinite; }
+
+/* ---- thin scrollbars (4px, translucent) and quiet dividers ---- */
+html[data-theme="glass"][data-glass]:root:root * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--glass-text) 24%, transparent) transparent; }
+html[data-theme="glass"][data-glass]:root:root *::-webkit-scrollbar { width: 4px; height: 4px; }
+html[data-theme="glass"][data-glass]:root:root *::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--glass-text) 24%, transparent); border-radius: 2px; }
+html[data-theme="glass"][data-glass]:root:root :is(hr, .panel-top, .agent-panel .sp-card) { border-color: var(--hair); }
+
+/* ---- no droplet cursor in Glass: the system pointer stays crisp ---- */
+html[data-theme="glass"] #ab-cursor { display: none !important; }
+
+/* ---- fallbacks: reduced transparency and the no-WebGL path become solid, high-contrast panels ---- */
+@media (prefers-reduced-transparency: reduce) {
+  html[data-theme="glass"][data-glass]:root:root :is(.tabs, .nav, .tools, .omnibox, .meter, .mode-seg, .themes-btn, .rail, .statusbar, .agent-button, #new-tab, #new-incognito, .agent-panel, .theme-menu, .tools-menu, .shield-pop, dialog) {
+    background: var(--solid-glass); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="glass"][data-glass]:root:root * { animation: none !important; transition-duration: 0.001ms !important; }
+}
+
+/* Settings tiles (themes + window blur): a clear selected state that out-ranks the generic pressed rule in page.css */
+html[data-theme="glass"][data-glass]:root:root .set-theme[aria-pressed="true"] { background: color-mix(in srgb, var(--red) 22%, var(--pill-bg-hi)); box-shadow: inset 0 0 0 2px var(--red), var(--rim); color: var(--ink); }

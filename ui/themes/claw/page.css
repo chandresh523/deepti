@@ -1,0 +1,5 @@
+/* CLAW · page — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/cursor.css ---- */
+/* claw: a crisp square, no fill */
+#ab-cursor[data-theme="claw"] { --cc: var(--ink); --cd: var(--ink); --cr: 0; --cw: 22px; }

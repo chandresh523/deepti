@@ -1,0 +1,57 @@
+/* GLASS · MODULES — graph, flows, editor tabs, pane focus. Scoped to Glass only; matte panes stay >=92% opaque. */
+html[data-theme="glass"][data-glass]:root:root {
+  --node-fill: color-mix(in srgb, #9db4ff 16%, transparent); --node-rim: rgba(190, 210, 255, .55); --edge: rgba(170, 195, 255, .22);
+}
+html[data-theme="glass"][data-scheme="light"][data-glass]:root:root { --node-fill: color-mix(in srgb, #5b7cff 14%, white); --node-rim: rgba(60, 90, 220, .45); --edge: rgba(60, 90, 220, .2); }
+
+/* graph: obsidian ground, thin glass nodes, quiet edges with a slow light pulse */
+html[data-theme="glass"][data-glass]:root:root .gr-stage { border: 0; background: transparent; border-radius: 12px; }
+html[data-theme="glass"][data-glass]:root:root .gr-svg { background: transparent; }
+html[data-theme="glass"][data-glass]:root:root .ge { stroke: var(--edge); stroke-width: 1; opacity: 1; }
+html[data-theme="glass"][data-glass]:root:root .ge.hot { stroke: var(--red); stroke-width: 1.4; opacity: .95; stroke-dasharray: 2 14; animation: glass-edge 3s linear infinite; filter: drop-shadow(0 0 3px var(--red)); }
+@keyframes glass-edge { to { stroke-dashoffset: -32; } }
+html[data-theme="glass"][data-glass]:root:root .gn-dot { fill: var(--node-fill); stroke: var(--node-rim); stroke-width: 1; opacity: 1; vector-effect: non-scaling-stroke; }
+html[data-theme="glass"][data-glass]:root:root .gn.t-Symbol .gn-dot { opacity: .6; }
+html[data-theme="glass"][data-glass]:root:root :is(.gn:hover, .gn.sel) .gn-dot { fill: color-mix(in srgb, var(--red) 55%, transparent); stroke: #f2f5ff; filter: drop-shadow(0 0 6px var(--red)); }
+html[data-theme="glass"][data-glass]:root:root .gl { font: 500 10px var(--f-body); stroke: var(--matte); fill: var(--matte-ink); letter-spacing: -.01em; }
+html[data-theme="glass"][data-glass]:root:root .gr-zbtn { background: var(--pill-bg); border: 1px solid var(--pill-edge); box-shadow: var(--rim); color: var(--matte-ink); border-radius: 10px; }
+html[data-theme="glass"][data-glass]:root:root .gr-detail { background: var(--matte); border: 1px solid var(--hair); border-radius: 14px; color: var(--matte-ink); }
+
+/* flows: nodes are thin frosted pills with a rim; running edges carry a light pulse */
+html[data-theme="glass"][data-glass]:root:root .fl-canvas { border: 1px solid var(--hair); border-radius: 14px; background-color: var(--obsidian); background-image: radial-gradient(color-mix(in srgb, var(--matte-ink) 14%, transparent) 1px, transparent 1px); }
+html[data-theme="glass"][data-glass]:root:root .fl-node { border: 1px solid var(--node-rim); border-radius: 14px; background: var(--node-fill); box-shadow: var(--rim), 0 6px 18px -8px rgba(0, 0, 0, .5); color: var(--matte-ink); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+html[data-theme="glass"][data-glass]:root:root .fl-node.sel { outline: 0; box-shadow: var(--rim), 0 0 0 2px var(--red), 0 0 18px -2px var(--red); }
+html[data-theme="glass"][data-glass]:root:root .fl-node.s-pass { border-left-width: 1px; box-shadow: var(--rim), inset 3px 0 0 #4fd18b; }
+html[data-theme="glass"][data-glass]:root:root .fl-node.s-fail { background: color-mix(in srgb, #ff5d5d 55%, transparent); color: #fff4f4; }
+html[data-theme="glass"][data-glass]:root:root .fl-edge { stroke: var(--edge); stroke-width: 1.5; opacity: 1; }
+html[data-theme="glass"][data-glass]:root:root .fl-edge.live, html[data-theme="glass"][data-glass]:root:root .fl-edge.hot { stroke: var(--red); stroke-dasharray: 3 12; animation-duration: 2.4s; filter: drop-shadow(0 0 3px var(--red)); }
+html[data-theme="glass"][data-glass]:root:root :is(.fl-seg, .fl-banner, .fl-add) { border: 1px solid var(--hair); border-radius: 12px; background: var(--pill-bg); color: var(--matte-ink); box-shadow: none; }
+html[data-theme="glass"][data-glass]:root:root .fl-seg button { background: transparent; color: inherit; border-radius: 10px; }
+html[data-theme="glass"][data-glass]:root:root .fl-seg button[aria-pressed="true"] { background: var(--pill-bg-hi); }
+
+/* editor: pill tabs instead of underlines; the file/find switcher becomes a segmented glass control */
+html[data-theme="glass"][data-glass]:root:root :is(.ed-tab, .ed-modes .ed-btn) { border: 0; border-radius: 12px; box-shadow: none; background: transparent; }
+html[data-theme="glass"][data-glass]:root:root .ed-modes { border-bottom: 1px solid var(--hair); }
+html[data-theme="glass"][data-glass]:root:root :is(.ed-tab.active, .ed-tab[aria-selected="true"], .ed-modes .ed-btn[aria-pressed="true"]) { background: var(--pill-bg-hi); box-shadow: var(--rim); border-bottom: 0; }
+html[data-theme="glass"][data-glass]:root:root .ed-side { background: transparent; border-right: 1px solid var(--hair); }
+html[data-theme="glass"][data-glass]:root:root :is(.ed, .gr, .fl, .term-host) { transition: filter .35s var(--spring), opacity .35s var(--spring); }
+html[data-theme="glass"][data-glass]:root:root .stage:has(:is(.ed, .gr, .fl, .term-host):focus-within) :is(.ed, .gr, .fl, .term-host):not(:focus-within) { opacity: .92; filter: brightness(.94); }
+
+@media (prefers-reduced-motion: reduce) { html[data-theme="glass"][data-glass]:root:root .ge.hot { animation: none; } }
+
+/* flows board, liquid finish: glowing ports, light travelling along live connections, glass zoom controls */
+html[data-theme="glass"][data-glass]:root:root .fl-canvas.pz .fl-body { background-image: radial-gradient(color-mix(in srgb, var(--matte-ink) 16%, transparent) 1.2px, transparent 1.2px); }
+html[data-theme="glass"][data-glass]:root:root :is(.fl-pin, .fl-node .fl-port) { border: 1px solid var(--node-rim); background: var(--obsidian); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 14%, transparent), var(--rim); }
+html[data-theme="glass"][data-glass]:root:root .fl-node .fl-port:hover { background: var(--red); box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 30%, transparent), 0 0 14px var(--red); }
+html[data-theme="glass"][data-glass]:root:root .fl-node.drop { outline: 0; box-shadow: var(--rim), 0 0 0 2px var(--red), 0 0 24px -2px var(--red); }
+html[data-theme="glass"][data-glass]:root:root .fl-node.s-running { animation: glass-run 1.8s ease-in-out infinite; border-color: color-mix(in srgb, var(--red) 80%, white); }
+@keyframes glass-run { 0%, 100% { box-shadow: var(--rim), 0 0 0 0 transparent, 0 6px 18px -8px rgba(0,0,0,.5); } 50% { box-shadow: var(--rim), 0 0 0 5px color-mix(in srgb, var(--red) 22%, transparent), 0 0 26px -2px var(--red); } }
+html[data-theme="glass"][data-glass]:root:root .fl-node.s-pass { box-shadow: var(--rim), inset 3px 0 0 #4fd18b, 0 0 18px -8px #4fd18b; }
+html[data-theme="glass"][data-glass]:root:root .fl-edge.rubber { stroke: var(--red); filter: drop-shadow(0 0 4px var(--red)); }
+html[data-theme="glass"][data-glass]:root:root .fl-edge.done { stroke: color-mix(in srgb, #4fd18b 70%, var(--edge)); }
+html[data-theme="glass"][data-glass]:root:root .fl-edge.live { stroke-width: 2; }
+html[data-theme="glass"][data-glass]:root:root .fl-ex circle { fill: var(--obsidian); stroke: var(--node-rim); }
+html[data-theme="glass"][data-glass]:root:root .fl-ex path { stroke: var(--matte-ink); }
+html[data-theme="glass"][data-glass]:root:root .fl-zbtn { background: var(--pill-bg-hi); border: 1px solid var(--pill-edge); border-radius: 10px; color: var(--glass-text); box-shadow: var(--rim); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+html[data-theme="glass"][data-glass]:root:root .fl-state { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { html[data-theme="glass"][data-glass]:root:root .fl-node.s-running { animation: none; } }

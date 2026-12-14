@@ -1,4 +1,4 @@
-# Agent Browser
+# Deepti
 
 A macOS-first, local-first, agent-native developer browser. Electron + Chrome DevTools Protocol + MCP.
 Your coding agent (Claude Code, Codex, Gemini…) gets a real browser it can read and drive; you get a Studio for the
@@ -9,7 +9,9 @@ npm install        # also vendors Monaco into ui/vendor/ (git-ignored, regenerat
 npm run dev        # build + launch
 npm run build      # tsc → dist/
 npm test           # unit tests (vitest)
-npm run e2e        # builds, launches the real app and exercises every feature (needs port 3210 free)
+npm run e2e        # builds, launches the real app and exercises every feature (uses its own port and a throwaway profile)
+npm run dist:standard   # Deepti.dmg: Glass, Manga and Claw free; the rest need a licence key (release/)
+npm run dist:beta       # "Deepti (beta)".dmg: every theme open, own app id and data folder (release-beta/)
 npm run mcp        # MCP stdio bridge (see .mcp.json)
 npm run vendor     # re-copy xterm + Monaco into ui/vendor/
 ```
@@ -17,22 +19,22 @@ npm run vendor     # re-copy xterm + Monaco into ui/vendor/
 ## What is in it
 
 **Browser**
-- Tabs with isolated sessions, history, favicons, error page, new-tab page with three small games
+- Tabs with isolated sessions, history, favicons, error page, new-tab page with small games
 - Omnibox for URLs, localhost and search. Only http/https/about are navigable
 - Privacy Shield (tracker/ad lists, heuristics, parameter stripping, per-site learning). Incognito tabs use
   non-persistent partitions that are wiped on close
-- **Glass** is the default theme: thick liquid glass over your own desktop wallpaper (WebGL water + refraction; the pointer stirs
-  ripples and moves the light), on the chrome, the New Tab page and every web page. Light or dark follows the system setting;
-  private tabs are always dark; Reduce Transparency gives an opaque frosted mode. The wallpaper is read locally (macOS wallpaper
-  store, then System Events as a last resort), shrunk with `sips`, and never exposed to web pages (the page effect runs in an
-  isolated world). Engine: `ui/glass-engine.js`; scene: `ui/scenes/glass.js`; styles: `ui/tx/glass.css`
-- Other themes: **Manga**, **Claw**, **Dada** (chrome, new tab, error page, optional page theming) plus nine *collector themes* —
+- **Glass** is the default theme: a transparent window with the macOS blur behind it and floating glass capsules on top (WebGL
+  water + refraction; the pointer stirs ripples and moves the light), on the chrome and the New Tab page. Websites are never
+  re-skinned in Glass: they always show exactly as their authors made them. Light or dark follows the system setting; private tabs
+  are always dark; Reduce Transparency gives an opaque frosted mode. Settings → Appearance has a Glass frost slider and a choice of
+  macOS blur materials. Engine: `ui/glass-engine.js`; scene: `ui/scenes/glass.js`; styles: `ui/themes/glass/`
+- Other themes: **Manga**, **Claw**, **Dada** (chrome, new tab, error page, optional page theming) plus nine *collector themes* (see Editions) —
   **Oryzo** (thermal heat grid), **Abduction** (UFO beam lifts a crowd), **A Day** (real-clock sky), **Atelier** (self-drawing
   floor plan), **Geode** (crystals grow along the pointer), **Lenticular** (spring-following lenticular card), **Spec** (live DOM
-  inspector overlay), **Glyph** (ASCII sunset, pencil spotlight), **Atlas** (orbitable exploded wireframe motor). Each is a token
-  palette in `ui/tx/tokens.css`, a shared structural layer, per-theme CSS, and a lazily loaded canvas scene in `ui/scenes/`
-  hosted by `ui/fx2.js`; incognito flips them to dark variants. Web pages get only a light font/selection skin. A supporter theme slot
-  exists (`PREMIUM_THEMES` in `src/main/licensing.ts`, empty today)
+  inspector overlay), **Glyph** (ASCII sunset, pencil spotlight), **Atlas** (orbitable exploded wireframe motor). Each theme has its own folder
+  in `ui/themes/` (tokens + CSS) on top of a shared structural layer, and the collector themes add a lazily loaded canvas scene in
+  `ui/scenes/` hosted by `ui/fx2.js`; incognito flips them to dark variants. Web pages get only a light font/selection skin in the
+  non-Glass themes. The nine collector themes are the supporter pack (`PREMIUM_THEMES` in `src/main/licensing.ts`)
 - Resource governor: JS-heap budget with auto-pause, CPU throttle, hibernate and wake
 
 **Agent surface (MCP + panel ⇧⌘A)**
@@ -83,8 +85,22 @@ ui/          chrome renderer (plain ES modules, no bundler)    scripts/      e2e
 test/        vitest                                            leaderboard/  optional Cloudflare worker
 ```
 
+## Editions
+
+One source tree makes two downloads; the build stamps `edition` into the packaged `package.json`.
+
+| | Deepti | Deepti (beta) |
+|---|---|---|
+| Build | `npm run dist:standard` → `release/Deepti-<version>-arm64.dmg` | `npm run dist:beta` → `release-beta/Deepti-beta-<version>-arm64.dmg` |
+| Themes open | Glass (default), Manga, Claw. Dada and the nine collector themes need a licence key | All of them, no key |
+| App id | `dev.agentbrowser.app` | `dev.agentbrowser.app.beta` (own data folder) |
+
+Both are unsigned arm64 builds. They share the control port (3210) and `~/.agent-browser`, so run one at a time (or set
+`AB_CONTROL_PORT` / `AB_CONTROL_TOKEN_DIR`). Running from source (`npm run dev`) has no edition: Dada is free, the collector pack locked.
+
 ## Supporter plumbing
 
 `LicenseManager` verifies `ABTP-1.*` keys (Ed25519) from `~/.agent-browser/license.json`, shows the Supporter badge and
-the Donate / Unlock dialog. To ship a paid theme: add a `[data-theme]` block and swatch in `ui/themes-pro.css`, an entry
-with `premium: true` in `ui/themes.js`, and its id in `PREMIUM_THEMES`.
+the Donate / Unlock dialog. The private signing key stays with the seller (`scripts/license-tool.mjs`, default
+`~/.agent-browser/license-signing-key.pem`); only the public key is in `src/main/licensing.ts`. To ship another paid theme:
+add its folder under `ui/themes/`, an entry with `premium: true` in `ui/themes.js`, and its id in `PREMIUM_THEMES`.

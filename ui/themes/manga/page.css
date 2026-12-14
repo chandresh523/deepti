@@ -1,0 +1,7 @@
+/* MANGA · page — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/cursor.css ---- */
+/* manga: a halftone ring */
+#ab-cursor[data-theme="manga"] { --cc: var(--ink); --cd: var(--red); }
+
+#ab-cursor[data-theme="manga"] .c-ring::before { border: 2px dotted var(--ink); }

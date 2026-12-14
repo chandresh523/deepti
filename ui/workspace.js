@@ -27,6 +27,7 @@ let workspace = WORKSPACES[localStorage.getItem(KEY.ws)] ? localStorage.getItem(
 let dock = localStorage.getItem(KEY.dock) === "left" ? "left" : "right";
 let ratio = clampRatio(Number(localStorage.getItem(KEY.ratio)) || DEFAULT_RATIO, 2000);
 let lastSplit = workspace === "browser" ? "studio" : workspace;
+let maximized = false; // the studio pane fills the whole stage; the browser steps aside until it is shrunk back
 
 const agentWidth = () => (agentPanel.hidden ? 0 : agentPanel.offsetWidth);
 
@@ -53,6 +54,11 @@ function layout() {
   stage.dataset.workspace = workspace;
   stage.dataset.dock = dock;
   pane.hidden = !split;
+  if (!split) maximized = false;
+  stage.classList.toggle("studio-max", split && maximized);
+  const mx = $("#sp-max");
+  mx.setAttribute("aria-pressed", String(maximized)); mx.title = mx.ariaLabel = maximized ? "Shrink back" : "Expand to full screen";
+  mx.querySelector("use").setAttribute("href", maximized ? "#i-shrink" : "#i-expand");
   splitter.hidden = !split;
   for (const b of rail.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.ws === workspace));
   if (split) {
@@ -81,6 +87,13 @@ export function swapSides() {
   localStorage.setItem(KEY.dock, dock);
   layout();
   say(dock === "right" ? "Studio on the left, browser on the right" : "Browser on the left, studio on the right");
+}
+
+export function toggleMaximized(next = !maximized) {
+  if (workspace === "browser") return;
+  maximized = next;
+  layout();
+  say(maximized ? "Full screen. Press Escape to shrink back" : "Back to the split view");
 }
 
 export function toggleFullBrowser() {
@@ -138,6 +151,7 @@ export const workspaceCommands = [
   ["Workspace: Workflows", "", () => setWorkspace("flows")],
   ["Studio: swap sides", "", () => { if (workspace !== "browser") swapSides(); else setWorkspace(lastSplit); }],
   ["Toggle full browser", "", () => toggleFullBrowser()],
+  ["Studio: expand or shrink full screen", "", () => toggleMaximized()],
 ];
 
 export function initWorkspace() {
@@ -146,6 +160,8 @@ export function initWorkspace() {
     if (name) setWorkspace(name);
   });
   $("#sp-swap").addEventListener("click", swapSides);
+  $("#sp-max").addEventListener("click", () => toggleMaximized());
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape" && maximized && !document.querySelector("dialog[open]") && !e.defaultPrevented) toggleMaximized(false); });
   $("#sp-full").addEventListener("click", toggleFullBrowser);
   wireSplitter();
   window.addEventListener("ab:set-workspace", (e) => { if (e.detail !== workspace) setWorkspace(e.detail); });

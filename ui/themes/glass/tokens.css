@@ -1,0 +1,35 @@
+/* GLASS · tokens — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/tokens.css ---- */
+/* ---- GLASS · one seamless liquid-glass lens over a transparent window. Light or dark follows the system; incognito is always the dark room.
+   Surfaces are mostly transparent: the WebGL canvas (ui/glass-engine.js) draws the glass (rim fringe, light, ripples), the DOM is ink on top. ---- */
+html[data-theme="glass"] {
+  color-scheme: light;
+  --ground: #c9cfdc; /* only for opaque native views (New Tab, pages); the chrome html is transparent */ --paper: #ffffff1a; --paper-2: #ffffff2e; --surface: #ffffff26;
+  --ink: #0a0d14; --char: #1b2230; --char-2: #364055; --red: #0a6cff; --on-red: #ffffff;
+  --line: #ffffff80; --field: #ffffff2e; --veil: transparent; --veil-blur: none;
+  --tab-bg: #ffffff1f; --tab-ink: #0a0d14; --tab-hover: #ffffff3d; --tab-act-bg: #ffffff59; --tab-act-ink: #0a0d14;
+  --bar-bg: transparent; --bar-ink: #0a0d14; --themes-edge: #ffffff99;
+  --f-display: "AB Inter", -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif;
+  --f-body: "AB Inter", -apple-system, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono: "AB Geist Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 20px; --rs: 14px; --track: 0.01em; --glass-hi: #ffffffcc; --glass-lo: #ffffff33; --on-ink: #ffffff;
+}
+
+html[data-theme="glass"][data-scheme="dark"] {
+  color-scheme: dark; --on-ink: #06101f; --ground: #12141c;
+  --paper: #ffffff10; --paper-2: #ffffff1c; --surface: #ffffff14;
+  --ink: #f4f7ff; --char: #e2e7f2; --char-2: #bcc5d8; --red: #5aa2ff; --on-red: #06101f;
+  --line: #ffffff3d; --field: #ffffff1a;
+  --tab-bg: #ffffff12; --tab-ink: #f4f7ff; --tab-hover: #ffffff24; --tab-act-bg: #ffffff33; --tab-act-ink: #ffffff;
+  --bar-ink: #f4f7ff; --themes-edge: #ffffff55; --glass-hi: #ffffff80; --glass-lo: #ffffff18;
+}
+
+html[data-theme="glass"][data-incognito="true"] {
+  color-scheme: dark; --on-ink: #06101f; --ground: #12141c;
+  --paper: #ffffff10; --paper-2: #ffffff1c; --surface: #ffffff14;
+  --ink: #f4f7ff; --char: #e2e7f2; --char-2: #bcc5d8; --red: #5aa2ff; --on-red: #06101f;
+  --line: #ffffff3d; --field: #ffffff1a;
+  --tab-bg: #ffffff12; --tab-ink: #f4f7ff; --tab-hover: #ffffff24; --tab-act-bg: #ffffff33; --tab-act-ink: #ffffff;
+  --bar-ink: #f4f7ff; --themes-edge: #ffffff55; --glass-hi: #ffffff80; --glass-lo: #ffffff18;
+}

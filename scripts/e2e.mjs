@@ -20,6 +20,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const fixture = createFixture();
 // A throwaway profile: the run must not depend on (or change) the developer's saved theme, tabs or licence.
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), "agent-browser-e2e-"));
+// own port + token folder: the run never touches a Deepti you have open
+const PORT = 3300 + (process.pid % 500);
+const tokenDir = fs.mkdtempSync(path.join(os.tmpdir(), "agent-browser-e2e-token-"));
+process.env.AB_CONTROL_PORT = String(PORT); process.env.AB_CONTROL_TOKEN_DIR = tokenDir; // inherited by every child (the MCP client too)
 // Studio project (a static site in a git repo) and a Shield filter, seeded before launch.
 const studioProject = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "agent-browser-e2e-proj-")));
 fs.writeFileSync(path.join(studioProject, "index.html"), "<!doctype html><title>Studio e2e</title><h1>Studio e2e</h1>");
@@ -27,7 +31,7 @@ const gitIn = (...a) => execFileSync("git", ["-c", "user.email=e2e@example.com",
 gitIn("init", "-q", "-b", "main"); gitIn("add", "-A"); gitIn("commit", "-qm", "init");
 fs.writeFileSync(path.join(profile, "projects.json"), JSON.stringify({ version: 1, recent: [{ path: studioProject, openedAt: Date.now() }] }), { mode: 0o600 });
 fs.writeFileSync(path.join(profile, "shield-filters.txt"), "||adhost.test^\n##.ad-slot\n");
-const app = await electron.launch({ args: [root, `--user-data-dir=${profile}`], cwd: root, env: { ...process.env, AB_E2E: "1", AB_REQUIRE_SCRIPT_APPROVAL: "1", E2E_FLOW_TOKEN: "tok-from-env-8f3a9c", AGENT_BROWSER_HOME: profile, AGENT_BROWSER_SHIELD_LISTS: "off" } });
+const app = await electron.launch({ args: [root, `--user-data-dir=${profile}`], cwd: root, env: { ...process.env, AB_CONTROL_PORT: String(PORT), AB_CONTROL_TOKEN_DIR: tokenDir, AB_E2E: "1", AB_REQUIRE_SCRIPT_APPROVAL: "1", E2E_FLOW_TOKEN: "tok-from-env-8f3a9c", AGENT_BROWSER_HOME: profile, AGENT_BROWSER_SHIELD_LISTS: "off" } });
 const mainErr = [];
 app.process().stderr.on("data", (d) => { mainErr.push(String(d)); if (process.env.E2E_VERBOSE) process.stderr.write("[main] " + String(d)); });
 app.process().on("exit", (c) => { if (process.env.E2E_VERBOSE) console.log("[main exit]", c); });
@@ -41,6 +45,21 @@ if (process.env.E2E_GLASS_CSS) { await win.evaluate(() => localStorage.setItem("
 await win.waitForFunction(() => document.documentElement.dataset.theme);
 check("Glass is the default theme on a fresh profile", (await win.evaluate(() => document.documentElement.dataset.theme)) === "glass");
 check("the theme menu lists Glass first", (await win.evaluate(() => document.querySelector(".theme-opt")?.dataset.id)) === "glass");
+const gl = await win.evaluate(() => {
+  const cs = (q) => getComputedStyle(document.querySelector(q));
+  const alpha = (c) => { const m = c.match(/[\d.]+/g).map(Number); return m.length > 3 ? m[3] : 1; };
+  const root = getComputedStyle(document.documentElement);
+  const ed = document.querySelector(".ed") ?? document.querySelector(".term-host");
+  return { onRed: root.getPropertyValue("--on-red").trim().toLowerCase(), onInk: root.getPropertyValue("--on-ink").trim().toLowerCase(),
+    tabsR: parseFloat(cs(".tabs").borderTopLeftRadius), tabR: parseFloat(cs(".tab").borderTopLeftRadius), pad: parseFloat(cs(".tabs").paddingLeft),
+    cursor: document.getElementById("ab-cursor") ? getComputedStyle(document.getElementById("ab-cursor")).display : "none",
+    meterNum: cs(".meter-label").fontVariantNumeric, termA: ed ? alpha(getComputedStyle(ed).backgroundColor) : 1 };
+});
+check("Glass never uses pure #000/#fff for on-colour tokens", !["#000", "#000000", "#fff", "#ffffff"].includes(gl.onRed) && !["#000", "#000000", "#fff", "#ffffff"].includes(gl.onInk), JSON.stringify(gl));
+check("Glass tab radius is concentric with its capsule (outer - padding)", Math.abs(gl.tabsR - gl.pad - gl.tabR) <= 0.5, JSON.stringify(gl));
+check("Glass hides the droplet cursor", gl.cursor === "none", JSON.stringify(gl));
+check("Glass numbers use tabular figures", gl.meterNum.includes("tabular-nums"), JSON.stringify(gl));
+check("Glass code/terminal panes are at least 92% opaque", gl.termA >= 0.92, JSON.stringify(gl));
 process.env.E2E_THEME ||= "manga"; // the older page-theme checks below were written against Manga
 if (process.env.E2E_THEME) { await win.evaluate((t) => { localStorage.setItem("ab.theme", t); }, process.env.E2E_THEME).catch(() => {}); await win.click("#themes-btn"); await win.click(`.theme-opt[data-id="${process.env.E2E_THEME}"]`); await new Promise((r) => setTimeout(r, 900)); }
 const setSize = (w, h) => app.evaluate(({ BrowserWindow }, [a, b]) => BrowserWindow.getAllWindows()[0].setSize(a, b), [w, h]);
@@ -54,8 +73,8 @@ const snap = async (name) => {
 };
 const ctl = async (method, p, body, headers = {}) => {
   if (process.env.E2E_VERBOSE) console.log("[ctl]", method, p, body ? JSON.stringify(body).slice(0, 80) : "");
-  const token = fs.readFileSync(path.join(os.homedir(), ".agent-browser", "control-token"), "utf8").trim();
-  const r = await fetch(`http://127.0.0.1:3210${p}`, {
+  const token = fs.readFileSync(path.join(tokenDir, "control-token"), "utf8").trim();
+  const r = await fetch(`http://127.0.0.1:${PORT}${p}`, {
     method, headers: { authorization: `Bearer ${token}`, "content-type": "application/json", ...headers },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -80,13 +99,13 @@ let { tabs, activeId } = await tabsNow();
 check("omnibox navigates localhost", tabs[0].url === "http://localhost:4567/" && tabs[0].title === "Fixture", JSON.stringify(tabs[0]));
 check("url bar reflects page", (await win.inputValue("#url")).includes("localhost:4567"));
 // security ---------------------------------------------------------------------
-const noTok = await fetch("http://127.0.0.1:3210/tabs");
+const noTok = await fetch(`http://127.0.0.1:${PORT}/tabs`);
 check("control API rejects missing token", noTok.status === 401);
 const origin = await ctl("GET", "/tabs", undefined, { origin: "http://evil.test" });
 check("control API rejects Origin header", origin.status === 403);
 const file = await ctl("POST", `/tabs/${activeId}/navigate`, { url: "file:///etc/passwd" });
 check("file:// navigation blocked", file.status === 400, JSON.stringify(file));
-const tokenMode = fs.statSync(path.join(os.homedir(), ".agent-browser", "control-token")).mode & 0o777;
+const tokenMode = fs.statSync(path.join(tokenDir, "control-token")).mode & 0o777;
 check("token file is 0600", tokenMode === 0o600, tokenMode.toString(8));
 // console/network capture ---------------------------------------------------------
 const consoleRes = (await ctl("GET", `/tabs/${activeId}/console`)).json.records;
@@ -331,7 +350,7 @@ const spin = prof.repaint?.hotspots?.find((h) => h.selector === "#spinner");
 check("profiler finds the repaint hotspot by selector", Boolean(spin) && spin.paintsPerSec > 10 && spin.bbox?.width === 60, JSON.stringify(prof.repaint)?.slice(0, 220));
 check("profiler reports layout shifts with the offending selector", prof.layoutShifts?.cls > 0 && prof.layoutShifts.topOffenders.some((o) => o.selector === "#content"), JSON.stringify(prof.layoutShifts)?.slice(0, 200));
 check("profiler gives actionable advice", prof.advice?.some((a) => a.includes("#spinner")) && prof.advice?.some((a) => a.includes("CLS")), JSON.stringify(prof.advice)?.slice(0, 200));
-check("theme observer is resumed after profiling", (await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getBrowserView().webContents.executeJavaScript("typeof window.__abTheme"))) === "object", "");
+check("profiling does not inject the page skin while it is off (the default)", (await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getBrowserView().webContents.executeJavaScript("typeof window.__abTheme"))) === "undefined", "");
 // workspace presets + dual memory telemetry -------------------------------------------------------------
 const tdesc = () => tabsNow().then((t) => t.tabs.find((x) => x.id === fid));
 let st = (await ctl("POST", `/tabs/${fid}/preset`, { preset: "strict-mobile" })).json;
@@ -412,6 +431,9 @@ check("dots settle back and the loop sleeps when idle", settled === dotsRest && 
 // manga page theme ------------------------------------------------------------------------------------
 const pageEval = (code) => app.evaluate(({ BrowserWindow }, c) => BrowserWindow.getAllWindows()[0].getBrowserView().webContents.executeJavaScript(c), code);
 const PROBE = "JSON.stringify({bg:(getComputedStyle(document.documentElement).backgroundColor!=='rgba(0, 0, 0, 0)'?getComputedStyle(document.documentElement):getComputedStyle(document.body)).backgroundColor,fg:getComputedStyle(document.querySelector('p')).color,link:getComputedStyle(document.querySelector('a')).color,font:getComputedStyle(document.querySelector('p')).fontFamily,img:getComputedStyle(document.querySelector('img')).filter,btn:getComputedStyle(document.querySelector('button')).backgroundColor})";
+check("the page skin is off by default (websites render as their authors made them)", (await win.getAttribute("#theme-toggle", "aria-pressed")) === "false");
+await win.click("#theme-toggle"); // the checks below are about the skin, so opt in
+await sleep(300);
 await ctl("POST", `/tabs/${fid}/navigate`, { url: "localhost:4567/themed" });
 await sleep(1500);
 const themed = JSON.parse(await pageEval(PROBE));

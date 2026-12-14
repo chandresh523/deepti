@@ -1,0 +1,31 @@
+/* GLYPH · chrome — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/themes-c.css ---- */
+/* ---------- GLYPH: Inter Tight caps + one orange serif letter; mono labels; a blinking caret ---------- */
+html[data-theme="glyph"] { --btn-case: uppercase; --btn-track: 0.2em; --tab-r: 6px; --omni-r: 8px; }
+
+html[data-theme="glyph"] .tab-title { font: 800 11px/1 var(--f-display); letter-spacing: 0.02em; text-transform: uppercase; }
+
+html[data-theme="glyph"] .tab.active { border-color: transparent; }
+
+html[data-theme="glyph"] .tab.active::before { display: none; }
+
+html[data-theme="glyph"] #url { font-family: var(--f-mono); letter-spacing: 0.04em; }
+
+html[data-theme="glyph"] .agent-button { font: 500 11px/1 var(--f-mono); }
+
+html[data-theme="glyph"] .panel-top h2, html[data-theme="glyph"] dialog h2, html[data-theme="glyph"] .sp-head h2 { font: 900 28px/0.95 var(--f-display); text-transform: uppercase; letter-spacing: -0.015em; }
+
+html[data-theme="glyph"] .panel-top h2::first-letter, html[data-theme="glyph"] dialog h2::first-letter, html[data-theme="glyph"] .sp-head h2::first-letter { font-family: var(--f-serif); font-weight: 400; text-transform: lowercase; color: var(--red); font-size: 1.15em; }
+
+html[data-theme="glyph"] .eyebrow { color: var(--teal); letter-spacing: 0.2em; }
+
+html[data-theme="glyph"] .load-bar { background: repeating-linear-gradient(90deg, var(--red) 0 6px, transparent 6px 10px); }
+
+html[data-theme="glyph"] .st-msg::after { content: "▌"; margin-left: 3px; color: var(--teal); animation: gl-caret 600ms steps(1) infinite; }
+
+html[data-theme="glyph"] .statusbar { background: #000; letter-spacing: 0.14em; text-transform: uppercase; }
+
+html[data-theme="glyph"] :is(.sp-card, .ref, .intro, .raw, .steps li, dialog, .agent-panel) { border-color: var(--line); }
+
+html[data-theme="glyph"] .tab:hover:not(.active) { color: #fff; }

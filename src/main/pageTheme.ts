@@ -66,7 +66,7 @@ const pageLooksDark = async (c: WebContents): Promise<boolean> => {
 const glassDark = (c: WebContents): boolean => c.session.storagePath === null || nativeTheme.shouldUseDarkColors;
 const inGlassWorld = runInGlassWorld;
 
-let enabled = true;
+let enabled = false; // websites render as their authors made them unless the person opts in
 interface Applied { key: string; theme: string; pageDark?: boolean }
 const applied = new WeakMap<WebContents, Applied>();
 
@@ -90,7 +90,8 @@ export async function syncPageTheme(contents: WebContents): Promise<void> {
   const rec = applied.get(contents);
   const theme = getUiThemeName();
   try {
-    if (enabled && themable(contents.getURL())) {
+    // Glass never re-skins websites: a see-through page over a photo is unreadable and crushes artwork. Pages stay as their authors made them.
+    if (enabled && theme !== "glass" && themable(contents.getURL())) {
       // Glass follows the system setting, but a page that is already dark (GitHub dark, YouTube…) always gets the dark glass, whatever the system says.
       const pageDark = theme === "glass" && (rec?.pageDark ?? await pageLooksDark(contents));
       const dark = theme === "glass" && (glassDark(contents) || pageDark);
@@ -109,17 +110,17 @@ export async function syncPageTheme(contents: WebContents): Promise<void> {
       if (isCollector(theme)) {
         const pal = pagePalette(theme, undefined, dark);
         if (theme === "glass") {
-          // Water, wallpaper and lenses live in an isolated world (the page cannot read the wallpaper); the recolour makes panels see-through.
+          // Water and the glass sheet live in an isolated world; the recolour makes panels see-through.
           const g = await glassForPage();
           await contents.executeJavaScript(pageThemeScript(theme, pal));
-          await inGlassWorld(contents, pageGlassScript({ wallpaper: g.wallpaper, geo: g.geo, dark }));
+          await inGlassWorld(contents, pageGlassScript({ geo: g.geo, dark }));
         } else {
           if (pal) await contents.executeJavaScript(pageFxScript(theme, pal)); // the animated background, behind the recolour
           await contents.executeJavaScript(pageThemeScript(theme, pal));
         }
       }
       else await contents.executeJavaScript(`${pageDotsScript(theme)};\n${pageThemeScript(theme)}`);
-    } else if (!enabled && rec) {
+    } else if ((!enabled || theme === "glass") && rec) {
       applied.delete(contents);
       await contents.removeInsertedCSS(rec.key);
       await contents.executeJavaScript(PAGE_THEME_OFF_SCRIPT);

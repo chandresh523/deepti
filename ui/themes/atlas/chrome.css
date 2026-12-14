@@ -1,0 +1,29 @@
+/* ATLAS · chrome — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/themes-c.css ---- */
+/* ---------- ATLAS: uppercase grotesque, 24-column hairlines on the sheet, pink only where it is pressed ---------- */
+html[data-theme="atlas"] { --btn-case: uppercase; --btn-track: 0.1em; --omni-r: 2px; }
+
+html[data-theme="atlas"] .tab { border: 0; border-left: 1px solid var(--line); border-radius: 0; height: 32px; }
+
+html[data-theme="atlas"] .tab.active { border-left-color: var(--ink); }
+
+html[data-theme="atlas"] .tab.active::before { height: 1px; top: auto; bottom: 0; background: var(--red); }
+
+html[data-theme="atlas"] .tab-title { font: 500 11px/1 var(--f-body); letter-spacing: 0.08em; text-transform: uppercase; }
+
+html[data-theme="atlas"] .ghost { border-radius: 2px; }
+
+html[data-theme="atlas"] .agent-button { font: 500 11px/1 var(--f-body); letter-spacing: 0.1em; }
+
+html[data-theme="atlas"] .panel-top h2, html[data-theme="atlas"] dialog h2, html[data-theme="atlas"] .sp-head h2 { font: 500 34px/0.9 var(--f-display); letter-spacing: -0.02em; text-transform: uppercase; }
+
+html[data-theme="atlas"] .eyebrow, html[data-theme="atlas"] .ptabs button { font-family: var(--f-body); letter-spacing: 0.1em; font-weight: 500; text-transform: uppercase; font-size: 10px; }
+
+html[data-theme="atlas"] .agent-panel { background-image: repeating-linear-gradient(90deg, #eee8e810 0 1px, transparent 1px calc(100% / 12)); background-color: var(--surface); }
+
+html[data-theme="atlas"] .statusbar { font-family: var(--f-body); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 500; }
+
+html[data-theme="atlas"] :is(.sp-card, .ref, .intro, .raw, .steps li, .shield-pop) { border-radius: 2px; }
+
+html[data-theme="atlas"] dialog { border-radius: 2px; }

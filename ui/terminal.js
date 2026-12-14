@@ -8,26 +8,49 @@ const toggle = $("#term-toggle");
 let term = null;
 let fit = null;
 
+/** Resolve a CSS colour expression (var(), color-mix()…) to [r,g,b,a] through a throwaway element. */
+const probe = document.createElement("i"); probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none"; document.body.append(probe);
+function rgba(expr) {
+  probe.style.color = ""; probe.style.color = expr;
+  const m = getComputedStyle(probe).color.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0];
+  return [m[0], m[1], m[2], m[3] ?? 1];
+}
+const lum = ([r, g, b]) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+const css = ([r, g, b, a], alpha = a) => `rgba(${r}, ${g}, ${b}, ${alpha})`;
+
+/** The terminal follows the active theme: glass is see-through with ink text, every other theme gets its darker
+ *  colour as the ground and its lighter colour as the text. xterm's contrast guard keeps ANSI colours readable on either. */
+function termTheme() {
+  const ink = rgba("var(--ink)"); const paper = rgba("var(--paper)"); const red = rgba("var(--red)");
+  const glass = document.documentElement.dataset.theme === "glass";
+  const darkSurface = glass ? lum(ink) > 0.5 : true;
+  const [bgC, fgC] = lum(ink) < lum(paper) ? [ink, paper] : [paper, ink];
+  const fg = glass ? ink : fgC; const bg = glass ? [0, 0, 0, 0] : bgC;
+  const ansi = darkSurface
+    ? { black: "#2a2a2e", red: "#ff6b60", green: "#8fd48f", yellow: "#e6c971", blue: "#7fb0ff", magenta: "#d79bff", cyan: "#6fd6d6", white: "#e8e8ea", brightBlack: "#7d7d84", brightRed: "#ff8a80", brightGreen: "#a9e8a9", brightYellow: "#f3dc94", brightBlue: "#a3c6ff", brightMagenta: "#e6b8ff", brightCyan: "#94eaea", brightWhite: "#ffffff" }
+    : { black: "#1d1d20", red: "#c0271d", green: "#1f7a2e", yellow: "#8a6500", blue: "#1f4fc4", magenta: "#8a2bb5", cyan: "#0b7285", white: "#55555c", brightBlack: "#6b6b72", brightRed: "#d63c31", brightGreen: "#2a9040", brightYellow: "#a37800", brightBlue: "#3a63d6", brightMagenta: "#a23fd0", brightCyan: "#1590a6", brightWhite: "#222226" };
+  return { background: css(bg), foreground: css(fg), cursor: css(red), cursorAccent: css(bg[3] ? bg : darkSurface ? [13, 13, 13, 1] : [255, 255, 255, 1]), selectionBackground: css(fg, 0.28), ...ansi };
+}
+function restyle() { if (!term) return; const t = termTheme(); term.options.theme = t; dock.style.setProperty("--term-ground", t.background); }
+
 function ensure() {
   if (term) return;
   term = new window.Terminal({
     fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace',
-    fontSize: 13,
+    fontSize: window.AbPrefs?.settings?.terminal.fontSize ?? 13,
     cursorBlink: true,
     scrollback: 5000,
     allowProposedApi: false,
-    theme: {
-      background: "#0d0d0d", foreground: "#f1e8d0", cursor: "#d7261e", cursorAccent: "#0d0d0d",
-      selectionBackground: "#4b4b4e",
-      black: "#0d0d0d", red: "#d7261e", green: "#b9b19a", yellow: "#e7dcc0",
-      blue: "#9a9a9e", magenta: "#e8584f", cyan: "#c9c9cc", white: "#f1e8d0",
-      brightBlack: "#6b6b6e", brightRed: "#ff5a4d", brightGreen: "#f1e8d0", brightYellow: "#faf5e6",
-      brightBlue: "#c9c9cc", brightMagenta: "#ff8a80", brightCyan: "#faf5e6", brightWhite: "#ffffff",
-    },
+    allowTransparency: true,
+    minimumContrastRatio: 4.5,
+    theme: termTheme(),
   });
+  // follow the theme live (theme picker, light/dark flip, incognito)
+  new MutationObserver(restyle).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-scheme", "data-incognito", "data-glass", "class", "style"] });
   fit = new window.FitAddon.FitAddon();
   term.loadAddon(fit);
   term.open(host);
+  restyle();
   term.onData((data) => void api.termWrite(data));
   term.onResize(({ cols, rows }) => void api.termResize(cols, rows));
   api.onTermData((chunk) => term.write(chunk));
@@ -36,6 +59,7 @@ function ensure() {
     term.write(`\r\n\x1b[31m[shell exited${code === null ? "" : ` (${code})`} — press Restart]\x1b[0m\r\n`);
   });
   new ResizeObserver(() => { if (!dock.hidden) fit.fit(); }).observe(host);
+  window.addEventListener("ab-prefs", () => { const n = window.AbPrefs?.settings?.terminal.fontSize; if (n && term && term.options.fontSize !== n) { term.options.fontSize = n; if (!dock.hidden) fit.fit(); } });
 }
 
 async function startShell() {

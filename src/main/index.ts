@@ -4,6 +4,7 @@ import {
   clipboard,
   dialog,
   ipcMain,
+  systemPreferences,
   IpcMainInvokeEvent,
   nativeTheme,
   Notification,
@@ -24,8 +25,15 @@ import { TerminalSession } from "./terminal";
 import { LeaderboardService } from "./leaderboard";
 import { registerGameIpc } from "./gameIpc";
 import { registerGlassBridge } from "./glassBridge";
-import { allowedTheme, LicenseManager } from "./licensing";
+import { allowedTheme, LicenseManager, readEdition } from "./licensing";
 import { Shield } from "./shield";
+import { downloads } from "./downloads";
+import { SettingsStore } from "./settingsStore";
+import { chooseDownloadDir, clearBrowsingData, openDataFolder, settingsInfo, systemAccent } from "./settingsIpc";
+import { searchUrlFor, type BlurMaterial } from "../domain/settings";
+import { sessionFrom } from "../domain/session";
+import { loadSession, saveSession } from "./sessionFile";
+import { setAgentIntegration } from "./terminal";
 import { userDir } from "./userDir";
 import { ProjectManager } from "./projectManager";
 import { registerStudioIpc } from "./studioIpc";
@@ -41,13 +49,17 @@ let control: { close(): void } | null = null;
 let ipcRegistered = false;
 // Privacy Shield: filter lists, learned trackers, param stripping. Lists load in the background (cached, works offline).
 const shield = new Shield({ dir: userDir() });
+const settings = new SettingsStore();
+downloads.prefs = () => settings.get().downloads;
+setAgentIntegration(() => settings.get().terminal.agentIntegration);
 const projects = new ProjectManager({ file: path.join(userDir(), "projects.json") });
 let studio: { dispose(): void } | null = null;
 let editor: { dispose(): void } | null = null;
 let flows: { dispose(): void } | null = null;
 void shield.init();
 // Development keys (ABTP-DEV-...) work only in unpackaged builds, or when AGENT_BROWSER_DEV_LICENSE=1.
-const license = new LicenseManager(undefined, { allowDev: !app.isPackaged || process.env.AGENT_BROWSER_DEV_LICENSE === "1" });
+const edition = readEdition((JSON.parse(fs.readFileSync(path.join(app.getAppPath(), "package.json"), "utf8")) as { edition?: unknown }).edition);
+const license = new LicenseManager(undefined, { allowDev: !app.isPackaged || process.env.AGENT_BROWSER_DEV_LICENSE === "1", edition });
 let registry = loadRegistry();
 const agentStatus = new AgentStatus((snapshot) => send("agent:status", snapshot), Date.now, (notice) => ping(notice));
 setInterval(() => agentStatus.tick(), 500).unref();
@@ -120,7 +132,8 @@ async function createWindow(): Promise<void> {
     title: "Browser",
     titleBarStyle: "hiddenInset",
     trafficLightPosition: { x: 16, y: 14 },
-    backgroundColor: nativeTheme.shouldUseDarkColors ? "#0b0c0e" : "#0b0c0e",
+    transparent: true, // Glass is a lens over the real desktop; the other themes paint an opaque html ground
+    backgroundColor: "#00000000",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       nodeIntegration: false,
@@ -133,6 +146,20 @@ async function createWindow(): Promise<void> {
 
   tabs = new TabManager(window, shield);
   tabs.on("change", (snapshot) => send("tabs:changed", snapshot));
+  downloads.on("change", (rows) => send("downloads:changed", rows));
+  // Native macOS blur behind the whole window (Glass). Off = the old clear window. Opaque themes paint over it, so it costs them nothing visible.
+  const applyVibrancy = (on: boolean, material: BlurMaterial = "under-window"): void => {
+     try { if (process.platform === "darwin") window?.setVibrancy(on ? material : null); } catch { /* unsupported: stay clear */ } };
+  applyVibrancy(settings.get().appearance.frostedWindow, settings.get().appearance.blurMaterial);
+  tabs.setSearchUrl(searchUrlFor(settings.get().searchEngine));
+  settings.on("change", (next) => { tabs?.setSearchUrl(searchUrlFor(next.searchEngine)); applyVibrancy(next.appearance.frostedWindow, next.appearance.blurMaterial); send("settings:changed", next); });
+  systemPreferences.on?.("accent-color-changed" as never, () => send("settings:system-accent", systemAccent()));
+  // remember the open tabs (never private ones) so "continue where I left off" works
+  let saveTimer: NodeJS.Timeout | null = null;
+  tabs.on("change", (snapshot: { tabs: Array<{ id: string; url: string; incognito: boolean; isNewTab: boolean }>; activeId: string | null }) => {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => saveSession(sessionFrom(snapshot.tabs, snapshot.tabs.find((t) => t.id === snapshot.activeId)?.url ?? null)), 1500);
+  });
   tabs.on("oom", (warning) => send("tabs:oom", warning));
   tabs.on("memory-warning", (w) => send("tabs:memory-warning", w));
   tabs.on("approval", (pending) => {
@@ -167,7 +194,13 @@ async function createWindow(): Promise<void> {
   );
 
   await window.loadFile(path.join(__dirname, "../../ui/index.html"));
-  await tabs.createTab("");
+  const resume = settings.get().startup === "restore" ? loadSession() : { urls: [], active: 0 };
+  if (resume.urls.length) {
+    for (const url of resume.urls) await tabs.createTab(url).catch(() => undefined);
+    const ids = tabs.listTabs().map((t) => t.id);
+    const target = ids[resume.active];
+    if (target) await tabs.activate(target).catch(() => undefined);
+  } else await tabs.createTab("");
 
   window.on("closed", () => {
     terminal.kill();
@@ -182,6 +215,17 @@ async function createWindow(): Promise<void> {
 function registerIpc(): void {
   const id = parseTabId;
   handle("tabs:snapshot", (t) => t.snapshot());
+  handle("settings:get", () => settings.get());
+  handle("settings:patch", (_t, change: unknown) => settings.patch(change));
+  handle("settings:reset", () => settings.reset());
+  handle("settings:info", () => settingsInfo());
+  handle("settings:choose-download-dir", () => chooseDownloadDir(window, settings));
+  handle("settings:open-data-folder", () => openDataFolder());
+  handle("settings:clear-data", (_t, kinds: unknown) => clearBrowsingData(kinds));
+  handle("downloads:list", () => downloads.list());
+  handle("downloads:cancel", (_t, id: unknown) => { if (typeof id === "string") downloads.cancel(id); });
+  handle("downloads:reveal", (_t, id: unknown) => { if (typeof id === "string") downloads.reveal(id); });
+  handle("downloads:clear", () => downloads.clearFinished());
   handle("tabs:create", (t, url?: unknown, incognito?: unknown) =>
     t.createTab(typeof url === "string" ? url : "", { incognito: incognito === true }));
   // Privacy Shield. Toggles reload the page so the new rules apply from the first request.
@@ -322,7 +366,7 @@ function registerIpc(): void {
   handle("tabs:preset", (t, tab: unknown, preset: unknown) => t.applyPreset(id(tab), parsePresetId(preset)));
   handle("ui:page-theme", (t, on: unknown) => t.setPageTheme(on === true));
   handle("ui:overlay", (t, open: unknown) => t.setOverlay(open === true));
-  handle("ui:theme", (t, name: unknown) => t.setUiTheme(allowedTheme(name, license.unlocked)));
+  handle("ui:theme", (t, name: unknown) => t.setUiTheme(allowedTheme(name, license.unlocked, license.locked)));
   handle("license:status", () => license.status());
   // Validation failures are normal user input, so they come back as data instead of an IPC exception.
   handle("license:activate", (_t, key: unknown) => {

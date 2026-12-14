@@ -3,7 +3,7 @@ import { isPremium, isUnlocked, onLicense, openSupport } from "./support.js";
 
 const KEY = "ab-ui-theme";
 export const THEMES = [
-  { id: "glass", name: "Glass", note: "The default. Thick liquid glass over your own wallpaper. Light or dark with your system; the pointer stirs the water.", x: true },
+  { id: "glass", name: "Glass", note: "The default. One seamless sheet of liquid glass over your desktop. Light or dark with your system; the pointer stirs the water.", x: true },
   { id: "manga", name: "Manga", note: "Cream paper, ink panels, red spot colour. Dots swell and ripple." },
   { id: "claw", name: "Claw", note: "Gray ground, black bars, LCD cabinet. A heavy claw on a rail." },
   { id: "dada", name: "Dada", note: "Flat colour sheets, serif and grotesque. Hard-cut square tiles." },
@@ -57,7 +57,7 @@ function applyNow(name) {
 
 export function setTheme(name, origin) {
   if (!ids.includes(name) || name === current) return;
-  if (isPremium(name) && !isUnlocked()) { toggleMenu(false); void openSupport(); return; }
+  if (isPremium(name) && !isUnlocked()) { toggleMenu(false); say(`${THEMES.find((t) => t.id === name).name} is coming soon`); return; } // collector themes are not available yet
   const label = THEMES.find((t) => t.id === name).name;
   if (document.startViewTransition && !reduce) {
     const r = (origin ?? button).getBoundingClientRect();
@@ -76,7 +76,12 @@ function paintMenu() {
   if (!menu.childElementCount) return;
   for (const node of menu.querySelectorAll(".theme-opt[data-id]")) {
     node.setAttribute("aria-checked", String(node.dataset.id === current));
-    node.classList.toggle("locked", isPremium(node.dataset.id) && !isUnlocked());
+    const locked = isPremium(node.dataset.id) && !isUnlocked();
+    node.classList.toggle("locked", locked);
+    node.disabled = locked; // not clickable, not focusable, until the Collector Pack ships
+    node.setAttribute("aria-disabled", String(locked));
+    const tick = node.querySelector(".tick");
+    if (tick) tick.textContent = locked ? "SOON" : isPremium(node.dataset.id) ? "♥" : "●";
   }
 }
 
@@ -84,7 +89,7 @@ function buildMenu() {
   menu.append(el("h3", "", "Themes"));
   let grouped = false;
   for (const t of THEMES) {
-    if (t.premium && !grouped) { grouped = true; menu.append(el("h3", "group", "Collector Pack · supporter")); }
+    if (t.premium && !grouped) { grouped = true; menu.append(el("h3", "group", "Collector Pack · coming soon")); }
     const item = el("button", "theme-opt");
     item.type = "button";
     item.setAttribute("role", "menuitemradio");

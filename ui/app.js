@@ -4,6 +4,10 @@ import { initPageTheme, togglePageTheme } from "./pageTheme.js";
 import { initThemes, setTheme, THEMES } from "./themes.js";
 import { onSettled, onSnapshot, openPanel, refresh, togglePanel } from "./panel.js";
 import { initShield, paintShield } from "./shield.js";
+import { initDownloads } from "./downloads.js";
+import { initPrefs } from "./prefs.js";
+import { initGlassFx } from "./glassFx.js";
+import { initSettings, openSettings } from "./settings.js";
 import "./notify.js";
 import { initViewport } from "./viewport.js";
 import { initWorkspace, workspaceCommands } from "./workspace.js";
@@ -144,6 +148,9 @@ urlEl.addEventListener("focus", () => urlEl.select());
 $("#new-tab").addEventListener("click", () => guarded(() => api.createTab("")));
 $("#new-incognito").addEventListener("click", () => guarded(() => api.createTab("", true)));
 initShield();
+initDownloads();
+initPrefs().then(initSettings);
+initGlassFx();
 $("#back").addEventListener("click", () => active() && guarded(() => api.goBack(state.activeId)));
 $("#forward").addEventListener("click", () => active() && guarded(() => api.goForward(state.activeId)));
 $("#reload").addEventListener("click", () => {
@@ -306,6 +313,7 @@ api.onCommand((command) => {
   else if (command === "panel-console") openPanel("console");
   else if (command === "toggle-terminal") toggleTerminal();
   else if (command === "toggle-page-theme") void togglePageTheme();
+  else if (command === "settings") void openSettings();
   else if (command === "palette") {
     paletteInput.value = ""; matches = COMMANDS; cursor = 0; paintPalette();
     void openModal(palette).then(() => paletteInput.focus());

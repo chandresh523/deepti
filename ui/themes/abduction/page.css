@@ -1,0 +1,20 @@
+/* ABDUCTION · page — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/controls.css ---- */
+/* ---- ABDUCTION: focus drops a sheet of light into the field; buttons levitate and throw a pale ground shadow ---- */
+html[data-theme="abduction"] :is(.omnibox, .search form)::after {
+  inset: 0; clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); opacity: 0; transition: opacity 420ms var(--ease);
+  background: linear-gradient(180deg, rgba(223, 237, 223, 0.32), rgba(223, 237, 223, 0.02) 80%);
+}
+
+html[data-theme="abduction"] :is(.omnibox, .search form):focus-within::after { opacity: 1; animation: ab-sheet 520ms var(--ease) both; }
+
+html[data-theme="abduction"] :is(.ghost, .agent-button, .search button):hover:not(:disabled) { transform: translateY(-3px); filter: drop-shadow(0 7px 5px rgba(223, 237, 223, 0.22)); }
+
+html[data-theme="abduction"] :is(.ghost, .tab:not(.active), .agent-button, .search button) { --hl: rgba(223, 237, 223, 0.22); }
+
+/* ---- from ui/tx/cursor.css ---- */
+/* abduction: the beam's footprint, a flat pale ellipse under the dot */
+#ab-cursor[data-theme="abduction"] { --cc: #dfeddf; --cd: #dfeddf; --cw: 46px; --ch: 14px; --cf: radial-gradient(ellipse, rgba(223, 237, 223, 0.3), transparent 70%); }
+
+#ab-cursor[data-theme="abduction"][data-state="link"] .c-ring::before { --cw: 64px; --ch: 20px; }

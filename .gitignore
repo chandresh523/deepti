@@ -11,3 +11,10 @@ leaderboard/node_modules/
 leaderboard/.wrangler/
 *.tmp.mjs
 .mcp.json
+release/
+.claude/
+.playwright-mcp/
+release-beta/
+*.pem
+.env
+.env.*

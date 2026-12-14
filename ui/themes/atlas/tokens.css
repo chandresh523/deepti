@@ -1,0 +1,16 @@
+/* ATLAS · tokens — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/tokens.css ---- */
+/* ---- ATLAS · atlasmotion.com — engineering drawing: 24-column hairlines, an exploded motor ---- */
+html[data-theme="atlas"] {
+  color-scheme: dark;
+  --ground: #181818; --paper: #1d1d1d; --paper-2: #262626; --surface: #212121;
+  --ink: #eee8e8; --char: #c9c4c4; --char-2: #a0a0a0; --red: #f65893; --on-red: #181818;
+  --line: #eee8e824; --field: #121211; --veil: #181818a6; --veil-blur: blur(4px);
+  --tab-bg: transparent; --tab-ink: #c9c4c4; --tab-hover: #eee8e814; --tab-act-bg: #eee8e8; --tab-act-ink: #181818;
+  --bar-bg: #121211; --bar-ink: #eee8e8; --themes-edge: #eee8e8;
+  --f-display: "AB Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --f-body: "AB Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --f-mono: "AB Geist Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 2px; --rs: 2px; --tab-r: 0px; --track: 0.08em; --ease: cubic-bezier(0.76, 0, 0.24, 1);
+}

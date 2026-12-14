@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deepti — the browser your coding agent can use</title>
+<meta name="description" content="A local-first macOS browser with a built-in studio and an MCP bridge, so Claude Code, Codex and Gemini can open, read and test your app while you watch.">
+<meta name="color-scheme" content="dark light">
+<meta property="og:title" content="Deepti">
+<meta property="og:description" content="The browser your coding agent can use. Local-first, built for macOS.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2311141d'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%237fb0ff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b0d12;--ink:#f3f5fa;--mute:#a4abbb;--line:#ffffff1f;--wash:#ffffff0d;--acc:#7fb0ff}
+@media (prefers-color-scheme:light){:root{--bg:#f4f5f8;--ink:#10131a;--mute:#555d6e;--line:#0000001f;--wash:#0000000a;--acc:#1f4fc4}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 ui-sans-serif,-apple-system,"SF Pro Text","Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.glow{position:fixed;inset:-20vmax;z-index:-1;background:radial-gradient(40vmax 30vmax at 20% 10%,#7fb0ff26,transparent 60%),radial-gradient(38vmax 30vmax at 85% 30%,#d79bff1f,transparent 60%),radial-gradient(40vmax 30vmax at 50% 95%,#ffb87a1a,transparent 60%);animation:drift 28s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(-3vmax,2vmax,0) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.glow{animation:none}html{scroll-behavior:auto}}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+nav b{font:700 15px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.04em}
+nav a{color:var(--mute);text-decoration:none;font-size:14px;margin-left:22px}
+nav a:hover{color:var(--ink)}
+.hero{padding:9vh 0 6vh}
+.eyebrow{font:600 12px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--acc)}
+h1{font-size:clamp(2.6rem,7.4vw,5.6rem);line-height:.98;letter-spacing:-.045em;margin:.35em 0 .3em;font-weight:760;max-width:13ch}
+.lede{font-size:clamp(1.05rem,2vw,1.3rem);color:var(--mute);max-width:46ch;margin:0 0 1.6em}
+.cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:650;text-decoration:none;border:0;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:var(--wash);color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.meta{margin:14px 0 0;color:var(--mute);font-size:13.5px}
+.shot{margin:7vh 0 0;border:1px solid var(--line);border-radius:22px;background:var(--wash);overflow:hidden;box-shadow:0 40px 120px -40px #000a}
+.shot img{display:block;width:100%;height:auto}
+.shot[hidden]{display:none!important}
+.shot.empty{aspect-ratio:16/10;display:grid;place-items:center;color:var(--mute);font-size:14px}
+section{padding:9vh 0 0}
+h2{font-size:clamp(1.7rem,4vw,2.6rem);letter-spacing:-.03em;line-height:1.08;margin:0 0 .6em;max-width:20ch}
+.grid{display:grid;gap:0;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));border-top:1px solid var(--line)}
+.grid>div{padding:26px 26px 28px 0;border-bottom:1px solid var(--line)}
+.grid h3{margin:0 0 .4em;font-size:1.05rem;letter-spacing:-.01em}
+.grid p{margin:0;color:var(--mute);font-size:15px}
+pre{margin:18px 0 0;padding:18px 20px;border-radius:14px;background:var(--wash);border:1px solid var(--line);overflow:auto;font:13.5px/1.7 ui-monospace,"SF Mono",Menlo,monospace}
+pre i{color:var(--mute);font-style:normal}
+.two{display:grid;gap:36px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+.two p{color:var(--mute);margin:.2em 0 1em}
+details{border-top:1px solid var(--line);padding:18px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:620;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--mute)}
+details[open] summary::after{content:"–"}
+details p{color:var(--mute);margin:.7em 0 0}
+code{font:.92em ui-monospace,"SF Mono",Menlo,monospace;background:var(--wash);padding:.1em .4em;border-radius:6px}
+footer{padding:12vh 0 6vh;color:var(--mute);font-size:14px}
+footer .row{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;border-top:1px solid var(--line);padding-top:24px}
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<div class="wrap">
+  <nav aria-label="Main"><b>DEEPTI</b><div><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a></div></nav>
+
+  <header class="hero">
+    <div class="eyebrow">For macOS · Local-first · Free</div>
+    <h1>The browser your coding agent can use.</h1>
+    <p class="lede">Claude Code, Codex and Gemini get a real browser they can open, read, click and test. You get a studio around the project they’re working on, and you watch it all happen in one window.</p>
+    <div class="cta">
+      <a class="btn" id="download" href="#download-help" data-dl>Download for macOS <span aria-hidden="true">↓</span></a>
+      <a class="btn ghost" href="#how">See how it works</a>
+    </div>
+    <p class="meta" id="meta">Apple Silicon · macOS 12 or later · <span id="ver">version 0.3.0</span></p>
+    <div class="shot empty" id="shot" hidden role="img" aria-label="Deepti window showing the Studio next to a web page"></div>
+  </header>
+
+  <section id="how">
+    <div class="eyebrow">What you get</div>
+    <h2>One window for the page, the project and the agent.</h2>
+    <div class="grid">
+      <div><h3>A browser agents can drive</h3><p>Your agent connects over MCP and can open pages, read them as plain text, click, and report console and network errors back to you.</p></div>
+      <div><h3>Studio around your project</h3><p>Open a folder, press Start, and its dev server opens in a tab. Code editor, a live project graph, replayable flows and restore points sit beside it.</p></div>
+      <div><h3>A terminal that points here</h3><p>Agents started in the built-in terminal use this browser instead of opening Chrome. Codex and Gemini ask once before connecting.</p></div>
+      <div><h3>Glass, and other looks</h3><p>A see-through liquid-glass theme by default, plus Manga and Claw, with more themes for supporters. Light and dark follow your Mac.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="two">
+      <div>
+        <div class="eyebrow">Works with your agent</div>
+        <h2>Open the terminal. Type <code>claude</code>.</h2>
+        <p>Inside Deepti’s terminal, Claude Code starts with the browser already attached. Ask “how does my app look?” and it opens the page here, where you can see it.</p>
+        <p>Using an agent outside the app? Connect it once with one line:</p>
+      </div>
+      <pre aria-label="Example commands"><i># Claude Code</i>
+claude mcp add agent-browser -- node "/Applications/Deepti.app/…/mcp/stdio.js"
+
+<i># the Connect panel in the app shows the exact line for</i>
+<i># Claude Code, Codex and Gemini CLI</i></pre>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="eyebrow">Privacy</div>
+    <h2>It runs on your machine and stays there.</h2>
+    <div class="grid">
+      <div><h3>No account, no cloud</h3><p>Nothing to sign up for. Your projects, history and the project graph are stored locally in your home folder.</p></div>
+      <div><h3>Privacy Shield</h3><p>Blocks trackers and ads, strips tracking parameters, and wipes private tabs when you close them.</p></div>
+      <div><h3>The bridge is local and locked</h3><p>The agent bridge listens on 127.0.0.1 only and needs a private token that lives in a file only you can read.</p></div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="eyebrow">Questions</div>
+    <h2>Before you install</h2>
+    <details id="download-help"><summary>macOS says it can’t verify the app. Is that normal?</summary>
+      <p>Yes, for now. This build isn’t signed with an Apple Developer ID, so macOS shows a warning the first time. Open the app once, then go to <strong>System Settings → Privacy &amp; Security</strong>, scroll down, and choose <strong>Open Anyway</strong>. You only need to do this once. If you’d rather not, don’t install it. The source is in the repository so you can read or build it yourself.</p></details>
+    <details><summary>Which Macs does it run on?</summary><p>Apple Silicon Macs (M1 and newer) on macOS 12 or later. There is no Windows or Linux build yet.</p></details>
+    <details><summary>Which agents work with it?</summary><p>Claude Code works with no setup inside the built-in terminal. Codex CLI and Gemini CLI connect after a one-time yes in the terminal. Any other MCP-capable agent can use the one-line command from the Connect panel.</p></details>
+    <details><summary>Does it send my data anywhere?</summary><p>No account, no analytics. Pages you visit load from their own sites as in any browser, and the agents you choose to run talk to their own services.</p></details>
+  </section>
+
+  <footer>
+    <div class="row"><span>Deepti <span id="ver2">0.3.0</span></span><span><a id="src" href="#">Source</a> · <a id="rel" href="#">All releases</a></span></div>
+  </footer>
+</div>
+<script>
+/* Set these once the release is published. The page works without them (the button scrolls to the install notes). */
+const RELEASE = { repo: "", dmg: "", version: "0.3.0", screenshot: "" };
+const dl = document.getElementById("download");
+if (RELEASE.dmg) { dl.href = RELEASE.dmg; dl.removeAttribute("data-dl"); }
+if (RELEASE.repo) { document.getElementById("src").href = RELEASE.repo; document.getElementById("rel").href = RELEASE.repo + "/releases"; }
+document.getElementById("ver").textContent = "version " + RELEASE.version;
+document.getElementById("ver2").textContent = RELEASE.version;
+const shot = document.getElementById("shot"), img = new Image();
+if (RELEASE.screenshot) { img.alt = ""; img.onload = () => { shot.hidden = false; shot.classList.remove("empty"); shot.replaceChildren(img); }; img.src = RELEASE.screenshot; }
+dl.addEventListener("click", (e) => { if (dl.hasAttribute("data-dl")) { e.preventDefault(); const d = document.getElementById("download-help"); d.open = true; d.scrollIntoView({ behavior: "smooth", block: "center" }); } });
+</script>
+</body>
+</html>

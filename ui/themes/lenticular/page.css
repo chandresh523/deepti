@@ -1,0 +1,13 @@
+/* LENTICULAR · page — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/controls.css ---- */
+/* ---- LENTICULAR: fine lens stripes slide under the pointer, so the control shimmers like a printed card ---- */
+html[data-theme="lenticular"] :is(.omnibox, .search form) { background-image: repeating-linear-gradient(90deg, transparent 0 3px, rgba(0, 0, 0, 0.055) 3px 4px); background-position: calc(var(--px, 0.5) * 28px) 0; transition: background-position 220ms var(--ease), border-color 180ms; }
+
+html[data-theme="lenticular"] :is(.ghost, .tab:not(.active), .search button) { --hl: rgba(0, 0, 0, 0.12); }
+
+html[data-theme="lenticular"] .agent-button { background-image: repeating-linear-gradient(90deg, transparent 0 3px, rgba(255, 255, 255, 0.16) 3px 4px); background-position: calc(var(--px, 0.5) * 28px) 0; }
+
+/* ---- from ui/tx/cursor.css ---- */
+/* lenticular: a small card that tilts with speed */
+#ab-cursor[data-theme="lenticular"] { --cc: var(--ink); --cd: var(--ink); --cr: 3px; --cw: 26px; --ch: 18px; --cf: repeating-linear-gradient(90deg, transparent 0 2px, rgba(0, 0, 0, 0.12) 2px 3px); }

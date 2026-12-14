@@ -224,7 +224,8 @@ function apply(o) {
 
 const openFolder = () => guarded(async () => apply(await api.projectOpen()));
 const select = (path) => guarded(async () => apply(await api.projectSelect(path)));
-const startProject = () => guarded(async () => { S.logs.set(S.current, []); S.runs.set(S.current, await api.projectStart(S.current)); paintProject(); paintLogs(); });
+const opening = new Set(); // projects started from here that should open in the browser the moment their address appears
+const startProject = () => guarded(async () => { opening.add(S.current); S.logs.set(S.current, []); S.runs.set(S.current, await api.projectStart(S.current)); paintProject(); paintLogs(); });
 const stopProject = () => guarded(async () => { S.runs.set(S.current, await api.projectStop(S.current)); paintProject(); });
 const openSide = () => guarded(async () => { await api.projectOpenSide(S.current); say("Opened in a new tab"); });
 
@@ -263,6 +264,9 @@ export function studioRoot() {
     const had = S.runs.get(state.path)?.url;
     S.runs.set(state.path, state);
     if (state.url && !had && state.path === S.current) say(`Dev server is up at ${state.url}`);
+    // wait a moment so a better address (the UI, not the API) can replace the first one the server printed
+    if (state.url && opening.delete(state.path)) setTimeout(() => void guarded(async () => { const now = S.runs.get(state.path); if (!now?.running || !now.url) return; await api.projectOpenSide(state.path); say(`Opened ${now.url} in a new tab`); }), 2500);
+    else if (!state.running) opening.delete(state.path);
     paintProject();
     paintRecent();
   });

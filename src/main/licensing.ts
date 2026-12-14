@@ -16,8 +16,18 @@ export const LICENSE_PUBLIC_KEY = "MCowBQYDK2VwAyEASUUhF/aNPmyjZ5WXBYri6FxasCqoJ
 /** The paid Collector Pack: nine themes, each with its own New Tab game. Glass (the default), Manga, Claw and Dada stay free. */
 export const PREMIUM_THEMES: readonly string[] = ["oryzo", "abduction", "aday", "atelier", "geode", "lenticular", "spec", "glyph", "atlas"];
 /** The theme a request may actually get: Collector Pack themes fall back to Glass (the free default) without a licence. */
-export const allowedTheme = (name: unknown, unlocked: boolean): unknown => (isPremiumTheme(name) && !unlocked ? "glass" : name);
-export const isPremiumTheme = (name: unknown): boolean => typeof name === "string" && PREMIUM_THEMES.includes(name);
+export const allowedTheme = (name: unknown, unlocked: boolean, locked: readonly string[] = PREMIUM_THEMES): unknown => (isPremiumTheme(name, locked) && !unlocked ? "glass" : name);
+export const isPremiumTheme = (name: unknown, locked: readonly string[] = PREMIUM_THEMES): boolean => typeof name === "string" && locked.includes(name);
+
+/**
+ * Which build this is. "standard" is the public download: Glass (default), Manga and Claw are free, every other theme waits for a licence.
+ * "beta" ships with every theme open and no key needed. Unset (development, tests) keeps the original split: Dada free, Collector Pack locked.
+ * It is stamped into the packaged package.json by the build script, so one source tree makes both downloads.
+ */
+export type Edition = "standard" | "beta";
+export const EDITION_LOCKED: Record<Edition, readonly string[]> = { standard: ["dada", ...PREMIUM_THEMES], beta: PREMIUM_THEMES };
+export const lockedThemes = (edition?: Edition): readonly string[] => (edition ? EDITION_LOCKED[edition] : PREMIUM_THEMES);
+export const readEdition = (value: unknown): Edition | undefined => (value === "standard" || value === "beta" ? value : undefined);
 
 /** Donate links are opened in the system browser, so only https URLs on known donation hosts are accepted. */
 const DONATE_HOSTS = ["polar.sh", "ko-fi.com", "razorpay.me", "rzp.io", "razorpay.com", "buymeacoffee.com", "github.com"];
@@ -65,7 +75,7 @@ export function parseLicenseKey(raw: unknown, opts: ParseOptions = {}): ParseRes
 
 export interface LicenseStatus {
   unlocked: boolean;
-  kind: "signed" | "dev" | null;
+  kind: "signed" | "dev" | "beta" | null;
   holder: string | null;
   error: string | null;
   donateUrl: string | null;
@@ -81,7 +91,7 @@ export class LicenseManager {
 
   constructor(
     private readonly file = path.join(userDir(), "license.json"),
-    private readonly opts: { publicKey?: string; allowDev?: boolean; env?: Record<string, string | undefined>; now?: () => number } = {},
+    private readonly opts: { publicKey?: string; allowDev?: boolean; env?: Record<string, string | undefined>; now?: () => number; edition?: Edition } = {},
   ) {
     this.load();
   }
@@ -111,7 +121,9 @@ export class LicenseManager {
     if (process.platform !== "win32") fs.chmodSync(this.file, 0o600);
   }
 
-  get unlocked(): boolean { return this.result?.ok === true; }
+  get unlocked(): boolean { return this.opts.edition === "beta" || this.result?.ok === true; }
+  /** Themes that still need a licence in this edition (see Edition). */
+  get locked(): readonly string[] { return lockedThemes(this.opts.edition); }
 
   donateUrl(): string | null {
     return cleanDonateUrl((this.opts.env ?? process.env).AGENT_BROWSER_DONATE_URL) ?? cleanDonateUrl(this.stored.donateUrl);
@@ -119,13 +131,14 @@ export class LicenseManager {
 
   status(): LicenseStatus {
     const r = this.result;
+    const beta = this.opts.edition === "beta";
     return {
-      unlocked: r?.ok === true,
-      kind: r?.ok ? r.kind : null,
-      holder: r?.ok ? r.payload.sub : null,
+      unlocked: beta || r?.ok === true,
+      kind: beta ? "beta" : r?.ok ? r.kind : null,
+      holder: beta ? "beta testers" : r?.ok ? r.payload.sub : null,
       error: r && !r.ok ? r.error : null,
       donateUrl: this.donateUrl(),
-      premiumThemes: [...PREMIUM_THEMES],
+      premiumThemes: [...this.locked],
     };
   }
 

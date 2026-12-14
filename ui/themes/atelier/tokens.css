@@ -1,0 +1,25 @@
+/* ATELIER · tokens — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/tokens.css ---- */
+/* ---- ATELIER · capezzonearchitecture.com — paper, ink, hairlines, a drawn plan ---- */
+html[data-theme="atelier"] {
+  color-scheme: light;
+  --ground: #f4f4f2; --paper: #f4f4f2; --paper-2: #e9e9e6; --surface: #ffffff;
+  --ink: #141414; --char: #3d3d3d; --char-2: #626262; --red: #141414; --on-red: #f4f4f2;
+  --line: #14141429; --field: #ffffff; --veil: #f4f4f2e0; --veil-blur: blur(6px);
+  --tab-bg: transparent; --tab-ink: #3d3d3d; --tab-hover: #14141412; --tab-act-bg: transparent; --tab-act-ink: #141414;
+  --bar-bg: #f4f4f2; --bar-ink: #141414; --themes-edge: #141414;
+  --f-display: "AB Cormorant Garamond", "Ivy Mode", "Didot", "Bodoni 72", "Times New Roman", serif;
+  --f-body: "AB Poppins", "Avenir Next", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono: "AB Poppins", "Avenir Next", "Helvetica Neue", sans-serif;
+  --r: 0px; --rs: 0px; --tab-r: 0px; --track: 0.28em; --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-theme="atelier"][data-incognito="true"] {
+  color-scheme: dark;
+  --ground: #0a0a0a; --paper: #0a0a0a; --paper-2: #151515; --surface: #121212;
+  --ink: #f4f4f2; --char: #cfcfcf; --char-2: #a3a3a3; --red: #f4f4f2; --on-red: #0a0a0a;
+  --line: #ffffff38; --field: #121212; --veil: #0a0a0ae0;
+  --tab-ink: #cfcfcf; --tab-hover: #ffffff14; --tab-act-ink: #f4f4f2;
+  --bar-bg: #0a0a0a; --bar-ink: #f4f4f2; --themes-edge: #f4f4f2;
+}

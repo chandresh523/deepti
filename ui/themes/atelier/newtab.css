@@ -1,0 +1,8 @@
+/* ATELIER · newtab — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/newtab-x.css ---- */
+html[data-theme="atelier"] h1 { font-weight: 300; letter-spacing: -0.02em; text-transform: uppercase; }
+
+html[data-theme="atelier"] .panel, html[data-theme="atelier"] form, html[data-theme="atelier"] .links a { border-radius: 0; }
+
+html[data-theme="atelier"] .panel { border-color: var(--ink); }

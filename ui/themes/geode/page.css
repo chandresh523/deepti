@@ -1,0 +1,30 @@
+/* GEODE · page — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/controls.css ---- */
+/* ---- GEODE: an iridescent facet runs round the field on focus; buttons catch a highlight that follows the pointer ---- */
+html[data-theme="geode"] :is(.omnibox, .search form)::before {
+  inset: -2px; border-radius: inherit; padding: 2px; opacity: 0; transition: opacity 360ms var(--ease);
+  background: conic-gradient(from var(--spin), #ff9ac1, #7b5cf0, #f26a3d, #ffd0e2, #7b5cf0, #ff9ac1);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+
+html[data-theme="geode"] :is(.omnibox, .search form):focus-within::before { opacity: 1; animation: ab-spin 5s linear infinite; }
+
+html[data-theme="geode"] :is(.ghost, .tab:not(.active), .search button) { --hl: rgba(255, 255, 255, 0.85); }
+
+html[data-theme="geode"] .agent-button:hover { filter: brightness(1.14) saturate(1.2); }
+
+/* Geode contrast: white labels need a deep fill (the hover highlight in controls.css is a white radial, so the fill is a colour, not an image). */
+html[data-theme="geode"] .search button { background-color: #7a3bc4 !important; color: #fff !important; font-weight: 800; --hl: rgba(255, 255, 255, 0.28); }
+
+html[data-theme="geode"] .search button:hover { background-color: #b02e75 !important; }
+
+html[data-theme="geode"] .cta { background-color: #9a3a7a !important; background-image: none !important; color: #fff; text-shadow: 0 1px 1px #0004; }
+
+html[data-theme="geode"] .st-msg.flash { color: var(--ink); }
+
+/* ---- from ui/tx/cursor.css ---- */
+/* geode: a faceted gem that leans into its motion */
+#ab-cursor[data-theme="geode"] { --cc: #7b5cf0; --cd: #ff9ac1; --cr: 3px; --cw: 24px; --cf: linear-gradient(135deg, rgba(255, 154, 193, 0.4), rgba(123, 92, 240, 0.25)); }
+
+#ab-cursor[data-theme="geode"] .c-ring::before { rotate: calc(45deg + var(--rot, 0deg)); }

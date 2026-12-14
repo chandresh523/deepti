@@ -1,0 +1,25 @@
+/* LENTICULAR · tokens — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/tokens.css ---- */
+/* ---- LENTICULAR · orangepanda.nl — black, white, grey; one coloured card travels ---- */
+html[data-theme="lenticular"] {
+  color-scheme: light;
+  --ground: #f5f5f5; --paper: #ffffff; --paper-2: #ececec; --surface: #ffffff;
+  --ink: #000000; --char: #333333; --char-2: #595959; --red: #000000; --on-red: #ffffff;
+  --line: #00000026; --field: #ffffff; --veil: #f5f5f5d9; --veil-blur: blur(8px);
+  --tab-bg: #0000000a; --tab-ink: #000; --tab-hover: #00000017; --tab-act-bg: #000; --tab-act-ink: #fff;
+  --bar-bg: #000; --bar-ink: #fff; --themes-edge: #fff;
+  --f-display: "AB Inter", "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
+  --f-body: "AB Inter", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono: "AB Inter", "SF Pro Text", "Helvetica Neue", sans-serif;
+  --r: 5px; --rs: 2px; --tab-r: 2px; --track: -0.01em;
+}
+
+html[data-theme="lenticular"][data-incognito="true"] {
+  color-scheme: dark;
+  --ground: #080808; --paper: #101010; --paper-2: #1a1a1a; --surface: #101010;
+  --ink: #d0cec4; --char: #b4b2a9; --char-2: #8f8d85; --red: #d0cec4; --on-red: #080808;
+  --line: #ffffff2e; --field: #141414; --veil: #080808d9;
+  --tab-bg: #ffffff0f; --tab-ink: #d0cec4; --tab-hover: #ffffff1f; --tab-act-bg: #d0cec4; --tab-act-ink: #080808;
+  --bar-bg: #000; --bar-ink: #d0cec4;
+}

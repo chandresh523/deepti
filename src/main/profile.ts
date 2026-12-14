@@ -1,6 +1,7 @@
 import { session } from "electron";
 import type { Session } from "electron";
 import { SHARED_PARTITION } from "../domain/incognito";
+import { downloads } from "./downloads";
 import { installFontProtocol } from "./fontProtocol";
 
 /** Sites such as Google block embedded browsers that announce "Electron". */
@@ -16,6 +17,7 @@ export function sharedSession(): Session {
   const shared = session.fromPartition(SHARED_PARTITION, { cache: true });
   presentAsChrome(shared);
   installFontProtocol(shared);
+  downloads.attach(shared, false);
   return shared;
 }
 
@@ -24,6 +26,7 @@ export function incognitoSession(partition: string): Session {
   const ses = session.fromPartition(partition, { cache: false });
   presentAsChrome(ses);
   installFontProtocol(ses);
+  downloads.attach(ses, true);
   return ses;
 }
 

@@ -1,0 +1,21 @@
+/* ADAY · page — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/controls.css ---- */
+/* ---- A DAY: the field is a pill of sky; focus sends a slow band of light across it; hover warms like sun on a window ---- */
+html[data-theme="aday"] :is(.omnibox, .search form) { border-radius: 999px; background-image: linear-gradient(90deg, color-mix(in srgb, var(--ground) 40%, transparent), color-mix(in srgb, var(--paper) 70%, transparent)); }
+
+html[data-theme="aday"] :is(.omnibox, .search form)::after {
+  inset: 0; border-radius: inherit; opacity: 0; background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--red) 24%, transparent) 50%, transparent 70%); background-size: 60% 100%; background-repeat: no-repeat;
+}
+
+html[data-theme="aday"] :is(.omnibox, .search form):focus-within::after { opacity: 1; animation: ab-shimmer 2.4s var(--ease) infinite; }
+
+html[data-theme="aday"] :is(.ghost, .tab:not(.active), .agent-button, .search button) { --hl: color-mix(in srgb, var(--red) 34%, transparent); }
+
+html[data-theme="aday"] #url { font-family: var(--f-body); letter-spacing: 0.01em; }
+
+/* ---- from ui/tx/cursor.css ---- */
+/* aday: a small sun with a halo */
+#ab-cursor[data-theme="aday"] { --cc: color-mix(in srgb, var(--red) 70%, transparent); --cd: #ffb454; --cw: 34px; --cf: radial-gradient(circle, rgba(255, 190, 90, 0.35), transparent 72%); }
+
+#ab-cursor[data-theme="aday"] .c-ring::before { border-width: 0; }

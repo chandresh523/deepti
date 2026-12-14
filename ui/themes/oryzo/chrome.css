@@ -1,0 +1,31 @@
+/* ORYZO · chrome — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/themes-a.css ---- */
+/* ORYZO · ABDUCTION · A DAY — what each adds on top of tokens.css + chrome.css */
+
+/* ---------- ORYZO: frosted brown glass, dotted rules, caps labels, a pulsing call to action ---------- */
+html[data-theme="oryzo"] { --btn-case: uppercase; --btn-track: 0.14em; --omni-r: 999px; --tab-r: 10px; }
+
+html[data-theme="oryzo"] .chrome { border-bottom: 1px dotted var(--line); }
+
+html[data-theme="oryzo"] .tab { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-color: var(--line); }
+
+html[data-theme="oryzo"] .tab-title { font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; }
+
+html[data-theme="oryzo"] .tab.active::before { height: 2px; background: var(--red); }
+
+html[data-theme="oryzo"] .omnibox { background: color-mix(in srgb, var(--ink) 7%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+
+html[data-theme="oryzo"] .agent-button:hover { animation: oz-pulse 900ms var(--ease) infinite; }
+
+html[data-theme="oryzo"] .statusbar { border-top: 1px dotted var(--line); }
+
+html[data-theme="oryzo"] .st-state::before { content: "* "; }
+
+html[data-theme="oryzo"] .panel-top h2, html[data-theme="oryzo"] dialog h2 { font-weight: 500; letter-spacing: -0.01em; }
+
+html[data-theme="oryzo"] .panel-top h2::after, html[data-theme="oryzo"] dialog h2::after { content: ""; display: block; margin-top: 10px; border-top: 1px dotted var(--line); }
+
+html[data-theme="oryzo"] .agent-panel, html[data-theme="oryzo"] dialog { background: color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); }
+
+html[data-theme="oryzo"] .ref:hover, html[data-theme="oryzo"] .sp-card:hover { border-color: var(--red); }

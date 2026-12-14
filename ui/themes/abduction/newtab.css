@@ -1,0 +1,4 @@
+/* ABDUCTION · newtab — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/newtab-x.css ---- */
+html[data-theme="abduction"] h1 { font-weight: 300; letter-spacing: 0.02em; text-transform: uppercase; font-size: clamp(40px, 6.4vw, 96px); }

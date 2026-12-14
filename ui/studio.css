@@ -128,3 +128,7 @@ html[data-mode="vibe"] .shield-btn { padding: 0; width: 32px; justify-content: c
 .vibe-btn[aria-pressed="true"]#vibe-record .rec-dot { background: currentColor; animation: rec-pulse 1.1s ease-in-out infinite; }
 @keyframes rec-pulse { 50% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .vibe-btn[aria-pressed="true"]#vibe-record .rec-dot { animation: none; } }
+
+/* Full screen for the studio pane (Graph, Flows, Code): the browser and splitter step aside. */
+.stage.studio-max > .left, .stage.studio-max > .splitter { display: none; }
+.stage.studio-max > .studio-pane { flex: 1 1 0; width: auto !important; }

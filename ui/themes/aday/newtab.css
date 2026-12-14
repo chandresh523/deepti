@@ -1,0 +1,4 @@
+/* ADAY · newtab — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/newtab-x.css ---- */
+html[data-theme="aday"] h1 { font-weight: 400; text-transform: uppercase; letter-spacing: 0.1em; font-size: clamp(40px, 6.6vw, 100px); }

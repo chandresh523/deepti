@@ -1,0 +1,6 @@
+/* ORYZO · newtab — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/newtab-x.css ---- */
+html[data-theme="oryzo"] .panel { border-style: dotted; }
+
+html[data-theme="oryzo"] h1 { text-transform: uppercase; letter-spacing: -0.03em; }

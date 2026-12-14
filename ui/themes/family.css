@@ -1,0 +1,14 @@
+/* THEME TOKENS for the nine collector themes. One block per theme (+ its dark room / sky variants).
+   Read by the chrome (index.html), the new-tab page and, inlined, the error page.
+   Contract (same names the manga base already uses): --ground --paper --paper-2 --surface --ink --char --char-2 --red
+   Extras: --on-red (text on the accent) --line (hairline) --field (input fill) --veil (glass behind the chrome)
+           --tab-* --bar-* --f-display/--f-body/--f-mono --r/--rs (radii) --bw (border) --track (label tracking). */
+@property --bs { syntax: "*"; inherits: false; }
+
+html[data-fam="x"] {
+  --bw: 1px; --r: 12px; --rs: 8px; --rp: 999px; --track: 0.14em; --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --shadow: none; --tone: none; --tone-fine: none; --hatch: none;
+  --veil: transparent; --veil-blur: none; --ring: var(--red);
+  --sans: var(--f-body); --display: var(--f-display); --mono: var(--f-mono); --jp: var(--f-body);
+  font-family: var(--f-body);
+}

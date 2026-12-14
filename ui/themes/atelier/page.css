@@ -1,0 +1,27 @@
+/* ATELIER · page — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/controls.css ---- */
+/* ---- ATELIER: a drawn rule. The underline is pen-drawn left to right on focus; buttons are text that underlines itself ---- */
+html[data-theme="atelier"] :is(.omnibox, .search form)::after { left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform 640ms var(--ease); }
+
+html[data-theme="atelier"] :is(.omnibox, .search form):focus-within::after { transform: scaleX(1); }
+
+html[data-theme="atelier"] .search form { border: 0; border-bottom: 1px solid var(--ink); background: transparent; }
+
+html[data-theme="atelier"] :is(.ghost, .agent-button, .search button) { background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-position: 0 100%; background-size: 0 1px; transition: background-size 420ms var(--ease), letter-spacing 420ms var(--ease), color 160ms; }
+
+html[data-theme="atelier"] :is(.ghost, .agent-button, .search button):hover:not(:disabled) { background-size: 100% 1px; }
+
+html[data-theme="atelier"] :is(.agent-button, .search button):hover { letter-spacing: 0.22em; }
+
+html[data-theme="atelier"] .agent-button { background-color: transparent; color: var(--ink); border: 1px solid var(--ink); }
+
+html[data-theme="atelier"] .agent-button:hover { background-color: var(--ink); color: var(--paper); }
+
+/* ---- from ui/tx/cursor.css ---- */
+/* atelier: drafting crosshair with coordinates */
+#ab-cursor[data-theme="atelier"] { --cd: transparent; --cc: transparent; }
+
+#ab-cursor[data-theme="atelier"] .c-ring::before { width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 0; border-radius: 0; background: linear-gradient(var(--ink), var(--ink)) 50% 0 / 1px 15px no-repeat, linear-gradient(var(--ink), var(--ink)) 50% 100% / 1px 15px no-repeat, linear-gradient(var(--ink), var(--ink)) 0 50% / 15px 1px no-repeat, linear-gradient(var(--ink), var(--ink)) 100% 50% / 15px 1px no-repeat; }
+
+#ab-cursor[data-theme="atelier"] .c-dot::before { width: 3px; height: 3px; left: -1.5px; top: -1.5px; border-radius: 0; background: var(--ink); }

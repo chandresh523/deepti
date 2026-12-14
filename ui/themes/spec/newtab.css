@@ -1,0 +1,6 @@
+/* SPEC · newtab — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/newtab-x.css ---- */
+html[data-theme="spec"] .panel { border-style: dashed; border-color: var(--red); }
+
+html[data-theme="spec"] .panel:hover { outline: 1px solid var(--redline); outline-offset: 3px; }

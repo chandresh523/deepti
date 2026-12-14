@@ -23,7 +23,7 @@ export function isAllowedUrl(input: string): boolean {
  * Throws for schemes that could expose local files or run script
  * (file:, javascript:, data:, chrome:, ...).
  */
-export function normalizeBrowserUrl(input: string): string {
+export function normalizeBrowserUrl(input: string, searchUrl: string = SEARCH_URL): string {
   const trimmed = input.trim();
   if (!trimmed) return "about:blank";
   if (/^about:blank$/iu.test(trimmed)) return "about:blank";
@@ -47,7 +47,7 @@ export function normalizeBrowserUrl(input: string): string {
   const looksLikeHost = !/\s/u.test(trimmed)
     && /^[^\s/]+\.[a-z]{2,}(:\d+)?([/?#].*)?$/iu.test(trimmed);
   if (looksLikeHost) return `https://${trimmed}`;
-  return `${SEARCH_URL}${encodeURIComponent(trimmed)}`;
+  return `${searchUrl}${encodeURIComponent(trimmed)}`;
 }
 
 export function parseCpuRate(value: unknown): number {

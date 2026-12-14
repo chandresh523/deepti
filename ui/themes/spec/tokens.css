@@ -1,0 +1,25 @@
+/* SPEC · tokens — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/tokens.css ---- */
+/* ---- SPEC · kerago.co — design-tool inspector: dashed outlines, mono chips, redlines ---- */
+html[data-theme="spec"] {
+  color-scheme: light;
+  --ground: #edeeef; --paper: #f7f8f8; --paper-2: #e3e5e7; --surface: #ffffff;
+  --ink: #000000; --char: #3c4046; --char-2: #565b62; --red: #2457ff; --on-red: #ffffff; --redline: #ff2d55;
+  --line: #d2d4d7; --field: #ffffff; --veil: #edeeefd9; --veil-blur: blur(14px) saturate(1.4);
+  --tab-bg: transparent; --tab-ink: #3c4046; --tab-hover: #0000000d; --tab-act-bg: #fff; --tab-act-ink: #000;
+  --bar-bg: #000; --bar-ink: #f4f4f5; --themes-edge: #2457ff;
+  --f-display: "AB Funnel Display", "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
+  --f-body: "AB Funnel Sans", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono: "AB JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 10px; --rs: 4px; --track: 0.02em;
+}
+
+html[data-theme="spec"][data-incognito="true"] {
+  color-scheme: dark;
+  --ground: #161719; --paper: #1b1c1f; --paper-2: #26272b; --surface: #202124;
+  --ink: #f4f4f5; --char: #d0d2d6; --char-2: #a6a9ae; --red: #6b8cff; --on-red: #000000; --redline: #ff5c7c;
+  --line: #34363a; --field: #202124; --veil: #161719d9;
+  --tab-ink: #d0d2d6; --tab-hover: #ffffff12; --tab-act-bg: #202124; --tab-act-ink: #f4f4f5;
+  --bar-bg: #000; --bar-ink: #f4f4f5; --themes-edge: #6b8cff;
+}

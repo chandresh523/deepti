@@ -1,4 +1,4 @@
-# Agent Browser leaderboard (Cloudflare Workers + D1)
+# Deepti leaderboard (Cloudflare Workers + D1)
 
 ```sh
 cd leaderboard

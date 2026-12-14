@@ -1,0 +1,16 @@
+/* ABDUCTION · tokens — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/tokens.css ---- */
+/* ---- ABDUCTION · exp-abduction.lusion.co — greyscale haze, UFO beam over a crowd ---- */
+html[data-theme="abduction"] {
+  color-scheme: dark;
+  --ground: #1b1a1a; --paper: #222020; --paper-2: #2c2a2a; --surface: #211f1f;
+  --ink: #efefef; --char: #c9c9c9; --char-2: #a3a3a3; --red: #dfeddf; --on-red: #141313;
+  --line: #ffffff24; --field: #ffffff0d; --veil: #1b1a1a73; --veil-blur: blur(10px);
+  --tab-bg: #dfeddf14; --tab-ink: #efefef; --tab-hover: #dfeddf2e; --tab-act-bg: #dfeddf; --tab-act-ink: #141313;
+  --bar-bg: #000; --bar-ink: #dedede; --themes-edge: #dfeddf;
+  --f-display: "AB Hanken Grotesk", "Helvetica Neue", "Avenir Next", sans-serif;
+  --f-body: "AB Hanken Grotesk", "Helvetica Neue", "Avenir Next", system-ui, sans-serif;
+  --f-mono: "AB IBM Plex Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 10px; --rs: 4px; --track: 0.2em; --ease: cubic-bezier(0.09, 1.17, 0.7, 1.01);
+}

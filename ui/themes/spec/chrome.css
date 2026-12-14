@@ -1,0 +1,33 @@
+/* SPEC · chrome — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/themes-c.css ---- */
+/* SPEC · GLYPH · ATLAS */
+
+/* ---------- SPEC: a design tool's inspector. Blue is the accent; pink only ever means spacing ---------- */
+html[data-theme="spec"] { --tab-r: 6px; --btn-r: 999px; --omni-r: 6px; }
+
+html[data-theme="spec"] .tab-title { font: 500 11.5px/1 var(--f-body); }
+
+html[data-theme="spec"] .tab.active { border-color: var(--line); }
+
+html[data-theme="spec"] .tab.active::before { top: auto; bottom: 0; height: 2px; }
+
+html[data-theme="spec"] #url, html[data-theme="spec"] .eyebrow, html[data-theme="spec"] .st-state { font-family: var(--f-mono); }
+
+html[data-theme="spec"] .agent-button { font-family: var(--f-body); font-weight: 600; padding: 0 16px 0 12px; }
+
+html[data-theme="spec"] .panel-top h2, html[data-theme="spec"] dialog h2, html[data-theme="spec"] .sp-head h2 { font-weight: 600; font-size: 26px; letter-spacing: -0.025em; line-height: 1.04; }
+
+html[data-theme="spec"] .meter-track s.on.hot { background: var(--redline); border-color: var(--redline); }
+
+html[data-theme="spec"] .eyebrow { border-radius: 3px; display: inline-block; padding: 2px 6px; background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); letter-spacing: 0.02em; text-transform: none; }
+
+html[data-theme="spec"] .statusbar { background: #000; }
+
+html[data-theme="spec"] .statusbar .st-state { border-radius: 3px; }
+
+html[data-theme="spec"] dialog { border-radius: 18px; }
+
+html[data-theme="spec"] :is(.sp-card, .ref, .intro, .raw, .steps li) { border-radius: 10px; }
+
+html[data-theme="spec"] :is(.sp-card, .ref, .intro):hover { outline: 1px dashed var(--red); outline-offset: 2px; }

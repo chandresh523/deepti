@@ -8,7 +8,7 @@
 .ed-btn:hover, .ed-prob:hover { background: var(--ink); color: var(--paper); }
 .ed-btn:focus-visible, .ed-tab-name:focus-visible, .ed-row:focus-visible, .ed-input:focus-visible, .ed-qo-input:focus-visible, .ed-hit:focus-visible, .ed-prob-row:focus-visible { outline: 3px solid var(--red); outline-offset: -3px; }
 .ed-prob.bad { border-color: var(--red); color: var(--red); }
-.ed-prob.bad:hover { color: var(--paper); background: var(--red); }
+.ed-prob.bad:hover { color: var(--on-red, var(--paper)); background: var(--red); }
 .ed-body { display: grid; grid-template-columns: 210px minmax(0, 1fr); min-height: 0; }
 .ed.side-off .ed-body, .ed.narrow .ed-body { grid-template-columns: minmax(0, 1fr); }
 .ed.side-off .ed-side { display: none; }

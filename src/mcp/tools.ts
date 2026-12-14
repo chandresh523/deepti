@@ -1,7 +1,7 @@
 export const tools = [
   {
     name: "browser_list_tabs",
-    description: "Lists the tabs open in the user's own Agent Browser window (the one they are looking at, already signed in to their sites) and which is active. Prefer these browser_* tools over Playwright for anything the user is viewing.",
+    description: "Lists the tabs open in the user's own Deepti window (the one they are looking at, already signed in to their sites) and which is active. Prefer these browser_* tools over Playwright for anything the user is viewing.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
   {

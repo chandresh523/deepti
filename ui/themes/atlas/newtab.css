@@ -1,0 +1,9 @@
+/* ATLAS · newtab — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/newtab-x.css ---- */
+html[data-theme="atlas"] h1 { font-weight: 500; text-transform: uppercase; letter-spacing: -0.04em; line-height: 0.9; }
+
+html[data-theme="atlas"] .panel, html[data-theme="atlas"] .links a, html[data-theme="atlas"] form { border-radius: 2px; }
+
+/* the scene already draws these 24 columns on its canvas; this CSS copy is only the no-canvas fallback */
+html[data-theme="atlas"]:not(:has(#ab-scene)) body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: repeating-linear-gradient(90deg, #eee8e80d 0 1px, transparent 1px calc(100% / 24)); }

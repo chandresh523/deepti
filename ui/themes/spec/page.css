@@ -1,0 +1,23 @@
+/* SPEC · page — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/controls.css ---- */
+/* ---- SPEC: inspector grammar. A mono chip labels the field, focus draws dashed redlines with end ticks; hover outlines like a selected layer ---- */
+html[data-theme="spec"] .omnibox::before { content: "URL"; left: 8px; top: -7px; padding: 1px 4px; font: 600 8px/1 var(--f-mono); letter-spacing: 0.06em; background: var(--red); color: var(--on-red); border-radius: 2px; }
+
+html[data-theme="spec"] .search form::before { content: "QUERY"; left: 8px; top: -7px; padding: 1px 4px; font: 600 8px/1 var(--f-mono); letter-spacing: 0.06em; background: var(--red); color: var(--on-red); border-radius: 2px; z-index: 2; }
+
+html[data-theme="spec"] :is(.omnibox, .search form):focus-within { outline: 1px dashed var(--redline); outline-offset: 3px; }
+
+html[data-theme="spec"] :is(.omnibox, .search form):focus-within::after { inset: -3px; background: linear-gradient(var(--redline), var(--redline)) left / 1px 100% no-repeat, linear-gradient(var(--redline), var(--redline)) right / 1px 100% no-repeat; }
+
+html[data-theme="spec"] :is(.ghost, .tab:not(.active), .agent-button, .search button):hover:not(:disabled) { outline: 1px dashed var(--red); outline-offset: 2px; }
+
+html[data-theme="spec"] :is(.ghost, .agent-button, .search button):active:not(:disabled) { outline-style: solid; }
+
+/* ---- from ui/tx/cursor.css ---- */
+/* spec: an inspector box with an element label */
+#ab-cursor[data-theme="spec"] { --cc: var(--red); --cd: var(--redline, #ff2d55); --cr: 2px; --cw: 20px; }
+
+#ab-cursor[data-theme="spec"] .c-ring::before { border-style: dashed; }
+
+#ab-cursor[data-theme="spec"][data-state="link"] .c-tag { opacity: 1; }

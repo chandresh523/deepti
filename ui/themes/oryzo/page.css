@@ -1,0 +1,23 @@
+/* ORYZO · page — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/controls.css ---- */
+/* ---- ORYZO: a thermal imprint. Focus lights a glowing rim that runs around the field; hover leaves heat under the pointer, press is a cork stamp ---- */
+html[data-theme="oryzo"] :is(.omnibox, .search form)::before {
+  inset: -2px; border-radius: inherit; padding: 2px; opacity: 0; transition: opacity 320ms var(--ease);
+  background: conic-gradient(from var(--spin), #dc5000, #ffb36b 18%, #dc5000 36%, transparent 58%, #dc5000);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+
+html[data-theme="oryzo"] :is(.omnibox, .search form):focus-within::before { opacity: 1; animation: ab-spin 3.2s linear infinite; }
+
+html[data-theme="oryzo"] :is(.ghost, .tab:not(.active), .agent-button, .search button) { --hl: rgba(220, 80, 0, 0.5); }
+
+html[data-theme="oryzo"] :is(.ghost, .agent-button, .search button):active:not(:disabled) { transform: scale(0.9) !important; filter: brightness(0.82); transition-duration: 60ms; }
+
+html[data-theme="oryzo"] #url { letter-spacing: 0.02em; }
+
+/* ---- from ui/tx/cursor.css ---- */
+/* oryzo: a cork coaster with a heat rim */
+#ab-cursor[data-theme="oryzo"] { --cc: #dc5000; --cd: #ffb36b; --cw: 30px; --cf: radial-gradient(circle, rgba(220, 80, 0, 0.28), rgba(220, 80, 0, 0.04) 70%); }
+
+#ab-cursor[data-theme="oryzo"] .c-ring::before { border-width: 2px; box-shadow: 0 0 14px rgba(220, 80, 0, 0.55); }

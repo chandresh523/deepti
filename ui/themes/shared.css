@@ -1,0 +1,14 @@
+/* Rules and keyframes used by more than one theme. Per-theme rules live in ui/themes/<theme>/. */
+/* ---- from tx/themes-a.css (keyframes and rules shared by several themes) ---- */
+@keyframes oz-pulse { from { outline: 2px solid var(--red); outline-offset: 0; } to { outline: 2px solid transparent; outline-offset: 9px; } }
+@keyframes ab-in { from { opacity: 0; transform: translateY(16px) scaleY(0.9) rotate(3deg); } }
+@keyframes ab-eq { 50% { background-size: 2px 100%, 2px 40%, 2px 90%, 2px 55%; } to { background-size: 2px 70%, 2px 100%, 2px 35%, 2px 85%; } }
+
+/* ---- from tx/themes-b.css (keyframes and rules shared by several themes) ---- */
+html[data-theme="atelier"] .rail button, html[data-theme="lenticular"] .rail button { letter-spacing: 0; font-size: 8.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- from tx/themes-c.css (keyframes and rules shared by several themes) ---- */
+@keyframes gl-caret { 50% { opacity: 0; } }
+
+/* ---- from the former tx/glass.css ---- */
+@media (prefers-reduced-motion: reduce) { #ab-glass { transition: none !important; } }

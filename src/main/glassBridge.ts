@@ -1,11 +1,11 @@
 import { ipcMain, nativeTheme, screen, type BrowserWindow, type IpcMainInvokeEvent, type WebContents } from "electron";
 
-import { displayIndexFor, glassGeometry, loadWallpaper, type GlassGeo } from "./glassEnv";
+import { glassGeometry, type GlassGeo } from "./glassEnv";
 import type { TabManager } from "./tabManager";
 import { NEW_TAB_URL } from "./tabTypes";
 import { getUiThemeName } from "./uiTheme";
 
-/** Web pages run the Glass engine in this isolated world, so the page's own scripts can never read the wallpaper or call into it. */
+/** Web pages run the Glass engine in this isolated world, so the page's own scripts can never call into it. */
 export const GLASS_WORLD = 1001;
 
 interface Deps { window: () => BrowserWindow | null; tabs: () => TabManager | null }
@@ -13,8 +13,7 @@ interface Deps { window: () => BrowserWindow | null; tabs: () => TabManager | nu
 const isNewTab = (c: WebContents): boolean => !c.isDestroyed() && c.getURL().startsWith(NEW_TAB_URL);
 
 /**
- * Serves the Glass theme: the device wallpaper (aligned by screen geometry so panels look truly see-through) and the system
- * light/dark + Reduce Transparency settings. Answers only the chrome window and the bundled New Tab page; web pages are driven
+ * Serves the Glass theme: the system light/dark + Reduce Transparency settings and the window geometry. Answers only the chrome window and the bundled New Tab page; web pages are driven
  * by main through GLASS_WORLD and never get a channel to ask.
  */
 let deps: Deps | null = null;
@@ -32,12 +31,11 @@ export function runInGlassWorld(c: WebContents, code: string): Promise<unknown> 
   }
 }
 
-/** For the page skin: the wallpaper (a base64 JPEG, cached) and the current screen geometry. */
-export async function glassForPage(): Promise<{ wallpaper: string | null; geo: GlassGeo | null }> {
+/** For the page skin: the current screen geometry. */
+export async function glassForPage(): Promise<{ geo: GlassGeo | null }> {
   const w = deps?.window();
-  if (!deps || !w || w.isDestroyed()) return { wallpaper: null, geo: null };
-  const wall = await loadWallpaper(displayIndexFor(w));
-  return { wallpaper: wall?.jpeg ?? null, geo: glassGeometry(w, deps.tabs()?.glassTargets().slot ?? null) };
+  if (!deps || !w || w.isDestroyed()) return { geo: null };
+  return { geo: glassGeometry(w, deps.tabs()?.glassTargets().slot ?? null) };
 }
 
 export function registerGlassBridge({ window, tabs }: Deps): () => void {
@@ -55,11 +53,6 @@ export function registerGlassBridge({ window, tabs }: Deps): () => void {
     return glassGeometry(w, tabs()?.glassTargets().slot ?? null);
   };
 
-  ipcMain.handle("glass:wallpaper", async (e) => {
-    const w = window();
-    if (!trusted(e) || !w) throw new Error("Untrusted sender");
-    return loadWallpaper(displayIndexFor(w));
-  });
   ipcMain.handle("glass:geo", (e) => {
     if (!trusted(e)) throw new Error("Untrusted sender");
     return geo();

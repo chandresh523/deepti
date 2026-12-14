@@ -1,0 +1,8 @@
+/* GEODE · newtab — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/newtab-x.css ---- */
+html[data-theme="geode"] h1 { font-weight: 800; letter-spacing: -0.06em; }
+
+html[data-theme="geode"] h1 span { background: linear-gradient(100deg, #F26A3D, #E2559A 55%, #7B5CF0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+html[data-theme="geode"] button { background: linear-gradient(120deg, #c4431c, #b02e75 55%, #6b46e0); color: #fff; }

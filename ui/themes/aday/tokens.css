@@ -1,0 +1,33 @@
+/* ADAY · tokens — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/tokens.css ---- */
+/* ---- A DAY · aday.daikifujita.com — the browser follows the sky; the scene sets data-sky ---- */
+html[data-theme="aday"] {
+  color-scheme: light;
+  --ground: #cfe3df; --paper: #f7f6f1; --paper-2: #ebe9df; --surface: #fbfaf5;
+  --ink: #24231f; --char: #46443d; --char-2: #5d5a50; --red: #b3272a; --on-red: #fff8e7;
+  --line: #24231f2e; --field: #ffffffb3; --veil: #f7f6f173; --veil-blur: blur(12px) saturate(1.2);
+  --tab-bg: #ffffff59; --tab-ink: #24231f; --tab-hover: #ffffffa6; --tab-act-bg: #24231f; --tab-act-ink: #fff8e7;
+  --bar-bg: #24231f; --bar-ink: #fff8e7; --themes-edge: #fff8e7;
+  --f-display: "AB Bodoni Moda", "Didot", "Bodoni 72", "Hoefler Text", Georgia, serif;
+  --f-body: "AB Inter Tight", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono: "AB DM Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 14px; --rs: 10px; --track: 0.08em;
+}
+
+html[data-theme="aday"][data-sky="dusk"] {
+  --ground: #5a3a3c; --paper: #2a1f24; --paper-2: #38282c; --surface: #2f2227;
+  --ink: #fff2dc; --char: #ecd2b4; --char-2: #cdb094; --red: #ff9a52; --on-red: #1b1218;
+  --line: #fff2dc33; --field: #fff2dc14; --veil: #2a1f2473;
+  --tab-bg: #fff2dc14; --tab-ink: #fff2dc; --tab-hover: #fff2dc2b; --tab-act-bg: #fff2dc; --tab-act-ink: #2a1f24;
+  --bar-bg: #1b1218; --bar-ink: #fff2dc; --themes-edge: #fff2dc;
+}
+
+html[data-theme="aday"][data-sky="night"] {
+  color-scheme: dark;
+  --ground: #0e1030; --paper: #14173a; --paper-2: #1d2150; --surface: #181b44;
+  --ink: #fff8e7; --char: #d7d6e6; --char-2: #aeb0cf; --red: #ffd9a0; --on-red: #0e1030;
+  --line: #fff8e733; --field: #fff8e714; --veil: #0e103073;
+  --tab-bg: #fff8e712; --tab-ink: #fff8e7; --tab-hover: #fff8e72b; --tab-act-bg: #fff8e7; --tab-act-ink: #0e1030;
+  --bar-bg: #070820; --bar-ink: #fff8e7; --themes-edge: #fff8e7;
+}

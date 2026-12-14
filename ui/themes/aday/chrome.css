@@ -1,0 +1,21 @@
+/* ADAY · chrome — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/themes-a.css ---- */
+/* ---------- A DAY: the whole browser is graded by the sky (tokens flip on html[data-sky]) ---------- */
+html[data-theme="aday"] { --tab-r: 14px; --omni-r: 999px; --btn-r: 999px; }
+
+html[data-theme="aday"] :is(.chrome, .tab, .ghost, .omnibox, .statusbar, .meter, .agent-panel, .panes, .rail, .sp-card, .ref, .intro, dialog, .agent-button, .tab-title) {
+  transition: background-color 1.4s ease, color 1.4s ease, border-color 1.4s ease;
+}
+
+html[data-theme="aday"] .tab-title { font-weight: 500; letter-spacing: 0.04em; }
+
+html[data-theme="aday"] .panel-top h2, html[data-theme="aday"] dialog h2, html[data-theme="aday"] .sp-head h2 { font-weight: 400; letter-spacing: 0.16em; text-transform: uppercase; font-size: 22px; }
+
+html[data-theme="aday"] .eyebrow, html[data-theme="aday"] .hint, html[data-theme="aday"] .meta { font-weight: 300; letter-spacing: 0.06em; }
+
+html[data-theme="aday"] .omnibox { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+
+html[data-theme="aday"] .agent-button { padding: 0 16px 0 12px; }
+
+html[data-theme="aday"] .statusbar { letter-spacing: 0.12em; font-weight: 300; }

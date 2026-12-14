@@ -1,0 +1,16 @@
+/* ORYZO · tokens — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/tokens.css ---- */
+/* ---- ORYZO · oryzo.ai — cork on a dark desk, thermal imprint, AI glow rim ---- */
+html[data-theme="oryzo"] {
+  color-scheme: dark;
+  --ground: #100904; --paper: #170d06; --paper-2: #26170d; --surface: #1f130a;
+  --ink: #ffedd7; --char: #dcc7ab; --char-2: #b8a387; --red: #dc5000; --on-red: #100904;
+  --line: #ffedd72e; --field: #ffedd712; --veil: #1009048c; --veil-blur: blur(14px) saturate(1.3);
+  --tab-bg: #ffedd70d; --tab-ink: #ffedd7; --tab-hover: #ffedd722; --tab-act-bg: #ffedd7; --tab-act-ink: #100904;
+  --bar-bg: #100904; --bar-ink: #ffedd7; --themes-edge: #ffedd7;
+  --f-display: "AB Jost", "Futura", "Avenir Next Condensed", "Helvetica Neue", sans-serif;
+  --f-body: "AB Jost", "Futura", "Avenir Next", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono: "AB DM Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 14px; --rs: 10px; --track: 0.16em;
+}

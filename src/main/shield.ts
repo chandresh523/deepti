@@ -66,6 +66,19 @@ async function writeCache(file: string, data: Uint8Array): Promise<void> {
  * would both overwrite ours and register global ipc handlers once per session (which throws on the second
  * session). So we own the listeners and call the blocker's public handlers from them.
  */
+/** youtube.com and its nocookie embed host. */
+export function isYouTube(url: string): boolean {
+  try { const h = new URL(url).hostname; return h === "youtube.com" || h.endsWith(".youtube.com") || h === "youtube-nocookie.com" || h.endsWith(".youtube-nocookie.com"); } catch { return false; }
+}
+
+/** Runs in YouTube pages while the Shield is on: presses Skip, and fast-forwards ads that cannot be skipped. Touches nothing else. */
+const YT_AD_ASSIST = `(() => { if (window.__abYtAds) return; window.__abYtAds = true;
+  const tick = () => { const p = document.querySelector('#movie_player'); if (!p || !p.classList.contains('ad-showing')) return;
+    const skip = document.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern'); if (skip) skip.click();
+    const v = p.querySelector('video'); if (v && isFinite(v.duration) && v.duration > 0) { v.muted = true; v.currentTime = v.duration; }
+    document.querySelectorAll('.ytp-ad-overlay-close-button').forEach((b) => b.click()); };
+  new MutationObserver(tick).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] }); setInterval(tick, 700); })()`;
+
 export class Shield {
   readonly settings: ShieldSettings;
   readonly learned: LearnedTrackers;
@@ -179,12 +192,19 @@ export class Shield {
     // Broken-image / floating-ad cleanup follows the page: forget on a new document, replay once frames are ready.
     const fresh = (_e: unknown, _url: string, inPlace: boolean, main: boolean) => { if (main && !inPlace) this.cleanup.forget(id); };
     const replay = () => this.cleanup.replay(id);
+    const assist = () => {
+      try {
+        const url = contents.getURL();
+        if (isYouTube(url) && planRequest(url, url, this.snap(handle.incognito)).active) void contents.mainFrame.executeJavaScript(YT_AD_ASSIST, true).catch(() => undefined);
+      } catch { /* page gone */ }
+    };
     contents.on("did-start-navigation", fresh);
-    contents.on("dom-ready", replay);
+    const ready = () => { replay(); assist(); };
+    contents.on("dom-ready", ready);
     contents.on("did-frame-finish-load", replay);
     this.detach.set(id, () => {
       contents.removeListener("did-start-navigation", fresh);
-      contents.removeListener("dom-ready", replay);
+      contents.removeListener("dom-ready", ready);
       contents.removeListener("did-frame-finish-load", replay);
     });
   }
@@ -236,6 +256,12 @@ export class Shield {
       if (!blocker || typeof url !== "string" || !this.sessions.has(event.sender.session)) return undefined;
       const incognito = this.sessions.get(event.sender.session) === true;
       if (!planRequest(url, event.sender.getURL(), this.snap(incognito)).active) return undefined;
+      // YouTube: keep the network and CSS rules, but never run the lists' page-injected scriptlets. They rewrite the player's
+      // data to hide ads and, with current YouTube, stop the video from loading (or crash the page). The ad assist below covers ads instead.
+      if (isYouTube(event.sender.getURL()) || isYouTube(url)) {
+        const quiet = new Proxy(event.sender, { get: (t, k) => (k === "executeJavaScript" ? () => Promise.resolve() : (typeof t[k as keyof typeof t] === "function" ? (t[k as keyof typeof t] as (...a: unknown[]) => unknown).bind(t) : t[k as keyof typeof t])) });
+        return blocker.onInjectCosmeticFilters({ ...event, sender: quiet } as never, url, msg as never);
+      }
       return blocker.onInjectCosmeticFilters(event, url, msg as never);
     });
     ipcMain.handle(MUTATION, async (event) => this.sessions.has(event.sender.session) && (this.blocker?.config.enableMutationObserver ?? false));
@@ -285,7 +311,10 @@ export class Shield {
         if (!incognito) this.learned.observe(tracker, site, false);
       }
       if (!this.blocker) return cb({});
-      this.blocker.onBeforeRequest(d, (res) => {
+      const yt = isYouTube(fp);
+      this.blocker.onBeforeRequest(d, (res0) => {
+        // YouTube: honour plain blocks only. Redirect-to-stub rules from the lists take the page (and the video) down.
+        const res = yt ? (res0.cancel ? { cancel: true } : {}) : res0;
         if (res.cancel || res.redirectURL) {
           if (handle) { recordBlock(handle.stats, "filter", d.url); handle.changed(); }
           if (res.cancel) { this.markBlocked(d.webContentsId, d.url); this.collapse(d); }

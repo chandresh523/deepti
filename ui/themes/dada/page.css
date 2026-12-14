@@ -1,0 +1,7 @@
+/* DADA · page — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/cursor.css ---- */
+/* dada: a hard yellow tile that jumps from cell to cell */
+#ab-cursor[data-theme="dada"] { --cc: #000; --cd: #000; --cr: 0; --cw: 16px; --cf: #e0e027; }
+
+#ab-cursor[data-theme="dada"] .c-ring::before { border-width: 2px; transition: none; }

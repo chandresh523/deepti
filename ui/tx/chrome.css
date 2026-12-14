@@ -155,4 +155,5 @@ html[data-fam="x"] .agent-pill i { background: var(--ink); }
 /* ---- the theme popup ---- */
 html[data-fam="x"] .themes-btn { border-radius: var(--rp); }
 
-@media (prefers-reduced-motion: reduce) { html[data-fam="x"] * { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { html[data-fam="x"] * { transition: none !important; animation: none !important; } 
+}

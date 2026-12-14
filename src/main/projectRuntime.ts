@@ -162,3 +162,42 @@ export function parseLocalUrl(output: string): string | null {
   }
   return null;
 }
+
+export interface ScoredUrl { url: string; score: number }
+const UI_WORDS = /\b(ui|frontend|front-end|web|website|webapp|app|client|local|preview|dev server|vite|next|storybook)\b/iu;
+const API_WORDS = /\b(api|backend|back-end|worker|uvicorn|gunicorn|docs|swagger|openapi|graphql|grpc|metrics|health|admin|redis|database|db|proxy|inspector|debugger)\b/iu;
+const WEB_PORTS = new Set([3000, 3001, 4173, 4200, 4321, 5173, 5174, 6006, 8501]);
+
+/**
+ * Every local address in a line of output, each scored by how likely it is the page a person wants: a "UI" or "Local:"
+ * label and the usual web-app ports score up, "backend", "worker", "uvicorn" and friends score down. The label that counts
+ * for an address is the text just before it, so "backend http://…:8000 · UI http://…:5173" scores the two differently.
+ */
+export function scoreLocalUrls(output: string): ScoredUrl[] {
+  const text = stripAnsi(output);
+  const out: ScoredUrl[] = [];
+  const re = new RegExp(LOOPBACK_URL.source, "giu");
+  let last = 0;
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    const url = parseLocalUrl(m[0]);
+    const context = text.slice(last, m.index);
+    last = m.index + m[0].length;
+    if (!url) continue;
+    const port = Number(new URL(url).port);
+    const label = context.slice(-40);
+    let score = 1;
+    if (UI_WORDS.test(label)) score += 3;
+    if (API_WORDS.test(label)) score -= 3;
+    if (WEB_PORTS.has(port)) score += 2;
+    out.push({ url, score });
+  }
+  return out;
+}
+
+/** The best-scored address in the output (the first one on a tie), or the port-phrase fallback, or null. */
+export function bestLocalUrl(output: string): ScoredUrl | null {
+  const found = scoreLocalUrls(output);
+  if (found.length) return found.reduce((a, b) => (b.score > a.score ? b : a));
+  const fallback = parseLocalUrl(output);
+  return fallback ? { url: fallback, score: 0 } : null;
+}

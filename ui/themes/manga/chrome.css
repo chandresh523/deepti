@@ -1,0 +1,20 @@
+/* MANGA · chrome — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/themes.css ---- */
+/* =====================================================================================
+   DARK ROOM (incognito) — <html data-incognito="true">. Not an invert: each theme keeps its accents,
+   type and cursor physics and only its ground/paper/ink flip.
+   ===================================================================================== */
+[data-theme="manga"][data-incognito="true"] {
+  color-scheme: dark;
+  --paper: #111113; --paper-2: #1b1b1e; --ground: #111113; --surface: #19191c; --on-ink: #111113;
+  --ink: #f1e8d0; --char: #d9cfb4; --char-2: #a59c85;
+  --tone: radial-gradient(circle, rgba(241, 232, 208, 0.16) 0.9px, transparent 1.3px) 0 0 / 6px 6px;
+  --tone-fine: radial-gradient(circle, rgba(241, 232, 208, 0.1) 0.7px, transparent 1.1px) 0 0 / 4px 4px;
+  --hatch: repeating-linear-gradient(135deg, rgba(241, 232, 208, 0.12) 0 1px, transparent 1px 5px);
+  --shadow: 3px 3px 0 #000;
+}
+
+[data-theme="manga"][data-incognito="true"] .statusbar { background: #000; color: #f1e8d0; border-top-color: #d7261e; }
+
+[data-theme="manga"][data-incognito="true"] .ghost { box-shadow: 2px 2px 0 #000; }

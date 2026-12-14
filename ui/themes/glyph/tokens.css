@@ -1,0 +1,17 @@
+/* GLYPH · tokens — rules for this theme only (moved verbatim from the shared stylesheets) */
+
+/* ---- from ui/tx/tokens.css ---- */
+/* ---- GLYPH · ahaconcepts.com — a film made of thirty-two characters ---- */
+html[data-theme="glyph"] {
+  color-scheme: dark;
+  --ground: #03040c; --paper: #0b0d1a; --paper-2: #14172a; --surface: #0b0d1a;
+  --ink: #f4f2ec; --char: #cfd2e6; --char-2: #a0a3ba; --red: #ff571a; --on-red: #03040c; --teal: #3fd8c6;
+  --line: #23263c; --field: #05060f; --veil: #03040c99; --veil-blur: blur(6px);
+  --tab-bg: #ffffff0a; --tab-ink: #cfd2e6; --tab-hover: #ff571a26; --tab-act-bg: #ff571a; --tab-act-ink: #03040c;
+  --bar-bg: #000; --bar-ink: #3fd8c6; --themes-edge: #ff571a;
+  --f-display: "AB Inter Tight", "Helvetica Neue", "Arial Black", sans-serif;
+  --f-body: "AB Inter", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono: "AB Geist Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --f-serif: "AB DM Serif Display", "New York", "Didot", Georgia, serif;
+  --r: 10px; --rs: 6px; --track: 0.16em; --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
