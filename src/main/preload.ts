@@ -70,6 +70,7 @@ contextBridge.exposeInMainWorld("agentBrowser", {
   activateLicense: (key: string) => call("license:activate", key),
   clearLicense: () => call("license:clear"),
   openDonate: () => call("license:donate"),
+  openSupportLink: () => call("support:open"),
   saveAgentEntry: (entry: unknown) => call("agents:save", entry),
   removeAgentEntry: (kind: string, id: string) => call("agents:remove", kind, id),
   onAgentNotify: on("agent:notify"),

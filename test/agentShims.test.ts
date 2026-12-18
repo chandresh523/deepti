@@ -4,7 +4,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
 import { afterAll, describe, expect, it } from "vitest";
-import { installShims, IN_APP_BROWSER_HINT, withShims } from "../src/main/agentShims";
+import { installShims, IN_APP_BROWSER_HINT, withShims, mcpArgv } from "../src/main/agentShims";
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "ab-shims-"));
 afterAll(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -115,5 +115,14 @@ esac
     const i = shellIntegration(fish, shims, { ...env({ HOME: home }), XDG_CONFIG_HOME: path.join(home, ".config") });
     const out = spawnSync(fish, [...i.args, "-i", "-c", "command -v claude"], { env: i.env, encoding: "utf8" }).stdout.trim();
     expect(out).toBe(path.join(shims, "claude"));
+  });
+});
+
+describe("mcpArgv", () => {
+  it("uses node for a checkout and the app's own binary for a packaged script", () => {
+    expect(mcpArgv("/repo/dist/mcp/stdio.js", "/bin/app", 3210)).toEqual(["node", "/repo/dist/mcp/stdio.js"]);
+    const packed = "/A/Deepti.app/Contents/Resources/app.asar/dist/mcp/stdio.js";
+    expect(mcpArgv(packed, "/A/Deepti", 3210)).toEqual(["/usr/bin/env", "ELECTRON_RUN_AS_NODE=1", "/A/Deepti", packed]);
+    expect(mcpArgv(packed, "/A/Deepti", 3310)).toContain("AB_CONTROL_PORT=3310");
   });
 });

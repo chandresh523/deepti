@@ -1,5 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { CONTROL_PORT } from "../domain/control";
 
 /**
  * The embedded terminal's PATH gets a private folder with two small POSIX shell scripts, so every agent started in it
@@ -16,6 +17,15 @@ const PASS_THROUGH = ["mcp", "config", "update", "doctor", "install", "migrate-i
 
 export const shq = (v: string): string => `'${v.replace(/'/gu, "'\\''")}'`;
 
+/**
+ * The command an agent runs to start the MCP bridge. In a packaged app the script is sealed inside app.asar, which a
+ * plain `node` cannot read, so the app's own binary runs it in Node mode (users then need no Node install either).
+ */
+export function mcpArgv(script: string, execPath: string = process.execPath, port: number = CONTROL_PORT): string[] {
+  if (!/\.asar[\\/]/u.test(script)) return ["node", script];
+  return ["/usr/bin/env", "ELECTRON_RUN_AS_NODE=1", ...(port === 3210 ? [] : [`AB_CONTROL_PORT=${port}`]), execPath, script];
+}
+
 export interface ShimOptions { script: string; tokenPath: string; host: string; port: number }
 
 export function openerScript(o: ShimOptions): string {
@@ -30,7 +40,8 @@ exec curl -fsS -m 5 -H "Authorization: Bearer $token" -H 'Content-Type: applicat
 }
 
 export function claudeScript(o: ShimOptions): string {
-  const config = JSON.stringify({ mcpServers: { "agent-browser": { command: "node", args: [o.script] } } });
+  const [command, ...args] = mcpArgv(o.script, process.execPath, o.port);
+  const config = JSON.stringify({ mcpServers: { "agent-browser": { command, args } } });
   return `#!/bin/sh
 # Runs the real Claude Code with Deepti attached (see agentShims.ts).
 self=$(cd "$(dirname "$0")" && pwd)
@@ -52,8 +63,8 @@ exec "$real" --mcp-config ${shq(config)} --append-system-prompt ${shq(IN_APP_BRO
 /** Agents that register MCP servers through their own CLI. The wrapper asks once, then registers this app's server. */
 export interface McpAgent { bin: string; label: string; list: string[]; add: (script: string) => string[]; remove: string[] }
 export const MCP_AGENTS: McpAgent[] = [
-  { bin: "codex", label: "Codex CLI", list: ["mcp", "list"], add: (s) => ["mcp", "add", "agent-browser", "--", "node", s], remove: ["mcp", "remove", "agent-browser"] },
-  { bin: "gemini", label: "Gemini CLI", list: ["mcp", "list"], add: (s) => ["mcp", "add", "--scope", "user", "agent-browser", "node", s], remove: ["mcp", "remove", "--scope", "user", "agent-browser"] },
+  { bin: "codex", label: "Codex CLI", list: ["mcp", "list"], add: (s) => ["mcp", "add", "agent-browser", "--", ...mcpArgv(s)], remove: ["mcp", "remove", "agent-browser"] },
+  { bin: "gemini", label: "Gemini CLI", list: ["mcp", "list"], add: (s) => ["mcp", "add", "--scope", "user", "agent-browser", ...mcpArgv(s)], remove: ["mcp", "remove", "--scope", "user", "agent-browser"] },
 ];
 
 const words = (a: string[]): string => a.map(shq).join(" ");

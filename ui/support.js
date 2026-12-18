@@ -21,9 +21,8 @@ function apply(next) {
 function paint() {
   $("#support-state").textContent = status.unlocked
     ? status.kind === "beta" ? "This is the beta: every theme is open, no key needed." : `Unlocked${status.holder ? ` for ${status.holder}` : ""}. Thank you for your support.`
-    : "Not unlocked. A licence key unlocks supporter themes on this machine.";
-  $("#support-donate").disabled = !status.donateUrl;
-  $("#support-donate-note").textContent = status.donateUrl ? new URL(status.donateUrl).hostname : "Donate link not configured yet";
+    : "";
+  $("#support-state").hidden = !status.unlocked;
   $("#support-clear").hidden = !status.unlocked || status.kind === "beta";
   $("#support-activate").textContent = status.unlocked ? "Replace key" : "Unlock";
 }
@@ -34,12 +33,24 @@ export async function openSupport() {
   paint();
   await api.setOverlay(true); // native page view paints above the DOM
   dialog.showModal();
-  $("#support-key").focus();
+  $("#support-donate").focus();
 }
 
 dialog.addEventListener("close", () => void api.setOverlay(false));
+// click on the backdrop (outside the form) closes it; Escape is native to <dialog>
+dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+const UPI_ID = "chandreshbisht523@okicici";
+const copyBtn = $("#upi-copy");
+if (matchMedia("(pointer: coarse)").matches) $("#upi-app").hidden = false;
+copyBtn.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(UPI_ID); } catch {
+    const t = document.createElement("textarea"); t.value = UPI_ID; document.body.append(t); t.select(); try { document.execCommand("copy"); } catch {} t.remove();
+  }
+  copyBtn.textContent = "Copied";
+  setTimeout(() => { copyBtn.textContent = "Copy UPI ID"; }, 1600);
+});
 $("#support-donate").addEventListener("click", async () => {
-  try { await api.openDonate(); } catch (e) { $("#support-error").textContent = String(e?.message ?? e).replace(/^Error invoking remote method '[^']+': (?:Error: )?/u, ""); }
+  try { await api.openSupportLink(); } catch (e) { $("#support-error").textContent = String(e?.message ?? e).replace(/^Error invoking remote method '[^']+': (?:Error: )?/u, ""); }
 });
 $("#support-activate").addEventListener("click", async () => {
   $("#support-error").textContent = "";

@@ -101,7 +101,7 @@ function buildMenu() {
     item.addEventListener("click", () => { setTheme(t.id); toggleMenu(false); });
     menu.append(item);
   }
-  const donate = el("button", "theme-donate", "♥ Donate / Unlock Theme Pack");
+  const donate = el("button", "theme-donate", "♥ Buy me a treat");
   donate.type = "button";
   donate.addEventListener("click", () => { toggleMenu(false); void openSupport(); });
   menu.append(donate);

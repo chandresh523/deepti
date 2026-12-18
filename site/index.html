@@ -1,144 +1,416 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-look="night">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deepti — the browser your coding agent can use</title>
-<meta name="description" content="A local-first macOS browser with a built-in studio and an MCP bridge, so Claude Code, Codex and Gemini can open, read and test your app while you watch.">
-<meta name="color-scheme" content="dark light">
+<title>Deepti: the verify loop for AI-written frontend code</title>
+<meta name="claude:search" content="Download page for Deepti, a Mac browser that coding agents can drive. Scrolling flies a WebGL camera through a checkout page exploded into layers of light while an agent edits, reloads, settles and prints a verify receipt: a 3D paper slip that curls in the pointer&#39;s wind. It has grabbable 3D feature objects, a springy custom cursor, kinetic type, five themes with a matching logo and favicon, a one-build download and an FAQ.">
+<meta name="description" content="A Mac browser your coding agent can drive. After every edit it reloads your app, waits for it to settle, and hands the agent a receipt: new console errors, failed requests, layout shift.">
+<meta name="theme-color" content="#05070A">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://deepti.agent-browser.workers.dev/">
 <meta property="og:title" content="Deepti">
-<meta property="og:description" content="The browser your coding agent can use. Local-first, built for macOS.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2311141d'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%237fb0ff'/%3E%3C/svg%3E">
-<style>
-:root{--bg:#0b0d12;--ink:#f3f5fa;--mute:#a4abbb;--line:#ffffff1f;--wash:#ffffff0d;--acc:#7fb0ff}
-@media (prefers-color-scheme:light){:root{--bg:#f4f5f8;--ink:#10131a;--mute:#555d6e;--line:#0000001f;--wash:#0000000a;--acc:#1f4fc4}}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 ui-sans-serif,-apple-system,"SF Pro Text","Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-.glow{position:fixed;inset:-20vmax;z-index:-1;background:radial-gradient(40vmax 30vmax at 20% 10%,#7fb0ff26,transparent 60%),radial-gradient(38vmax 30vmax at 85% 30%,#d79bff1f,transparent 60%),radial-gradient(40vmax 30vmax at 50% 95%,#ffb87a1a,transparent 60%);animation:drift 28s ease-in-out infinite alternate}
-@keyframes drift{to{transform:translate3d(-3vmax,2vmax,0) scale(1.06)}}
-@media (prefers-reduced-motion:reduce){.glow{animation:none}html{scroll-behavior:auto}}
-a{color:inherit}
-.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
-nav b{font:700 15px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.04em}
-nav a{color:var(--mute);text-decoration:none;font-size:14px;margin-left:22px}
-nav a:hover{color:var(--ink)}
-.hero{padding:9vh 0 6vh}
-.eyebrow{font:600 12px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--acc)}
-h1{font-size:clamp(2.6rem,7.4vw,5.6rem);line-height:.98;letter-spacing:-.045em;margin:.35em 0 .3em;font-weight:760;max-width:13ch}
-.lede{font-size:clamp(1.05rem,2vw,1.3rem);color:var(--mute);max-width:46ch;margin:0 0 1.6em}
-.cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:650;text-decoration:none;border:0;cursor:pointer;transition:transform .15s}
-.btn:hover{transform:translateY(-2px)}
-.btn.ghost{background:var(--wash);color:var(--ink);border:1px solid var(--line)}
-.btn:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-.meta{margin:14px 0 0;color:var(--mute);font-size:13.5px}
-.shot{margin:7vh 0 0;border:1px solid var(--line);border-radius:22px;background:var(--wash);overflow:hidden;box-shadow:0 40px 120px -40px #000a}
-.shot img{display:block;width:100%;height:auto}
-.shot[hidden]{display:none!important}
-.shot.empty{aspect-ratio:16/10;display:grid;place-items:center;color:var(--mute);font-size:14px}
-section{padding:9vh 0 0}
-h2{font-size:clamp(1.7rem,4vw,2.6rem);letter-spacing:-.03em;line-height:1.08;margin:0 0 .6em;max-width:20ch}
-.grid{display:grid;gap:0;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));border-top:1px solid var(--line)}
-.grid>div{padding:26px 26px 28px 0;border-bottom:1px solid var(--line)}
-.grid h3{margin:0 0 .4em;font-size:1.05rem;letter-spacing:-.01em}
-.grid p{margin:0;color:var(--mute);font-size:15px}
-pre{margin:18px 0 0;padding:18px 20px;border-radius:14px;background:var(--wash);border:1px solid var(--line);overflow:auto;font:13.5px/1.7 ui-monospace,"SF Mono",Menlo,monospace}
-pre i{color:var(--mute);font-style:normal}
-.two{display:grid;gap:36px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
-.two p{color:var(--mute);margin:.2em 0 1em}
-details{border-top:1px solid var(--line);padding:18px 0}
-details:last-of-type{border-bottom:1px solid var(--line)}
-summary{cursor:pointer;font-weight:620;list-style:none}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";float:right;color:var(--mute)}
-details[open] summary::after{content:"–"}
-details p{color:var(--mute);margin:.7em 0 0}
-code{font:.92em ui-monospace,"SF Mono",Menlo,monospace;background:var(--wash);padding:.1em .4em;border-radius:6px}
-footer{padding:12vh 0 6vh;color:var(--mute);font-size:14px}
-footer .row{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;border-top:1px solid var(--line);padding-top:24px}
-</style>
+<meta property="og:description" content="Your agent says it's done. Deepti checks.">
+<!-- If you claim another domain, change the host in og:url, og:image and twitter:image. -->
+<meta property="og:image" content="https://deepti.agent-browser.workers.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Deepti: two curved brackets framing a diya flame, and the line Your agent says it's done. Deepti checks.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://deepti.agent-browser.workers.dev/og.png">
+<link rel="icon" id="fav" type="image/png" href="icons/deepti-night-64.png">
+<link rel="apple-touch-icon" id="touch" href="icons/deepti-night.png">
+<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+/* Before first paint: the reader's saved look and reading preferences (kept in this browser only). */
+try {
+  var d = document.documentElement, L = localStorage;
+  var look = L.getItem("deepti.look");
+  if (/^(night|glass|manga|claw|dada)$/.test(look)) { d.dataset.look = look; document.getElementById("fav").href = "icons/deepti-" + look + "-64.png"; document.getElementById("touch").href = "icons/deepti-" + look + ".png"; }
+  if (/^(glass|manga|claw|dada)$/.test(look)) d.classList.add("worlds-off");
+  if (sessionStorage.getItem("deepti.seen") === "1") d.classList.add("booted", "seen");
+  if (/^((?!chrome|chromium|android|crios|fxios).)*safari/i.test(navigator.userAgent)) d.classList.add("safari");
+  if (/firefox\//i.test(navigator.userAgent)) d.classList.add("firefox");
+  if (L.getItem("deepti.still") === "1") d.classList.add("still");
+  if (L.getItem("deepti.larger") === "1") d.classList.add("larger");
+} catch (e) {}
+document.documentElement.classList.add("js");
+</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
-<div class="glow" aria-hidden="true"></div>
-<div class="wrap">
-  <nav aria-label="Main"><b>DEEPTI</b><div><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a></div></nav>
+<a class="skip" href="#download">Skip to download</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="liquid" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".010 .022" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 
-  <header class="hero">
-    <div class="eyebrow">For macOS · Local-first · Free</div>
-    <h1>The browser your coding agent can use.</h1>
-    <p class="lede">Claude Code, Codex and Gemini get a real browser they can open, read, click and test. You get a studio around the project they’re working on, and you watch it all happen in one window.</p>
-    <div class="cta">
-      <a class="btn" id="download" href="#download-help" data-dl>Download for macOS <span aria-hidden="true">↓</span></a>
-      <a class="btn ghost" href="#how">See how it works</a>
-    </div>
-    <p class="meta" id="meta">Apple Silicon · macOS 12 or later · <span id="ver">version 0.3.0</span></p>
-    <div class="shot empty" id="shot" hidden role="img" aria-label="Deepti window showing the Studio next to a web page"></div>
-  </header>
-
-  <section id="how">
-    <div class="eyebrow">What you get</div>
-    <h2>One window for the page, the project and the agent.</h2>
-    <div class="grid">
-      <div><h3>A browser agents can drive</h3><p>Your agent connects over MCP and can open pages, read them as plain text, click, and report console and network errors back to you.</p></div>
-      <div><h3>Studio around your project</h3><p>Open a folder, press Start, and its dev server opens in a tab. Code editor, a live project graph, replayable flows and restore points sit beside it.</p></div>
-      <div><h3>A terminal that points here</h3><p>Agents started in the built-in terminal use this browser instead of opening Chrome. Codex and Gemini ask once before connecting.</p></div>
-      <div><h3>Glass, and other looks</h3><p>A see-through liquid-glass theme by default, plus Manga and Claw, with more themes for supporters. Light and dark follow your Mac.</p></div>
-    </div>
-  </section>
-
-  <section>
-    <div class="two">
-      <div>
-        <div class="eyebrow">Works with your agent</div>
-        <h2>Open the terminal. Type <code>claude</code>.</h2>
-        <p>Inside Deepti’s terminal, Claude Code starts with the browser already attached. Ask “how does my app look?” and it opens the page here, where you can see it.</p>
-        <p>Using an agent outside the app? Connect it once with one line:</p>
-      </div>
-      <pre aria-label="Example commands"><i># Claude Code</i>
-claude mcp add agent-browser -- node "/Applications/Deepti.app/…/mcp/stdio.js"
-
-<i># the Connect panel in the app shows the exact line for</i>
-<i># Claude Code, Codex and Gemini CLI</i></pre>
-    </div>
-  </section>
-
-  <section id="privacy">
-    <div class="eyebrow">Privacy</div>
-    <h2>It runs on your machine and stays there.</h2>
-    <div class="grid">
-      <div><h3>No account, no cloud</h3><p>Nothing to sign up for. Your projects, history and the project graph are stored locally in your home folder.</p></div>
-      <div><h3>Privacy Shield</h3><p>Blocks trackers and ads, strips tracking parameters, and wipes private tabs when you close them.</p></div>
-      <div><h3>The bridge is local and locked</h3><p>The agent bridge listens on 127.0.0.1 only and needs a private token that lives in a file only you can read.</p></div>
-    </div>
-  </section>
-
-  <section id="faq">
-    <div class="eyebrow">Questions</div>
-    <h2>Before you install</h2>
-    <details id="download-help"><summary>macOS says it can’t verify the app. Is that normal?</summary>
-      <p>Yes, for now. This build isn’t signed with an Apple Developer ID, so macOS shows a warning the first time. Open the app once, then go to <strong>System Settings → Privacy &amp; Security</strong>, scroll down, and choose <strong>Open Anyway</strong>. You only need to do this once. If you’d rather not, don’t install it. The source is in the repository so you can read or build it yourself.</p></details>
-    <details><summary>Which Macs does it run on?</summary><p>Apple Silicon Macs (M1 and newer) on macOS 12 or later. There is no Windows or Linux build yet.</p></details>
-    <details><summary>Which agents work with it?</summary><p>Claude Code works with no setup inside the built-in terminal. Codex CLI and Gemini CLI connect after a one-time yes in the terminal. Any other MCP-capable agent can use the one-line command from the Connect panel.</p></details>
-    <details><summary>Does it send my data anywhere?</summary><p>No account, no analytics. Pages you visit load from their own sites as in any browser, and the agents you choose to run talk to their own services.</p></details>
-  </section>
-
-  <footer>
-    <div class="row"><span>Deepti <span id="ver2">0.3.0</span></span><span><a id="src" href="#">Source</a> · <a id="rel" href="#">All releases</a></span></div>
-  </footer>
+<!-- the opening: the mark draws itself while the world loads -->
+<div id="boot" aria-hidden="true">
+  <img class="boot-mark" id="boot-mark" width="104" height="104" alt="">
+  <script>document.getElementById("boot-mark").src = "icons/deepti-" + (document.documentElement.dataset.look || "night") + ".png";</script>
+  <p class="boot-t"><span>Loading the page your agent sees</span><b id="boot-pct">0%</b></p>
 </div>
+
+<canvas id="world" aria-hidden="true"></canvas>
+<canvas id="things" aria-hidden="true"></canvas>
+
+<!-- the cursor: the mark, a ring that trails on a spring around a lit dot -->
+<div id="cursor" aria-hidden="true"><i class="c-ring"></i><i class="c-dot"></i><span class="c-label"></span></div>
+
+<!-- labels pinned to points in the 3D page -->
+<span class="lbl" data-at="13.0,5.5,4" data-move="lift" data-show="0.7,1.3">@e7 button "Checkout"</span>
+<span class="lbl" data-at="13.0,2.6,2" data-move="lift" data-show="0.6,1.4">edited: Cart.tsx</span>
+<span class="lbl bad" data-at="18.6,5.4,1.5" data-show="2.2,4">GET /api/cart → 500</span>
+<span class="lbl bad" data-at="12.5,6.3,1" data-move="shift" data-show="2.8,3.4">layout shift 0.184</span>
+<span class="lbl bad" data-at="14.6,3.3,3" data-move="lift" data-show="3.5,4">TypeError: reading 'price'</span>
+
+
+<header class="top" id="top">
+  <a class="brand" href="#s0" aria-label="Deepti, back to the top">
+    <img class="brand-mark" id="brand-mark" width="28" height="28" alt="" decoding="async">
+    <script>document.getElementById("brand-mark").src = "icons/deepti-" + (document.documentElement.dataset.look || "night") + "-64.png";</script>
+    <span>Deepti</span>
+  </a>
+  <nav class="sections" aria-label="Sections">
+    <a href="#loop">The loop</a>
+    <a href="#window">What's in it</a>
+    <a href="#download">Download</a>
+    <a href="#questions">Questions</a>
+  </nav>
+  <div class="tools">
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span>Menu</span><i></i></button>
+    <a class="pill small" href="https://github.com/chandresh523/deepti/releases/download/v0.3.0/Deepti-0.3.0-arm64.dmg" data-dmg="std" data-magnet><span>Download</span></a>
+  </div>
+</header>
+
+<main id="main">
+  <div id="journey">
+    <section class="stop first" id="s0" aria-labelledby="hero-h">
+      <div class="wrap"><div class="panel">
+        <h1 id="hero-h" class="kinetic"><span class="line">Your agent</span> <span class="line">says it's done.</span> <span class="line">Deepti checks.</span></h1>
+        <p class="lede">Deepti is a Mac browser your coding agent can drive. After every edit it reloads your app, waits for it to settle and hands the agent a <b>receipt</b>: new console errors, failed requests, layout shift. The agent fixes what it broke before it tells you it's finished.</p>
+        <div class="split-dl" data-dd>
+          <a class="pill" href="https://github.com/chandresh523/deepti/releases/download/v0.3.0/Deepti-0.3.0-arm64.dmg" data-dmg="std" data-magnet>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v9m0 0L4 7m4 4 4-4M3 14h10"/></svg>
+            <span>Download for Mac</span>
+          </a>
+          <button class="pill caret-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="dl-menu" aria-label="More download options" data-magnet>
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg>
+          </button>
+          <ul class="dd-list dl-menu" id="dl-menu" role="menu" hidden>
+            <li role="none"><a role="menuitem" href="https://github.com/chandresh523/deepti/releases/download/v0.3.0/Deepti-0.3.0-arm64.dmg" data-dmg="std"><b>Deepti <span data-ver>0.3.0</span></b><small>Apple silicon, <span data-size="std">121 MB</span></small></a></li>
+            <li role="none"><button role="menuitem" type="button" data-copy="std"><b>Copy the SHA-256</b><small>To check the download</small></button></li>
+            <li role="none"><a role="menuitem" href="https://github.com/chandresh523/deepti/releases/download/v0.3.0/SHA256SUMS" data-sums><b>SHA256SUMS</b><small>The checksum as a file</small></a></li>
+          </ul>
+        </div>
+        <p class="after">Free. Apple silicon, macOS 12 or later, <span data-size="std">121 MB</span>. Unsigned for now: <a href="#first-open">how to open it the first time</a>.</p>
+      </div></div>
+    </section>
+
+    <section class="stop" id="loop" aria-labelledby="s1-h">
+      <div class="wrap"><div class="panel">
+        <div class="k"><b>1</b> of 4</div>
+        <h2 id="s1-h" class="flip">Edit</h2>
+        <p>Your agent changes a file: here, the cart. Claude Code, Codex, Gemini CLI or any agent that speaks MCP. It sees the page the way Deepti shows it, as an outline of things it can click, each with an <code>@ref</code>.</p>
+        <span class="out">src/components/Cart.tsx  +3 −1</span>
+        <p class="try">Point at the glowing diamonds: your cursor shows the <code>@ref</code> the agent would use.</p>
+      </div></div>
+    </section>
+
+    <section class="stop" id="s2" aria-labelledby="s2-h">
+      <div class="wrap"><div class="panel">
+        <div class="k"><b>2</b> of 4</div>
+        <h2 id="s2-h" class="flip">Reload</h2>
+        <p>It calls <code>browser_verify_edit</code>. Deepti reloads the tab your app is open in, in a window you can watch, and records every request the page makes.</p>
+        <span class="out">GET localhost:5173/checkout  200</span>
+      </div></div>
+    </section>
+
+    <section class="stop" id="s3" aria-labelledby="s3-h">
+      <div class="wrap"><div class="panel">
+        <div class="k"><b>3</b> of 4</div>
+        <h2 id="s3-h" class="flip">Settle</h2>
+        <p>Deepti waits until the page stops loading and moving, so hot reload has finished before anything is judged. Whatever still jumps around after that counts as layout shift.</p>
+        <span class="out">quiet 600 ms, settled</span>
+      </div></div>
+    </section>
+
+    <section class="stop" id="s4" aria-labelledby="s4-h">
+      <div class="wrap"><div class="panel">
+        <div class="k"><b>4</b> of 4</div>
+        <h2 id="s4-h" class="flip">Receipt</h2>
+        <p>PASS or REGRESSION, with the reasons. On REGRESSION the agent fixes what the receipt names and goes round again.</p>
+        <figure class="stage" id="stage">
+          <div class="slip" role="img" aria-label="Example receipt roll from browser_verify_edit. First check: REGRESSION, with a console TypeError, a failed request to /api/cart with status 500, and layout shift of 0.184. The agent fixes Cart.tsx and checks again: PASS, settled, no new console errors, no failed requests, layout shift 0.012.">
+            <div aria-hidden="true">
+              <span class="ln tool">browser_verify_edit</span>
+              <span class="ln meta">tab localhost:5173/checkout, settled</span>
+              <span class="verdict-wrap"><span class="verdict bad">REGRESSION</span></span>
+              <span class="ln why">· Console error: TypeError: Cannot read properties of undefined (reading 'price')</span>
+              <span class="ln why">· Request failed: GET /api/cart → 500</span>
+              <span class="ln why">· Layout shift is 0.184 (limit 0.1).</span>
+              <span class="ln cut"></span>
+              <span class="ln note">agent: guarded cart.items in Cart.tsx, fixed the /api/cart handler</span>
+              <span class="ln cut"></span>
+              <span class="ln tool">browser_verify_edit</span>
+              <span class="ln meta">tab localhost:5173/checkout, settled</span>
+              <span class="verdict-wrap"><span class="verdict good">PASS</span></span>
+              <span class="ln why">PASS: settled, no new console errors, no failed requests, CLS 0.012.</span>
+              <span class="ln row"><span>console errors</span><span>0</span></span>
+              <span class="ln row"><span>failed requests</span><span>0</span></span>
+              <span class="ln row"><span>layout shift</span><span>0.012</span></span>
+              <span class="ln row"><span>dom nodes</span><span>806</span></span>
+            </div>
+          </div>
+          <figcaption class="cap">
+            <span>An example receipt. The format is what the tool returns; the numbers are made up.<span class="gl-only"> Blow on it: the paper follows your pointer.</span></span>
+            <button type="button" id="replay" data-magnet>Print it again</button>
+          </figcaption>
+        </figure>
+      </div></div>
+    </section>
+  </div>
+
+  <div class="rest">
+    <section id="window" class="hs" aria-labelledby="window-h">
+      <div class="hs-pin">
+        <div class="wrap hs-head">
+          <div>
+            <h2 id="window-h">Everything else in the window</h2>
+            <p class="intro">The receipt is the one thing an agent needs. Around it sits a full browser and a workspace for the project it is working on. Grab any of these and spin it.</p>
+          </div>
+          <div class="hs-ctrl">
+            <button type="button" class="round" id="hs-prev" aria-label="Previous feature" data-magnet><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+            <span class="hs-count" aria-live="polite"><b id="hs-now">1</b> of 7</span>
+            <button type="button" class="round" id="hs-next" aria-label="Next feature" data-magnet><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+          </div>
+        </div>
+        <div class="hs-view" id="hs-view">
+          <ol class="hs-track" id="hs-track">
+            <li class="feat"><div class="obj" data-obj="agentview" data-cursor="drag"></div><h3>Agent View</h3><p>The page as a readable outline with <code>@ref</code>s the agent can click and type into, plus diffs so it only rereads what changed.</p></li>
+            <li class="feat"><div class="obj" data-obj="studio" data-cursor="drag"></div><h3>Studio</h3><p>Open a project folder, run its dev server and see it beside the code. Save checkpoints and restore them without touching your branch.</p></li>
+            <li class="feat"><div class="obj" data-obj="graph" data-cursor="drag"></div><h3>Code and graph</h3><p>A built-in editor that works offline. Click an element on the page to jump to its source. A project graph of files, routes, console errors, requests and rendered elements.</p></li>
+            <li class="feat"><div class="obj" data-obj="flows" data-cursor="drag"></div><h3>Flows</h3><p>Record what you do in a tab and replay it as an editable flow. Password, one-time-code and card fields are never recorded.</p></li>
+            <li class="feat"><div class="obj" data-obj="bugpack" data-cursor="drag"></div><h3>Bugpack</h3><p>One clean bug report from a tab, with console and network errors grouped. Secrets are redacted.</p></li>
+            <li class="feat"><div class="obj" data-obj="approvals" data-cursor="drag"></div><h3>Approvals</h3><p>Destructive clicks stop and wait for you. The approval lives only in the window, never on the agent's connection.</p></li>
+            <li class="feat"><div class="obj" data-obj="shield" data-cursor="drag"></div><h3>Privacy Shield</h3><p>Blocks trackers and ads, strips tracking parameters and wipes private tabs when you close them.</p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="next-band" aria-labelledby="next-h">
+      <div class="wrap">
+        <div class="next">
+          <h3 id="next-h">Coming next</h3>
+          <p>Being built now. None of these are in <span data-ver>0.3.0</span>.</p>
+          <ul>
+            <li>Re-run your saved flows in the background when you save a file</li>
+            <li>Freeze and mock network responses</li>
+            <li>Save the browser's state with each checkpoint</li>
+            <li>A repro bundle for pull requests</li>
+            <li>Companion mode for Cursor, VS Code and Neovim</li>
+            <li>Hand 2FA and CAPTCHAs to you mid-run</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="download" class="band" aria-labelledby="dl-h">
+      <div class="wrap">
+        <div class="dl-head">
+          <div>
+            <h2 id="dl-h">Download Deepti</h2>
+            <p class="intro">Free, no account. Built on Chromium through Electron, so pages render the way they do in Chrome.</p>
+          </div>
+          <div class="ring-slot" id="ring-slot" data-cursor="drag" role="img" aria-label="The Deepti mark: two curved brackets framing a diya flame. Drag it to spin it."></div>
+        </div>
+        <div class="gate one">
+          <div class="ed std" data-tilt>
+            <i class="sheen" aria-hidden="true"></i>
+            <h3>Deepti</h3>
+            <p class="who">Everything on this page.</p>
+            <ul>
+              <li>Glass, Manga and Claw themes included</li>
+              <li>Ten more, Dada among them, unlock with a supporter key</li>
+              <li>Every agent, browser and Studio feature</li>
+            </ul>
+            <div class="go">
+              <a class="pill" href="https://github.com/chandresh523/deepti/releases/download/v0.3.0/Deepti-0.3.0-arm64.dmg" data-dmg="std" data-magnet><span>Download Deepti <span data-ver>0.3.0</span></span></a>
+              <span class="size" data-size="std">121 MB</span>
+            </div>
+            <div class="hash"><span>SHA-256</span><code data-sha="std">1bab5d265b04cc471db5e5a096b0fdb3e6f855b713561e5cdc3df88462b76a68</code><button type="button" data-copy="std">Copy</button></div>
+          </div>
+        </div>
+        <p class="req">Apple silicon Macs (M1 and newer), macOS 12 Monterey or later. No Windows or Linux build yet. <a href="https://github.com/chandresh523/deepti/releases/download/v0.3.0/SHA256SUMS" data-sums>SHA256SUMS</a></p>
+      </div>
+    </section>
+
+    <section id="first-open" class="band solid" aria-labelledby="open-h">
+      <div class="wrap">
+        <h2 id="open-h">Opening it the first time</h2>
+        <ol class="steps">
+          <li>Open the <code>.dmg</code> and drag Deepti into Applications.</li>
+          <li>Open Deepti. macOS says it can't check the app for malicious software. Click Done.</li>
+          <li>Open System Settings, then Privacy &amp; Security. Scroll down and click Open Anyway next to Deepti.</li>
+          <li>Confirm with your password or Touch ID. From now on it opens like any other app.</li>
+        </ol>
+        <p class="why-note">Why the warning: this build isn't signed with an Apple Developer ID yet. To check the download, run <code>shasum -a 256</code> on the file and compare the result with the hash above.</p>
+      </div>
+    </section>
+
+    <section id="connect" class="band solid" aria-labelledby="connect-h">
+      <div class="wrap">
+        <h2 id="connect-h">Connect your agent</h2>
+        <div class="agent-row">
+          <span id="agent-lbl">Your agent</span>
+          <div class="dd" id="agent-dd">
+            <button class="dd-btn" id="agent-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="agent-list" aria-labelledby="agent-lbl agent-btn"><span class="agent-name">Claude Code</span><svg class="caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button>
+            <ul class="dd-list" id="agent-list" role="listbox" aria-labelledby="agent-lbl" tabindex="-1" hidden></ul>
+          </div>
+        </div>
+        <p class="intro" id="agent-note">In Deepti's built-in terminal it's already connected: run <code>claude</code> and go. From your own terminal, copy the line from the Agent panel (Shift-Command-A).</p>
+        <div class="code">
+          <div class="code-top"><span id="agent-where">From your own terminal</span><span class="code-note" id="agent-copy">The app fills in the full path</span></div>
+<pre id="agent-cmd"><span class="c"># shape of the command; the Agent panel has the full path</span>
+claude mcp add agent-browser -- /usr/bin/env ELECTRON_RUN_AS_NODE=1 \
+  "…/Deepti.app/Contents/MacOS/Deepti" "…/app.asar/dist/mcp/stdio.js"</pre>
+        </div>
+        <p class="then">Then tell your agent: <code id="agent-prompt">use browser_verify_edit after every edit and fix what it reports</code></p>
+      </div>
+    </section>
+
+    <section id="worlds" class="band solid worlds" aria-labelledby="worlds-h">
+      <div class="dive" id="dive">
+        <div class="dive-pin">
+          <div class="wrap dive-in">
+            <h2 id="worlds-h">Dive into another world</h2>
+            <div class="dive-stage" aria-hidden="true">
+              <p class="w-name" data-id="glass" data-cursor="stay">Glass</p>
+              <p class="w-name" data-id="manga" data-cursor="stay">Manga</p>
+              <p class="w-name" data-id="claw" data-cursor="stay">Claw</p>
+              <p class="w-name" data-id="dada" data-cursor="stay">Dada</p>
+            </div>
+            <p class="worlds-note">Keep scrolling and move your pointer. When a world has opened, click its word to keep the whole page in it. Glass, Manga and Claw are free in the download. Dada unlocks with a supporter key.</p>
+          </div>
+        </div>
+      </div>
+      <div class="wrap worlds-static">
+        <h2>Themes</h2>
+        <div class="portals" id="portals" role="radiogroup" aria-label="Theme">
+          <button type="button" class="portal" role="radio" aria-checked="false" data-id="glass">Glass</button>
+          <button type="button" class="portal" role="radio" aria-checked="false" data-id="manga">Manga</button>
+          <button type="button" class="portal" role="radio" aria-checked="false" data-id="claw">Claw</button>
+          <button type="button" class="portal" role="radio" aria-checked="false" data-id="dada">Dada</button>
+        </div>
+        <p class="worlds-note">Glass, Manga and Claw are free in the download. Dada unlocks with a supporter key.</p>
+      </div>
+    </section>
+
+    <section id="questions" class="band solid" aria-labelledby="q-h">
+      <div class="wrap">
+        <h2 id="q-h">Questions</h2>
+        <div class="qs">
+          <details><summary>Does it send my code or pages anywhere?</summary><div class="a"><p>No. There's no account and no analytics. Pages load from their own sites, as in any browser, and the agents you run talk to their own services.</p></div></details>
+          <details><summary>Can a website or another app drive it?</summary><div class="a"><p>The agent bridge listens on 127.0.0.1 only, refuses browser origins and needs a token from a file only you can read. The terminal, editor and flows aren't reachable over it at all.</p></div></details>
+          <details><summary>Will the agent click things I don't want clicked?</summary><div class="a"><p>Destructive clicks pause until you approve them in the window. Passwords and one-time codes are always typed by you.</p></div></details>
+          <details><summary>Can I use it as my everyday browser?</summary><div class="a"><p>Yes. Tabs, history, private tabs and the Privacy Shield all work without an agent attached.</p></div></details>
+          <details><summary>What does a supporter key unlock?</summary><div class="a"><p>Only the ten extra themes, Dada among them. Every agent, Studio and browser feature is free, and there's no account.</p></div></details>
+          <details><summary>Are these the app's real themes?</summary><div class="a"><p>Glass, Manga, Claw and Dada are themes from the app, rebuilt here for a web page. Glass, Manga and Claw are free in the download; Dada unlocks with a supporter key. Night is this site's own, taken from the icon.</p></div></details>
+          <details><summary>Why is it called Deepti?</summary><div class="a"><p>Dīpti is Sanskrit for light. The mark is two curved brackets framing a diya flame: the page your agent can finally see.</p></div></details>
+        </div>
+      </div>
+    </section>
+
+    <footer class="band solid foot">
+      <div class="wrap">
+        <p class="giant kinetic" aria-hidden="true">Deepti</p>
+        <div class="cols">
+          <div>
+            <h3>What this page shows</h3>
+            <p>The 3D page and the journey are an example, drawn live in your browser with WebGL (three.js). Every feature listed is in version <span data-ver>0.3.0</span> unless it sits under Coming next.</p>
+            <p>This site sets no cookies, loads nothing from other servers and doesn't measure traffic. Your theme and reading preferences are kept in your own browser.</p>
+          </div>
+          <div>
+            <h3>Deepti <span data-ver>0.3.0</span></h3>
+            <p>A local-first browser for macOS, built on Chromium through Electron.</p>
+            <div class="links">
+              <a href="#download">Download</a>
+              <a href="https://github.com/chandresh523/deepti/releases/download/v0.3.0/SHA256SUMS" data-sums>Checksums</a>
+              <a id="src" href="#" hidden>Source</a>
+              <a id="rel" href="#" hidden>All releases</a>
+              <button type="button" class="linkbtn" data-support-open>Buy me a treat</button>
+            </div>
+            <p class="credits">Type: Bricolage Grotesque, Martian Mono, Inter, Inter Tight, DM Mono, Instrument Serif, Zen Kaku Gothic New, JetBrains Mono and Geist Mono, all under the SIL Open Font License. 3D: three.js (MIT).</p>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+</main>
+
+<!-- full-screen menu -->
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-labelledby="menu-h" hidden>
+  <div class="menu-in">
+    <h2 class="vh" id="menu-h">Menu</h2>
+    <nav class="menu-nav" aria-label="Sections">
+      <a href="#s0"><span>Your page</span></a>
+      <a href="#loop"><span>The loop</span></a>
+      <a href="#window"><span>What's in it</span></a>
+      <a href="#download"><span>Download</span></a>
+      <a href="#first-open"><span>First open</span></a>
+      <a href="#connect"><span>Connect your agent</span></a>
+      <a href="#worlds"><span>Themes</span></a>
+      <a href="#questions"><span>Questions</span></a>
+    </nav>
+    <div class="menu-side">
+      <h3>Theme</h3>
+      <div class="look-grid" id="look-grid" role="radiogroup" aria-label="Theme"></div>
+      <h3>Reading</h3>
+      <div class="prefs" role="group" aria-label="Reading preferences">
+        <button class="chip" type="button" id="still" aria-pressed="false">Stop animations</button>
+        <button class="chip" type="button" id="larger" aria-pressed="false">Larger text</button>
+        <button class="chip" type="button" id="sound" aria-pressed="false">Sound</button>
+      </div>
+      <a class="pill" href="https://github.com/chandresh523/deepti/releases/download/v0.3.0/Deepti-0.3.0-arm64.dmg" data-dmg="std" data-magnet><span>Download for Mac</span></a>
+    </div>
+  </div>
+</div>
+
+<div class="support" id="support" hidden>
+  <div class="support-card" role="dialog" aria-modal="true" aria-labelledby="support-h" tabindex="-1">
+    <button type="button" class="support-x" data-support-close aria-label="Close">×</button>
+    <h2 id="support-h">Support Deepti</h2>
+    <p>Deepti is free. If it saves you time, a tip keeps it going.</p>
+    <div class="support-opt">
+      <h3>Global · Cards</h3>
+      <a class="chip" href="https://github.com/sponsors/chandresh523" target="_blank" rel="noopener noreferrer">Support on GitHub Sponsors <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="support-opt">
+      <h3>India · UPI</h3>
+      <div class="upi-body">
+        <svg class="upi-qr" viewBox="-2 -2 37 37" role="img" aria-label="UPI QR code for chandreshbisht523@okicici" shape-rendering="crispEdges"><rect x="-2" y="-2" width="37" height="37" fill="#fff"/><path fill="#000" d="M0 0h7v1h-7zM11 0h2v1h-2zM14 0h1v1h-1zM17 0h5v1h-5zM23 0h1v1h-1zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM9 1h1v1h-1zM11 1h2v1h-2zM15 1h1v1h-1zM18 1h1v1h-1zM20 1h3v1h-3zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM14 2h1v1h-1zM19 2h1v1h-1zM21 2h2v1h-2zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h3v1h-3zM15 3h1v1h-1zM22 3h3v1h-3zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM12 4h1v1h-1zM14 4h5v1h-5zM20 4h4v1h-4zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h2v1h-2zM11 5h3v1h-3zM18 5h1v1h-1zM20 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h1v1h-1zM10 7h2v1h-2zM14 7h1v1h-1zM16 7h1v1h-1zM18 7h1v1h-1zM20 7h3v1h-3zM0 8h1v1h-1zM2 8h5v1h-5zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h2v1h-2zM19 8h2v1h-2zM22 8h1v1h-1zM26 8h5v1h-5zM2 9h1v1h-1zM7 9h3v1h-3zM12 9h2v1h-2zM17 9h5v1h-5zM23 9h2v1h-2zM26 9h1v1h-1zM30 9h1v1h-1zM32 9h1v1h-1zM1 10h3v1h-3zM5 10h2v1h-2zM8 10h2v1h-2zM11 10h7v1h-7zM20 10h2v1h-2zM25 10h1v1h-1zM27 10h1v1h-1zM30 10h2v1h-2zM1 11h1v1h-1zM4 11h1v1h-1zM7 11h2v1h-2zM10 11h1v1h-1zM13 11h1v1h-1zM15 11h2v1h-2zM18 11h1v1h-1zM20 11h2v1h-2zM24 11h1v1h-1zM26 11h2v1h-2zM29 11h4v1h-4zM1 12h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM9 12h1v1h-1zM11 12h1v1h-1zM14 12h3v1h-3zM20 12h1v1h-1zM22 12h1v1h-1zM24 12h2v1h-2zM27 12h2v1h-2zM32 12h1v1h-1zM0 13h4v1h-4zM5 13h1v1h-1zM9 13h1v1h-1zM12 13h1v1h-1zM15 13h1v1h-1zM19 13h1v1h-1zM22 13h2v1h-2zM25 13h3v1h-3zM31 13h2v1h-2zM0 14h3v1h-3zM4 14h5v1h-5zM15 14h4v1h-4zM20 14h2v1h-2zM24 14h1v1h-1zM29 14h3v1h-3zM0 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM7 15h3v1h-3zM12 15h1v1h-1zM14 15h2v1h-2zM18 15h1v1h-1zM20 15h2v1h-2zM25 15h1v1h-1zM27 15h5v1h-5zM2 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM11 16h1v1h-1zM14 16h4v1h-4zM22 16h1v1h-1zM24 16h2v1h-2zM28 16h1v1h-1zM31 16h1v1h-1zM1 17h3v1h-3zM7 17h2v1h-2zM12 17h1v1h-1zM18 17h4v1h-4zM23 17h1v1h-1zM25 17h2v1h-2zM32 17h1v1h-1zM5 18h2v1h-2zM8 18h2v1h-2zM13 18h1v1h-1zM15 18h1v1h-1zM17 18h2v1h-2zM21 18h2v1h-2zM24 18h1v1h-1zM28 18h4v1h-4zM0 19h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM12 19h2v1h-2zM15 19h2v1h-2zM18 19h2v1h-2zM21 19h1v1h-1zM24 19h1v1h-1zM28 19h1v1h-1zM30 19h3v1h-3zM0 20h2v1h-2zM3 20h1v1h-1zM6 20h6v1h-6zM14 20h2v1h-2zM18 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM24 20h2v1h-2zM27 20h3v1h-3zM31 20h2v1h-2zM0 21h1v1h-1zM5 21h1v1h-1zM8 21h6v1h-6zM15 21h7v1h-7zM26 21h1v1h-1zM30 21h3v1h-3zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h2v1h-2zM18 22h1v1h-1zM20 22h2v1h-2zM26 22h1v1h-1zM28 22h2v1h-2zM31 22h1v1h-1zM0 23h1v1h-1zM2 23h3v1h-3zM7 23h2v1h-2zM13 23h1v1h-1zM16 23h1v1h-1zM19 23h1v1h-1zM21 23h2v1h-2zM25 23h1v1h-1zM27 23h1v1h-1zM29 23h4v1h-4zM0 24h1v1h-1zM2 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM9 24h2v1h-2zM12 24h1v1h-1zM16 24h2v1h-2zM20 24h1v1h-1zM22 24h7v1h-7zM31 24h1v1h-1zM8 25h2v1h-2zM11 25h4v1h-4zM16 25h2v1h-2zM19 25h2v1h-2zM23 25h2v1h-2zM28 25h1v1h-1zM32 25h1v1h-1zM0 26h7v1h-7zM9 26h4v1h-4zM15 26h1v1h-1zM17 26h1v1h-1zM21 26h1v1h-1zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h1v1h-1zM31 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h3v1h-3zM13 27h1v1h-1zM15 27h1v1h-1zM17 27h2v1h-2zM20 27h5v1h-5zM28 27h1v1h-1zM30 27h1v1h-1zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h2v1h-2zM13 28h1v1h-1zM16 28h1v1h-1zM24 28h5v1h-5zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h2v1h-2zM11 29h1v1h-1zM13 29h1v1h-1zM15 29h1v1h-1zM18 29h3v1h-3zM23 29h1v1h-1zM27 29h2v1h-2zM31 29h2v1h-2zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h1v1h-1zM12 30h7v1h-7zM22 30h2v1h-2zM25 30h3v1h-3zM29 30h2v1h-2zM0 31h1v1h-1zM6 31h1v1h-1zM11 31h5v1h-5zM19 31h3v1h-3zM23 31h1v1h-1zM25 31h2v1h-2zM28 31h3v1h-3zM0 32h7v1h-7zM8 32h1v1h-1zM10 32h2v1h-2zM13 32h3v1h-3zM17 32h1v1h-1zM22 32h1v1h-1zM24 32h1v1h-1zM26 32h1v1h-1zM28 32h1v1h-1zM31 32h1v1h-1z"/></svg>
+        <div class="upi-side">
+          <code>chandreshbisht523@okicici</code>
+          <button type="button" class="chip" id="upi-copy">Copy UPI ID</button>
+          <a class="upi-app" id="upi-app" href="upi://pay?pa=chandreshbisht523@okicici&amp;pn=Deepti&amp;cu=INR" hidden>Pay in UPI app</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
-/* Set these once the release is published. The page works without them (the button scrolls to the install notes). */
-const RELEASE = { repo: "", dmg: "", version: "0.3.0", screenshot: "" };
-const dl = document.getElementById("download");
-if (RELEASE.dmg) { dl.href = RELEASE.dmg; dl.removeAttribute("data-dl"); }
-if (RELEASE.repo) { document.getElementById("src").href = RELEASE.repo; document.getElementById("rel").href = RELEASE.repo + "/releases"; }
-document.getElementById("ver").textContent = "version " + RELEASE.version;
-document.getElementById("ver2").textContent = RELEASE.version;
-const shot = document.getElementById("shot"), img = new Image();
-if (RELEASE.screenshot) { img.alt = ""; img.onload = () => { shot.hidden = false; shot.classList.remove("empty"); shot.replaceChildren(img); }; img.src = RELEASE.screenshot; }
-dl.addEventListener("click", (e) => { if (dl.hasAttribute("data-dl")) { e.preventDefault(); const d = document.getElementById("download-help"); d.open = true; d.scrollIntoView({ behavior: "smooth", block: "center" }); } });
+/* Release details: update these when you publish a new build. */
+window.RELEASE = {
+  version: "0.3.0",
+  base: "https://github.com/chandresh523/deepti/releases/download/v0.3.0/",   // folder or URL holding the .dmg files and SHA256SUMS
+  std:  { file: "Deepti-0.3.0-arm64.dmg",      bytes: 127137639, sha: "1bab5d265b04cc471db5e5a096b0fdb3e6f855b713561e5cdc3df88462b76a68" },
+  repo: "https://github.com/chandresh523/deepti"   // empty hides the Source links
+};
 </script>
+<script type="module" src="app.js"></script>
+<script type="module" src="scene.js"></script>
+<script type="module" src="things.js"></script>
 </body>
 </html>

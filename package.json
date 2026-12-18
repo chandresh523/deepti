@@ -2,7 +2,10 @@
   "name": "agent-browser",
   "version": "0.3.0",
   "description": "Local-first, agent-native developer browser",
-  "repository": { "type": "git", "url": "git+https://github.com/chandresh523/deepti.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chandresh523/deepti.git"
+  },
   "main": "dist/main/index.js",
   "type": "commonjs",
   "scripts": {
@@ -16,9 +19,11 @@
     "vendor": "mkdir -p ui/vendor && cp node_modules/@xterm/xterm/lib/xterm.js node_modules/@xterm/xterm/css/xterm.css node_modules/@xterm/addon-fit/lib/addon-fit.js ui/vendor/ && node scripts/vendor-monaco.mjs",
     "postinstall": "node scripts/ensure-pty.mjs && node scripts/vendor-monaco.mjs",
     "rebuild:pty": "electron-rebuild -f -w node-pty",
-    "dist:standard": "npm run build && electron-builder --mac dmg --arm64 -c.mac.identity=null -c.extraMetadata.edition=standard",
-    "dist:beta": "npm run build && electron-builder --mac dmg --arm64 -c.mac.identity=null -c.productName='Deepti (beta)' -c.appId=dev.agentbrowser.app.beta -c.extraMetadata.edition=beta -c.extraMetadata.name=deepti-beta -c.mac.artifactName='Deepti-beta-${version}-${arch}.${ext}' -c.directories.output=release-beta",
-    "repro": "node dist/cli/repro.js"
+    "dist:standard": "npm run build && electron-builder --mac dmg --arm64 -c.mac.identity=- -c.extraMetadata.edition=standard",
+    "dist:beta": "npm run build && electron-builder --mac dmg --arm64 -c.mac.identity=- -c.productName='Deepti (beta)' -c.appId=dev.agentbrowser.app.beta -c.extraMetadata.edition=beta -c.extraMetadata.name=deepti-beta -c.mac.artifactName='Deepti-beta-${version}-${arch}.${ext}' -c.directories.output=release-beta",
+    "repro": "node dist/cli/repro.js",
+    "deploy": "wrangler deploy",
+    "preview": "wrangler dev"
   },
   "devDependencies": {
     "@electron/rebuild": "^4.2.1",
@@ -28,7 +33,8 @@
     "monaco-editor": "^0.58.0",
     "playwright-core": "^1.66.0",
     "typescript": "^5.9.3",
-    "vitest": "^4.0.15"
+    "vitest": "^4.0.15",
+    "wrangler": "^4.176.0"
   },
   "build": {
     "appId": "dev.agentbrowser.app",
@@ -36,11 +42,13 @@
     "mac": {
       "target": "dmg",
       "category": "public.app-category.developer-tools",
-      "icon": "build/icon.png",
+      "icon": "build/icon.icns",
       "artifactName": "Deepti-${version}-${arch}.${ext}"
     },
     "files": [
       "dist/**/*",
+      "!dist/mac-arm64/**",
+      "!dist/builder-debug.yml",
       "ui/**/*",
       "package.json"
     ],

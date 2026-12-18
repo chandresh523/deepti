@@ -115,8 +115,11 @@ function buildArena() {
 }
 
 function swap(fn) {
-  if (document.startViewTransition && !reduce) document.startViewTransition(fn);
-  else fn();
+  if (document.startViewTransition && !reduce) {
+    const vt = document.startViewTransition(fn);
+    // a transition that a newer one replaces rejects these; they must not surface as page errors
+    vt.ready.catch(() => {}); vt.updateCallbackDone.catch(() => {});
+  } else fn();
 }
 
 function expand() {
@@ -138,13 +141,22 @@ function collapse(animate = true) {
   const done = () => {
     hero.classList.remove("expanded"); hero.setAttribute("role", "button"); hero.tabIndex = 0;
     face.hidden = false; arenaEl.hidden = true;
+    // focus only once the hero is focusable again (its tabindex is restored above), or the focus is lost to the body
+    hero.focus({ preventScroll: true });
   };
   if (animate) swap(done); else done();
   startPreview();
-  hero.focus({ preventScroll: true });
 }
 
-hero.addEventListener("click", (e) => { if (!expanded && !e.target.closest("a")) expand(); });
+// The game opens only from the game itself (its title words, the PRESS TO PLAY line, or the live preview): not from the empty panel around them.
+const hitsText = (node, x, y) => {
+  const r = document.createRange(); r.selectNodeContents(node);
+  return [...r.getClientRects()].some((q) => x >= q.left && x <= q.right && y >= q.top && y <= q.bottom);
+};
+const onGame = (e) => !!e.target.closest("#g-preview") || ["#g-title b", "#g-title span", ".cta"].some((s) => { const n = $(s, hero); return n && hitsText(n, e.clientX, e.clientY); });
+hero.addEventListener("click", (e) => { if (!expanded && !e.target.closest("a") && onGame(e)) expand(); });
+hero.addEventListener("pointermove", (e) => { hero.classList.toggle("on-game", !expanded && onGame(e)); });
+hero.addEventListener("pointerleave", () => hero.classList.remove("on-game"));
 hero.addEventListener("keydown", (e) => { if (!expanded && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); expand(); } });
 // stopPropagation: the button lives inside the hero, whose click handler would re-expand it the moment we collapse.
 $("#g-exit").addEventListener("click", (e) => { e.stopPropagation(); collapse(); });

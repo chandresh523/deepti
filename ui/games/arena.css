@@ -7,7 +7,8 @@
 /* game tokens the canvas games read (newtab.html defines --paper/--ink/--red per theme; these add --surface/--ground) */
 
 /* portal face */
-.hero { view-transition-name: portal; cursor: pointer; isolation: isolate; }
+.hero { view-transition-name: portal; cursor: default; isolation: isolate; }
+#portal.on-game:not(.expanded) { cursor: pointer; }
 .hero:focus-visible { outline: 4px solid var(--g-acc); outline-offset: 4px; }
 .face { position: relative; display: grid; align-content: center; gap: 6px; min-height: 100%; }
 .face[hidden], .arena[hidden], .g-overlay[hidden], #g-drawer[hidden] { display: none; }

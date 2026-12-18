@@ -1,3 +1,4 @@
+import { mcpArgv } from "./agentShims";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -138,12 +139,14 @@ export interface McpSetup { id: string; name: string; command: string; note?: st
 
 /** One-line MCP registration for each supported client, all pointing at dist/mcp/stdio.js. */
 export function mcpSetupCommands(script: string): McpSetup[] {
-  const quoted = `"${script.replace(/(["\\$`])/gu, "\\$1")}"`;
-  const cursorConfig = Buffer.from(JSON.stringify({ command: "node", args: [script] })).toString("base64");
+  const quote = (v: string): string => (/^[\w./=-]+$/u.test(v) && v !== script ? v : `"${v.replace(/(["\\$`])/gu, "\\$1")}"`);
+  const [command, ...args] = mcpArgv(script);
+  const run = [command!, ...args].map(quote).join(" ");
+  const cursorConfig = Buffer.from(JSON.stringify({ command, args })).toString("base64");
   return [
-    { id: "claude", name: "Claude Code", command: `claude mcp add agent-browser -- node ${quoted}` },
-    { id: "codex", name: "Codex CLI", command: `codex mcp add agent-browser -- node ${quoted}` },
-    { id: "gemini", name: "Gemini CLI", command: `gemini mcp add --scope user agent-browser node ${quoted}` },
+    { id: "claude", name: "Claude Code", command: `claude mcp add agent-browser -- ${run}` },
+    { id: "codex", name: "Codex CLI", command: `codex mcp add agent-browser -- ${run}` },
+    { id: "gemini", name: "Gemini CLI", command: `gemini mcp add --scope user agent-browser ${run}` },
     {
       id: "cursor",
       name: "Cursor",

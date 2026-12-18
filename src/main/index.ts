@@ -7,6 +7,7 @@ import {
   systemPreferences,
   IpcMainInvokeEvent,
   nativeTheme,
+  nativeImage,
   Notification,
   screen,
   shell,
@@ -376,18 +377,35 @@ function registerIpc(): void {
   handle("tabs:preset", (t, tab: unknown, preset: unknown) => t.applyPreset(id(tab), parsePresetId(preset)));
   handle("ui:page-theme", (t, on: unknown) => t.setPageTheme(on === true));
   handle("ui:overlay", (t, open: unknown) => t.setOverlay(open === true));
-  handle("ui:theme", (t, name: unknown) => t.setUiTheme(allowedTheme(name, license.unlocked, license.locked)));
+  handle("ui:theme", (t, name: unknown) => {
+    const theme = allowedTheme(name, license.unlocked, license.locked);
+    setDockIcon(theme);
+    return t.setUiTheme(theme);
+  });
   handle("license:status", () => license.status());
   // Validation failures are normal user input, so they come back as data instead of an IPC exception.
   handle("license:activate", (_t, key: unknown) => {
     try { return license.activate(key); } catch (e) { return { error: e instanceof Error ? e.message : String(e) }; }
   });
   handle("license:clear", () => license.clear());
+  // Support link: the URL is fixed here, never taken from the renderer, so the renderer cannot open an arbitrary address.
+  handle("support:open", () => shell.openExternal("https://github.com/sponsors/chandresh523"));
   handle("license:donate", () => {
     const url = license.donateUrl();
     if (!url) throw new Error("No donate link is configured yet (set AGENT_BROWSER_DONATE_URL or donateUrl in license.json)");
     return shell.openExternal(url);
   });
+}
+
+/** The dock icon follows the UI theme (macOS only). Themes without their own logo variant keep the default Night mark. */
+const DOCK_ICON_THEMES = new Set(["glass", "manga", "claw", "dada"]);
+function setDockIcon(theme: unknown): void {
+  if (process.platform !== "darwin" || !app.dock) return;
+  const id = typeof theme === "string" && DOCK_ICON_THEMES.has(theme) ? theme : "night";
+  try {
+    const img = nativeImage.createFromPath(path.join(__dirname, "../../ui/assets/dock", `deepti-${id}.png`));
+    if (!img.isEmpty()) app.dock.setIcon(img);
+  } catch { /* the bundled icon stays */ }
 }
 
 if (!app.requestSingleInstanceLock()) {
