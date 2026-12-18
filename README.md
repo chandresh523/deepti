@@ -34,7 +34,7 @@ npm run vendor     # re-copy xterm + Monaco into ui/vendor/
   inspector overlay), **Glyph** (ASCII sunset, pencil spotlight), **Atlas** (orbitable exploded wireframe motor). Each theme has its own folder
   in `ui/themes/` (tokens + CSS) on top of a shared structural layer, and the collector themes add a lazily loaded canvas scene in
   `ui/scenes/` hosted by `ui/fx2.js`; incognito flips them to dark variants. Web pages get only a light font/selection skin in the
-  non-Glass themes. The nine collector themes are the supporter pack (`PREMIUM_THEMES` in `src/main/licensing.ts`)
+  non-Glass themes. The download ships four themes (Glass, Manga, Claw, Dada); the nine collector themes are not released yet (`PREMIUM_THEMES` in `src/main/licensing.ts`)
 - Resource governor: JS-heap budget with auto-pause, CPU throttle, hibernate and wake
 
 **Agent surface (MCP + panel ⇧⌘A)**
@@ -113,16 +113,16 @@ test/        vitest                                            leaderboard/  opt
 
 ## Editions
 
-One source tree makes two downloads; the build stamps `edition` into the packaged `package.json`.
+One source tree can make two builds.
 
 | | Deepti | Deepti (beta) |
 |---|---|---|
 | Build | `npm run dist:standard` → `release/Deepti-<version>-arm64.dmg` | `npm run dist:beta` → `release-beta/Deepti-beta-<version>-arm64.dmg` |
-| Themes open | Glass (default), Manga, Claw. Dada and the nine collector themes need a licence key | All of them, no key |
+| Themes open | Glass (default), Manga, Claw, Dada. The nine collector themes show as coming soon | All of them, no key |
 | App id | `dev.agentbrowser.app` | `dev.agentbrowser.app.beta` (own data folder) |
 
 Both are unsigned arm64 builds. They share the control port (3210) and `~/.agent-browser`, so run one at a time (or set
-`AB_CONTROL_PORT` / `AB_CONTROL_TOKEN_DIR`). Running from source (`npm run dev`) has no edition: Dada is free, the collector pack locked.
+`AB_CONTROL_PORT` / `AB_CONTROL_TOKEN_DIR`). The public build and running from source (`npm run dev`) set no edition: the four themes are free, the collector pack locked.
 
 ## Supporter plumbing
 

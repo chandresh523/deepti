@@ -482,7 +482,7 @@ function clearReveals() { for (const R0 of reveals) { R0.p = -1; for (const c of
 const cur = $("#cursor"), ring = $(".c-ring", cur), dot = $(".c-dot", cur), clabel = $(".c-label", cur);
 const C = { x: D.pointer.x, y: D.pointer.y, vx: 0, vy: 0, w: 38, h: 38, vw: 0, vh: 0, r: 999, dx: D.pointer.x, dy: D.pointer.y, press: 0, pv: 0 };
 let target = null, targetKind = "", lastLabel = "";
-const MORPH = '.pill, .menu-btn, .dd-btn, .chip, .round, [role="option"], [role="menuitem"], .look-grid button, .sections a, .brand, .hash button, .code-top button, .cap button, .menu-nav a';
+const MORPH = '.pill, .menu-btn, .dd-btn, .chip, .round, [role="option"], [role="menuitem"], .look-grid button, .sections a, .brand, summary, .hash button, .code-top button, .cap button, .menu-nav a';
 function kindOf(el) {
   if (!el || !(el instanceof Element)) return ["", null];
   const drag = el.closest("[data-cursor=drag]"); if (drag) return ["drag", drag];

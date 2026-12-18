@@ -697,6 +697,3 @@ html.support-open{overflow:hidden}
 
 /* Dada footer: its ground is black, so the black cursor turns yellow while it is over it */
 html[data-look="dada"]:has(.foot:hover) #cursor{--c-ring:#e0e027;--c-dot:#e0e027}
-
-/* FAQ rows are full-width: no box around them, for the cursor or for keyboard focus (focus shows as an underline) */
-summary:focus-visible{outline:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}

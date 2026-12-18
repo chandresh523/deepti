@@ -19,7 +19,7 @@
     "vendor": "mkdir -p ui/vendor && cp node_modules/@xterm/xterm/lib/xterm.js node_modules/@xterm/xterm/css/xterm.css node_modules/@xterm/addon-fit/lib/addon-fit.js ui/vendor/ && node scripts/vendor-monaco.mjs",
     "postinstall": "node scripts/ensure-pty.mjs && node scripts/vendor-monaco.mjs",
     "rebuild:pty": "electron-rebuild -f -w node-pty",
-    "dist:standard": "npm run build && electron-builder --mac dmg --arm64 -c.mac.identity=- -c.extraMetadata.edition=standard",
+    "dist:standard": "npm run build && electron-builder --mac dmg --arm64 -c.mac.identity=-",
     "dist:beta": "npm run build && electron-builder --mac dmg --arm64 -c.mac.identity=- -c.productName='Deepti (beta)' -c.appId=dev.agentbrowser.app.beta -c.extraMetadata.edition=beta -c.extraMetadata.name=deepti-beta -c.mac.artifactName='Deepti-beta-${version}-${arch}.${ext}' -c.directories.output=release-beta",
     "repro": "node dist/cli/repro.js",
     "deploy": "wrangler deploy",
