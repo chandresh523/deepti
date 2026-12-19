@@ -16,7 +16,7 @@ import {
 import { ProjectManager } from "./projectManager";
 import type { TabManager } from "./tabManager";
 import { takeScreenshot } from "./tabInput";
-import type { TerminalSession } from "./terminal";
+import type { TerminalHub } from "./terminalHub";
 import { userDir } from "./userDir";
 import { isLocalDevUrl, VibePicker } from "./vibePicker";
 
@@ -26,7 +26,7 @@ export interface StudioDeps {
   handle: Handle;
   window: () => BrowserWindow | null;
   send: (channel: string, payload?: unknown) => void;
-  terminal: TerminalSession;
+  terminal: TerminalHub;
   projects: ProjectManager;
 }
 
@@ -106,13 +106,12 @@ export function registerStudioIpc(deps: StudioDeps): { dispose(): void; current(
     if (!url) throw new Error("This project's server has not printed a local address yet");
     return t.createTab(url);
   });
-  /** Next terminal opens inside the project; any shell already running elsewhere is closed first. */
+  /** The next shell opens inside the project. `fresh` asks for a new tab: the one in front is busy or elsewhere. */
   handle("project:agent", (_t, dir: unknown) => {
     const d = known(dir);
     current = d;
-    if (terminal.running && terminal.cwd !== d) terminal.kill();
     terminal.setNextCwd(d);
-    return { cwd: d, running: terminal.running };
+    return { cwd: d, running: terminal.running, fresh: terminal.running && (terminal.cwd !== d || terminal.agentRunning) };
   });
 
   // ---- IDE Companion: attach to what is already running in Cursor / VS Code / Neovim --------------------

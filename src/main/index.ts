@@ -22,7 +22,9 @@ import { collectBugReport } from "./bugReport";
 import { ScriptRunner, loadScriptsSetting, saveScriptsSetting } from "./scriptRunner";
 import { AgentNotice, AgentStatus, shouldNotifyApproval } from "./agentStatus";
 import { AGENTS_FILE, detectAgent, EntryInput, loadRegistry, mcpSetupCommands, removeEntry, saveEntry } from "./agentRegistry";
-import { TerminalSession } from "./terminal";
+import { TerminalHub } from "./terminalHub";
+import { adoptShellPath } from "./shellPath";
+import { newerVersion, RELEASES_PAGE } from "./updateCheck";
 import { LeaderboardService } from "./leaderboard";
 import { registerGameIpc } from "./gameIpc";
 import { registerGlassBridge } from "./glassBridge";
@@ -96,12 +98,12 @@ setInterval(() => {
   lastCursor = key;
   send("ui:cursor", near ? { x, y } : null);
 }, 16).unref();
-const terminal = new TerminalSession(
-  (chunk) => send("term:data", chunk),
-  (code) => send("term:exit", code),
-  (line) => {
+const terminal = new TerminalHub(
+  (id, chunk) => send("term:data", { id, chunk }),
+  (id, code) => send("term:exit", { id, code }),
+  (session, line) => {
     const agent = detectAgent(line, registry.agents);
-    if (agent) { agentStatus.markLaunching(agent.name); terminal.markAgent(); }
+    if (agent) { agentStatus.markLaunching(agent.name); session.markAgent(); }
   },
 );
 
@@ -212,7 +214,7 @@ async function createWindow(): Promise<void> {
   } else await tabs.createTab("");
 
   window.on("closed", () => {
-    terminal.kill();
+    terminal.killAll();
     void projects.stopAll();
     tabs?.dispose();
     control?.close();
@@ -365,15 +367,17 @@ function registerIpc(): void {
   handle("ui:copy", (_t, text: unknown) => {
     if (typeof text === "string") clipboard.writeText(text.slice(0, 60000));
   });
-  handle("term:start", (_t, cols: unknown, rows: unknown) =>
-    terminal.start(Number(cols), Number(rows)));
-  handle("term:write", (_t, data: unknown) => {
-    if (typeof data === "string") terminal.write(data);
+  handle("term:start", (_t, tab: unknown, cols: unknown, rows: unknown) =>
+    terminal.start(Number(tab), Number(cols), Number(rows)));
+  handle("term:write", (_t, tab: unknown, data: unknown) => {
+    if (typeof data === "string") terminal.writeTo(Number(tab), data);
   });
-  handle("term:resize", (_t, cols: unknown, rows: unknown) =>
-    terminal.resize(Number(cols), Number(rows)));
-  handle("term:running", () => terminal.running);
-  handle("term:kill", () => terminal.kill());
+  handle("term:resize", (_t, tab: unknown, cols: unknown, rows: unknown) =>
+    terminal.resize(Number(tab), Number(cols), Number(rows)));
+  handle("term:running", (_t, tab: unknown) => (tab === undefined ? terminal.running : terminal.runningIn(Number(tab))));
+  handle("term:busy", () => terminal.agentRunning);
+  handle("term:select", (_t, tab: unknown) => terminal.select(Number(tab)));
+  handle("term:close", (_t, tab: unknown) => terminal.close(Number(tab)));
   handle("tabs:preset", (t, tab: unknown, preset: unknown) => t.applyPreset(id(tab), parsePresetId(preset)));
   handle("ui:page-theme", (t, on: unknown) => t.setPageTheme(on === true));
   handle("ui:overlay", (t, open: unknown) => t.setOverlay(open === true));
@@ -389,7 +393,9 @@ function registerIpc(): void {
   });
   handle("license:clear", () => license.clear());
   // Support link: the URL is fixed here, never taken from the renderer, so the renderer cannot open an arbitrary address.
-  handle("support:open", () => shell.openExternal("https://github.com/sponsors/chandresh523"));
+  handle("update:check", () => (app.isPackaged ? newerVersion(app.getVersion()) : null));
+  handle("update:open", async (t) => { await t.createTab(RELEASES_PAGE); });
+  handle("support:open", async (t) => { await t.createTab("https://github.com/sponsors/chandresh523"); });
   handle("license:donate", () => {
     const url = license.donateUrl();
     if (!url) throw new Error("No donate link is configured yet (set AGENT_BROWSER_DONATE_URL or donateUrl in license.json)");
@@ -417,11 +423,12 @@ if (!app.requestSingleInstanceLock()) {
       window.focus();
     }
   });
-  app.whenReady().then(createWindow);
+  // A packaged app starts with the bare system PATH; a checkout run from a terminal already has the right one.
+  app.whenReady().then(async () => { if (app.isPackaged) await adoptShellPath(); await createWindow(); });
 }
 
 app.on("before-quit", () => {
-  terminal.kill();
+  terminal.killAll();
   editor?.dispose();
   flows?.dispose();
   (studio ?? projects).dispose();

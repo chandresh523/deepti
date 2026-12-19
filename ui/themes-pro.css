@@ -33,3 +33,8 @@
 
 .theme-opt.locked, .theme-opt:disabled { cursor: not-allowed; pointer-events: none; }
 .theme-opt.locked .tick { font: 800 9px/1 var(--mono); letter-spacing: 0.1em; }
+
+/* Glass: the dialog's action buttons take the same colour as its text, so they read on a dark or a light sheet. */
+html[data-theme="glass"][data-glass]:root:root:root #support-dialog .support-opt button.solid { background: color-mix(in srgb, var(--ink) 16%, transparent); color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 38%, transparent); border-radius: 999px; padding: 8px 16px; box-shadow: none; text-shadow: none; font-weight: 700; }
+html[data-theme="glass"][data-glass]:root:root:root #support-dialog .support-opt button.solid:hover { background: color-mix(in srgb, var(--ink) 26%, transparent); }
+html[data-theme="glass"][data-glass]:root:root:root #support-dialog .support-opt { border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent); border-radius: 16px; }

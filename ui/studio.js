@@ -1,6 +1,6 @@
 import { api, el, guarded, say } from "./state.js";
 import { fillAgentSelect, loadAgents } from "./agents.js";
-import { launchAgentInTerminal, openTerminal, resetTerminal } from "./terminal.js";
+import { launchAgentInTerminal, newTerminal, openTerminal } from "./terminal.js";
 import { confirmDialog } from "./confirm.js";
 
 const MAX_LOG = 400;
@@ -231,9 +231,8 @@ const openSide = () => guarded(async () => { await api.projectOpenSide(S.current
 
 async function startAgent(id) {
   await guarded(async () => {
-    await api.projectAgent(S.current);
-    resetTerminal();
-    await openTerminal();
+    const { fresh } = await api.projectAgent(S.current);
+    if (fresh) await newTerminal(); else await openTerminal();
     await launchAgentInTerminal(id);
   });
 }

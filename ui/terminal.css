@@ -5,6 +5,10 @@
 .terminal-dock[hidden] { display: none; }
 .term-grip { position: absolute; left: 0; right: 0; top: -9px; height: 10px; cursor: ns-resize; z-index: 2; }
 .term-bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--hatch), var(--paper); border-bottom: 4px solid var(--red); color: var(--ink); }
+.term-tabs { display: flex; align-items: center; gap: 6px; min-width: 0; overflow-x: auto; padding: 0 3px 3px 0; }
+.term-tab { display: inline-flex; flex: none; }
+.term-bar .term-pick[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.term-bar .term-x { padding: 0 7px; border-left: 0; }
 .term-bar b { font-family: var(--display); font-weight: 900; font-size: 12px; letter-spacing: 0.08em; background: var(--ink); color: var(--paper); padding: 2px 8px; }
 .term-hint { font-size: 11px; font-weight: 700; color: var(--char); }
 .term-hint code { font-family: var(--mono); background: var(--ink); color: var(--paper); padding: 1px 5px; }
@@ -12,6 +16,7 @@
 .term-bar button:active { transform: translate(2px, 2px); box-shadow: none; }
 .term-bar button.solid { background: var(--red); color: var(--on-red, var(--paper)); }
 .term-host { flex: 1; min-height: 0; padding: 6px 8px 4px 10px; background: var(--term-ground, var(--ink)); overflow: hidden; }
-.term-host .xterm { height: 100%; }
+.term-pane, .term-host .xterm { height: 100%; }
+.term-pane[hidden] { display: none; }
 /* xterm paints its viewport black by default, which would hide the theme (see-through glass, light themes). */
 .term-host .xterm, .term-host .xterm-viewport, .term-host .xterm-screen { background-color: transparent !important; }

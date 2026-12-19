@@ -1,3 +1,4 @@
+import { TabClaims } from "../domain/tabClaims";
 import { verifierFor } from "./verifier";
 import { graphBridge } from "./graphBridge";
 import { fixtureBridge, networkLab } from "./networkMock";
@@ -70,6 +71,7 @@ export function startControlServer(
   scripts: ScriptRunner,
 ): { close(): void } {
   const token = randomBytes(32).toString("hex");
+  const claims = new TabClaims();
   const hosts = allowedHosts();
   let bound = false;
 
@@ -95,7 +97,13 @@ export function startControlServer(
       const url = new URL(req.url ?? "/", `http://${CONTROL_HOST}`);
       if (req.method === "POST" && url.pathname.startsWith("/agent/")) {
         if (!session) return send(res, 400, { error: "x-agent-session required" });
-        if (url.pathname === "/agent/bye") status.bye(session);
+        if (url.pathname === "/agent/bye") { claims.release(session); status.bye(session); }
+        else if (url.pathname === "/agent/tab") {
+          const snap = tabs.snapshot();
+          let id = claims.resolve(session, snap.activeId, snap.tabs.filter((t) => !t.background).map((t) => t.id));
+          if (!id) { id = (await tabs.createTab("")).id; claims.claim(session, id); }
+          return send(res, 200, { id });
+        }
         else if (url.pathname === "/agent/hello" || url.pathname === "/agent/heartbeat") {
           const body = await readJson(req).catch(() => ({} as Record<string, unknown>));
           const client = typeof body.client === "string" ? body.client.replace(/[^\w .-]/gu, "").slice(0, 40) : "";
@@ -105,6 +113,9 @@ export function startControlServer(
       }
       const result = await route(tabs, scripts, req.method ?? "GET", url.pathname, req);
       if (result === undefined) return send(res, 404, { error: "Not found" });
+      // Acting on a tab (or opening one) claims it, so another agent is steered elsewhere.
+      const used = /^\/tabs\/([^/]+)\//u.exec(url.pathname)?.[1] ?? (req.method === "POST" && url.pathname === "/tabs" ? (result.body as { id?: string }).id : undefined);
+      if (session && used && (result.status ?? 200) < 400) claims.claim(session, decodeURIComponent(used));
       send(res, result.status ?? 200, result.body);
     } catch (error) {
       send(res, 400, { error: error instanceof Error ? error.message : String(error) });

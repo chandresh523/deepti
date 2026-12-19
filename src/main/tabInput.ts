@@ -1,4 +1,4 @@
-import type { BrowserView } from "electron";
+import { BrowserWindow, type BrowserView } from "electron";
 import { clampClip, ShotOptions } from "../domain/clip";
 
 export interface MouseCommand {
@@ -25,17 +25,38 @@ export interface Shot {
  * is captured; `origin` is its top-left in page coordinates.
  */
 export async function takeScreenshot(view: BrowserView, opts: ShotOptions = { format: "jpeg", quality: 60, clip: null }): Promise<Shot> {
-  const bounds = view.getBounds();
-  if (bounds.width < 2 || bounds.height < 2) throw new Error("The tab is hidden (a dialog is open?); close it and retry");
+  const own = view.getBounds();
+  if (own.width >= 2 && own.height >= 2) return capture(view, opts, own);
+  // A tab behind the front one (another agent's) has no size and is not painted: show it for the length of the capture.
+  const win = BrowserWindow.getAllWindows()[0];
+  const front = win?.getBrowserView();
+  const size = front?.getBounds();
+  if (!win || !front || front === view || !size || size.width < 2 || size.height < 2) throw new Error("The tab is hidden (a dialog is open?); close it and retry");
+  win.addBrowserView(view);
+  view.setBounds(size);
+  win.setTopBrowserView(view);
+  try {
+    await sleep(300);
+    return await capture(view, opts, size);
+  } finally {
+    win.removeBrowserView(view);
+    win.setTopBrowserView(front);
+  }
+}
+
+async function capture(view: BrowserView, opts: ShotOptions, bounds: { width: number; height: number }): Promise<Shot> {
   const clip = opts.clip ? clampClip(opts.clip, bounds) : null;
   if (opts.clip && !clip) throw new Error("clip is outside the visible page; scroll to it or take a full screenshot");
   const region = clip ?? { x: 0, y: 0, width: bounds.width, height: bounds.height };
-  const shot = await Promise.race([
+  const grab = () => Promise.race([
     view.webContents.capturePage(clip ?? undefined),
     new Promise<never>((_, reject) => {
       setTimeout(() => reject(new Error("Screenshot timed out: the page is paused or not responding")), 8000).unref();
     }),
   ]);
+  let shot = await grab();
+  // A page that has only just appeared has no frame yet and captures as an empty image.
+  for (let i = 0; i < 4 && shot.isEmpty(); i++) { await sleep(300); shot = await grab(); }
   const fitted = shot.getSize().width === region.width && shot.getSize().height === region.height
     ? shot : shot.resize({ width: region.width, height: region.height });
   const png = opts.format === "png";

@@ -23,13 +23,10 @@ function paint() {
     ? status.kind === "beta" ? "This is the beta: every theme is open, no key needed." : `Unlocked${status.holder ? ` for ${status.holder}` : ""}. Thank you for your support.`
     : "";
   $("#support-state").hidden = !status.unlocked;
-  $("#support-clear").hidden = !status.unlocked || status.kind === "beta";
-  $("#support-activate").textContent = status.unlocked ? "Replace key" : "Unlock";
 }
 
 export async function openSupport() {
   $("#support-error").textContent = "";
-  $("#support-key").value = "";
   paint();
   await api.setOverlay(true); // native page view paints above the DOM
   dialog.showModal();
@@ -49,23 +46,12 @@ copyBtn.addEventListener("click", async () => {
   copyBtn.textContent = "Copied";
   setTimeout(() => { copyBtn.textContent = "Copy UPI ID"; }, 1600);
 });
+// Sponsors opens in a tab here: the dialog closes first, or the new page would sit behind it.
 $("#support-donate").addEventListener("click", async () => {
-  try { await api.openSupportLink(); } catch (e) { $("#support-error").textContent = String(e?.message ?? e).replace(/^Error invoking remote method '[^']+': (?:Error: )?/u, ""); }
+  dialog.close();
+  try { await api.openSupportLink(); } catch (e) { say(String(e?.message ?? e)); }
 });
-$("#support-activate").addEventListener("click", async () => {
-  $("#support-error").textContent = "";
-  try {
-    const r = await api.activateLicense($("#support-key").value);
-    if (r.error) throw new Error(r.error);
-    apply(r);
-    $("#support-key").value = "";
-    say("Theme pack unlocked. Thank you!");
-  } catch (e) {
-    $("#support-error").textContent = String(e?.message ?? e).replace(/^Error invoking remote method '[^']+': (?:Error: )?/u, "");
-  }
-});
-$("#support-clear").addEventListener("click", async () => { apply(await api.clearLicense()); say("Licence removed"); });
-$("#support-key").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("#support-activate").click(); } });
+$("#rail-support").addEventListener("click", () => window.dispatchEvent(new CustomEvent("ab:open-support")));
 window.addEventListener("ab:open-support", () => void openSupport());
 
 api.licenseStatus().then(apply).catch(() => apply(status));

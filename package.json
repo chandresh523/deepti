@@ -1,6 +1,6 @@
 {
   "name": "agent-browser",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Local-first, agent-native developer browser",
   "repository": {
     "type": "git",

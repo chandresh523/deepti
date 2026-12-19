@@ -132,3 +132,10 @@ html[data-mode="vibe"] .shield-btn { padding: 0; width: 32px; justify-content: c
 /* Full screen for the studio pane (Graph, Flows, Code): the browser and splitter step aside. */
 .stage.studio-max > .left, .stage.studio-max > .splitter { display: none; }
 .stage.studio-max > .studio-pane { flex: 1 1 0; width: auto !important; }
+
+/* Buy me a treat: bottom-left, under the rail, above the status bar */
+.stage { position: relative; }
+.rail-support { position: absolute; left: 8px; bottom: 8px; z-index: 3; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 2px solid var(--paper); border-radius: 0; background: var(--ink); color: var(--red); font-size: 18px; line-height: 1; }
+.rail-support:hover { background: var(--red); color: var(--on-red, var(--paper)); }
+.rail-support:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+html[data-theme="glass"][data-glass]:root:root .rail-support { left: 10px; border: 0; border-radius: 50%; background: var(--pill-bg-hi); box-shadow: var(--rim); }

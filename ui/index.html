@@ -192,6 +192,7 @@
         <button type="button" data-ws="graph" aria-pressed="false" title="Graph workspace (planned)"><svg class="ic"><use href="#i-graph" /></svg><span>Graph</span></button>
         <button type="button" data-ws="flows" aria-pressed="false" title="Workflows workspace (planned)"><svg class="ic"><use href="#i-flow" /></svg><span>Flows</span></button>
       </nav>
+      <button type="button" id="rail-support" class="rail-support" title="Buy me a treat" aria-label="Buy me a treat: support Deepti">♥</button>
       <section id="studio-pane" class="studio-pane" aria-label="Studio workspace" hidden>
         <header class="sp-head">
           <div><div class="eyebrow" id="sp-eyebrow">STUDIO</div><h2 id="sp-title">Studio</h2></div>
@@ -216,7 +217,7 @@
           <div id="term-grip" class="term-grip" title="Drag to resize"></div>
           <div class="term-bar">
             <b>ターミナル · TERMINAL</b>
-            <span class="term-hint">Pick an agent, or type its command</span>
+            <span id="term-tabs" class="term-tabs" role="group" aria-label="Terminals"></span>
             <span class="grow"></span>
             <select id="term-agent" class="term-agent" aria-label="Agent to launch"></select>
             <button id="term-launch" class="solid">▶ Launch</button>
@@ -254,6 +255,7 @@
       <span class="grow"></span>
       <span id="st-incog" class="st-incog" hidden title="Nothing from this tab is written to disk">INCOGNITO</span>
       <span id="st-badge" class="st-badge" hidden title="Thank you for your support">★ SUPPORTER</span>
+      <button type="button" id="st-update" class="st-mute" hidden title="See what changed and download the new version"></button>
       <span id="st-bridge" class="st-bridge">MCP · 127.0.0.1:3210</span>
       <span id="st-tokens" class="st-tokens"></span>
       <button id="st-mute" class="st-mute" aria-pressed="false" title="Chime when an agent finishes or needs you">♪ CHIME ON</button>
@@ -317,14 +319,6 @@
             </div>
           </section>
         </div>
-        <details class="support-licence">
-          <summary>Have a licence key?</summary>
-          <label class="support-key">
-            <span>LICENCE KEY</span>
-            <input id="support-key" autocomplete="off" spellcheck="false" placeholder="ABTP-1.…" />
-          </label>
-          <div class="support-row"><button type="button" id="support-activate" class="solid">Unlock</button><button type="button" id="support-clear" hidden>Remove licence</button></div>
-        </details>
         <p id="support-error" class="support-error" role="alert"></p>
         <div class="dialog-actions">
           <button value="close">Close</button>
@@ -374,5 +368,6 @@
     <script src="./vendor/xterm.js"></script>
     <script src="./vendor/addon-fit.js"></script>
     <script type="module" src="./app.js"></script>
+    <script type="module" src="./updates.js"></script>
   </body>
 </html>

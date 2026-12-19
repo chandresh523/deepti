@@ -310,3 +310,4 @@ html[data-reduce-motion="on"] *, html[data-reduce-motion="on"] *::before, html[d
 .handoff[hidden] { display: none; }
 .handoff button { font: inherit; padding: 0 8px; height: 18px; border: 1px solid #111; background: #111; color: #ffd400; cursor: pointer; }
 .handoff button.ghost { background: transparent; color: #111; }
+.st-mute[hidden] { display: none; } /* `all: unset` above would otherwise show a hidden button */

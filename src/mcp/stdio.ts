@@ -50,12 +50,8 @@ async function requestControl(
 
 async function resolveTab(params: Record<string, unknown>): Promise<string> {
   if (typeof params.tabId === "string") return params.tabId;
-  const snapshot = await requestControl("GET", "/tabs") as {
-    tabs: Array<{ id: string }>;
-    activeId: string | null;
-  };
-  const id = snapshot.activeId ?? snapshot.tabs[0]?.id;
-  if (!id) throw new Error("No browser tabs are open");
+  // The app picks: the tab in front for a lone agent, this agent's own tab when others are working too.
+  const { id } = await requestControl("POST", "/agent/tab", {}) as { id: string };
   return id;
 }
 
