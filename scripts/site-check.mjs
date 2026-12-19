@@ -7,6 +7,7 @@ import { chromium } from "playwright-core";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+const DMG = `Deepti-${JSON.parse((await import("node:fs")).readFileSync(new URL("../package.json", import.meta.url), "utf8")).version}-arm64.dmg`;
 
 // the newest Chromium that Playwright has installed here (the bundled build may be missing); CHROMIUM_PATH overrides it
 function installedChromium() {
@@ -122,9 +123,9 @@ async function lookFlow(browser, look, width) {
     await page.route("https://github.com/**", (r) => { dmg.push(r.request().url()); r.fulfill({ status: 204, body: "" }); });
     const pill = page.locator("#download .go a.pill");
     const href = await pill.getAttribute("href");
-    check(`${tag} download button points at the .dmg`, /Deepti-0\.3\.0-arm64\.dmg$/.test(href ?? ""), href);
+    check(`${tag} download button points at the .dmg`, (href ?? "").endsWith(DMG), href);
     await pill.click(); await sleep(700);
-    check(`${tag} download button requests the .dmg (aborted)`, dmg.some((u) => u.endsWith("Deepti-0.3.0-arm64.dmg")), JSON.stringify(dmg));
+    check(`${tag} download button requests the .dmg (aborted)`, dmg.some((u) => u.endsWith(DMG)), JSON.stringify(dmg));
     await page.locator("#download .caret-btn").first().click().catch(() => {});
     await page.locator("#dl-menu").first().waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
     const sums = await page.getAttribute("#dl-menu [data-sums]", "href").catch(() => null);
