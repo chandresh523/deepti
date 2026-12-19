@@ -98,8 +98,6 @@ document.documentElement.classList.add("js");
           </button>
           <ul class="dd-list dl-menu" id="dl-menu" role="menu" hidden>
             <li role="none"><a role="menuitem" href="https://github.com/chandresh523/deepti/releases/download/v0.3.1/Deepti-0.3.1-arm64.dmg" data-dmg="std"><b>Deepti <span data-ver>0.3.1</span></b><small>Apple silicon, <span data-size="std">121 MB</span></small></a></li>
-            <li role="none"><button role="menuitem" type="button" data-copy="std"><b>Copy the SHA-256</b><small>To check the download</small></button></li>
-            <li role="none"><a role="menuitem" href="https://github.com/chandresh523/deepti/releases/download/v0.3.1/SHA256SUMS" data-sums><b>SHA256SUMS</b><small>The checksum as a file</small></a></li>
           </ul>
         </div>
         <p class="after">Free. Apple silicon, macOS 12 or later, <span data-size="std">121 MB</span>. Unsigned for now: <a href="#first-open">how to open it the first time</a>.</p>
@@ -237,10 +235,9 @@ document.documentElement.classList.add("js");
               <a class="pill" href="https://github.com/chandresh523/deepti/releases/download/v0.3.1/Deepti-0.3.1-arm64.dmg" data-dmg="std" data-magnet><span>Download Deepti <span data-ver>0.3.1</span></span></a>
               <span class="size" data-size="std">121 MB</span>
             </div>
-            <div class="hash"><span>SHA-256</span><code data-sha="std">72898b96c5bfee393001c375dd60982cbba12a77d1c8d30b1b30d07a88c550d4</code><button type="button" data-copy="std">Copy</button></div>
           </div>
         </div>
-        <p class="req">Apple silicon Macs (M1 and newer), macOS 12 Monterey or later. No Windows or Linux build yet. <a href="https://github.com/chandresh523/deepti/releases/download/v0.3.1/SHA256SUMS" data-sums>SHA256SUMS</a></p>
+        <p class="req">Apple silicon Macs (M1 and newer), macOS 12 Monterey or later. No Windows or Linux build yet.</p>
       </div>
     </section>
 
@@ -253,7 +250,7 @@ document.documentElement.classList.add("js");
           <li>Open System Settings, then Privacy &amp; Security. Scroll down and click Open Anyway next to Deepti.</li>
           <li>Confirm with your password or Touch ID. From now on it opens like any other app.</li>
         </ol>
-        <p class="why-note">Why the warning: this build isn't signed with an Apple Developer ID yet. To check the download, run <code>shasum -a 256</code> on the file and compare the result with the hash above.</p>
+        <p class="why-note">Why the warning: this build isn't signed with an Apple Developer ID yet.</p>
       </div>
     </section>
 
@@ -333,7 +330,6 @@ claude mcp add agent-browser -- /usr/bin/env ELECTRON_RUN_AS_NODE=1 \
             <p>A local-first browser for macOS, built on Chromium through Electron.</p>
             <div class="links">
               <a href="#download">Download</a>
-              <a href="https://github.com/chandresh523/deepti/releases/download/v0.3.1/SHA256SUMS" data-sums>Checksums</a>
               <a id="src" href="#" hidden>Source</a>
               <a id="rel" href="#" hidden>All releases</a>
               <button type="button" class="linkbtn" data-support-open>Buy me a treat</button>
@@ -402,8 +398,8 @@ claude mcp add agent-browser -- /usr/bin/env ELECTRON_RUN_AS_NODE=1 \
 /* Release details: update these when you publish a new build. */
 window.RELEASE = {
   version: "0.3.1",
-  base: "https://github.com/chandresh523/deepti/releases/download/v0.3.1/",   // folder or URL holding the .dmg files and SHA256SUMS
-  std:  { file: "Deepti-0.3.1-arm64.dmg",      bytes: 127106572, sha: "72898b96c5bfee393001c375dd60982cbba12a77d1c8d30b1b30d07a88c550d4" },
+  base: "https://github.com/chandresh523/deepti/releases/download/v0.3.1/",   // folder or URL holding the .dmg files
+  std:  { file: "Deepti-0.3.1-arm64.dmg",      bytes: 127106572 },
   repo: "https://github.com/chandresh523/deepti"   // empty hides the Source links
 };
 </script>

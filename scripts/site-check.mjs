@@ -128,8 +128,6 @@ async function lookFlow(browser, look, width) {
     check(`${tag} download button requests the .dmg (aborted)`, dmg.some((u) => u.endsWith(DMG)), JSON.stringify(dmg));
     await page.locator("#download .caret-btn").first().click().catch(() => {});
     await page.locator("#dl-menu").first().waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
-    const sums = await page.getAttribute("#dl-menu [data-sums]", "href").catch(() => null);
-    check(`${tag} download menu lists the checksum file`, /SHA256SUMS$/.test(sums ?? ""), String(sums));
     await page.keyboard.press("Escape"); await sleep(200);
     const srcHref = await page.getAttribute("#rel", "href").catch(() => null);
     check(`${tag} release link is shown and points at GitHub`, /^https:\/\/github\.com\/chandresh523\/deepti\/releases$/.test(srcHref ?? ""), String(srcHref));

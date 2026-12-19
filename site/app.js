@@ -21,10 +21,8 @@ const store = { get(k) { try { return localStorage.getItem("deepti." + k); } cat
 /* ---------- release details ---------- */
 const mb = (b) => Math.round(b / 1048576) + " MB";
 $$("[data-dmg]").forEach((a) => { a.href = R.base + R[a.dataset.dmg].file; });
-$$("[data-sums]").forEach((a) => { a.href = R.base + "SHA256SUMS"; });
 $$("[data-ver]").forEach((e) => { e.textContent = R.version; });
 $$("[data-size]").forEach((e) => { e.textContent = mb(R[e.dataset.size].bytes); });
-$$("[data-sha]").forEach((e) => { e.textContent = R[e.dataset.sha].sha; });
 if (R.repo) { const s = $("#src"), r = $("#rel"); s.href = R.repo; r.href = R.repo + "/releases"; s.hidden = r.hidden = false; }
 
 /* ---------- toast ---------- */
@@ -363,12 +361,6 @@ async function copy(text, done = "Copied") {
   try { await navigator.clipboard.writeText(text); toast(done); Sound.tap(); return true; }
   catch { toast("Your browser blocked copying. Select the text instead."); return false; }
 }
-document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-copy]"); if (!b) return;
-  copy(R.std.sha, "SHA-256 of Deepti copied").then((ok) => {
-    if (!ok || !b.closest(".hash")) return; b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy"; }, 1800);
-  });
-});
 
 /* ---------- connect your agent ---------- */
 const AGENTS = [
@@ -482,7 +474,7 @@ function clearReveals() { for (const R0 of reveals) { R0.p = -1; for (const c of
 const cur = $("#cursor"), ring = $(".c-ring", cur), dot = $(".c-dot", cur), clabel = $(".c-label", cur);
 const C = { x: D.pointer.x, y: D.pointer.y, vx: 0, vy: 0, w: 38, h: 38, vw: 0, vh: 0, r: 999, dx: D.pointer.x, dy: D.pointer.y, press: 0, pv: 0 };
 let target = null, targetKind = "", lastLabel = "";
-const MORPH = '.pill, .menu-btn, .dd-btn, .chip, .round, [role="option"], [role="menuitem"], .look-grid button, .sections a, .brand, summary, .hash button, .code-top button, .cap button, .menu-nav a';
+const MORPH = '.pill, .menu-btn, .dd-btn, .chip, .round, [role="option"], [role="menuitem"], .look-grid button, .sections a, .brand, summary, .code-top button, .cap button, .menu-nav a';
 function kindOf(el) {
   if (!el || !(el instanceof Element)) return ["", null];
   const drag = el.closest("[data-cursor=drag]"); if (drag) return ["drag", drag];
