@@ -308,7 +308,7 @@ claude mcp add agent-browser -- /usr/bin/env ELECTRON_RUN_AS_NODE=1 \
       <div class="wrap">
         <h2 id="q-h">Questions</h2>
         <div class="qs">
-          <details><summary>Does it send my code or pages anywhere?</summary><div class="a"><p>No. There's no account and no analytics. The app asks GitHub whether a newer version is out, and sends nothing about you or your work with that question. Pages load from their own sites, as in any browser, and the agents you run talk to their own services.</p></div></details>
+          <details><summary>Does it send my code or pages anywhere?</summary><div class="a"><p>No. The app has no account and no analytics. It asks GitHub whether a newer version is out, and sends nothing about you or your work with that question. Pages load from their own sites, as in any browser, and the agents you run talk to their own services.</p></div></details>
           <details><summary>Can a website or another app drive it?</summary><div class="a"><p>The agent bridge listens on 127.0.0.1 only, refuses browser origins and needs a token from a file only you can read. The terminal, editor and flows aren't reachable over it at all.</p></div></details>
           <details><summary>Will the agent click things I don't want clicked?</summary><div class="a"><p>Destructive clicks pause until you approve them in the window. Passwords and one-time codes are always typed by you.</p></div></details>
           <details><summary>Can I use it as my everyday browser?</summary><div class="a"><p>Yes. Tabs, history, private tabs and the Privacy Shield all work without an agent attached.</p></div></details>
@@ -325,7 +325,7 @@ claude mcp add agent-browser -- /usr/bin/env ELECTRON_RUN_AS_NODE=1 \
           <div>
             <h3>What this page shows</h3>
             <p>The 3D page and the journey are an example, drawn live in your browser with WebGL (three.js). Every feature listed is in version <span data-ver>0.3.1</span> unless it sits under Coming next.</p>
-            <p>This site sets no cookies, loads nothing from other servers and doesn't measure traffic. Your theme and reading preferences are kept in your own browser.</p>
+            <p>This site sets no cookies. It counts visits with Cloudflare Web Analytics, which doesn't track you across sites. Your theme and reading preferences are kept in your own browser.</p>
           </div>
           <div>
             <h3>Deepti <span data-ver>0.3.1</span></h3>
